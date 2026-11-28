@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.6.18.1
+
+The public site's study progress bar, fixed. While the engine loaded (about 30 s on a first visit) the bar was drawn full, so it read as finished, then dropped to a few percent when the designs began. It then moved in jumps, with 10–15 s stalls while the four workers finished batches.
+
+- **Loading:** a block slides along the track (length unknown), and screen readers hear it as busy. With reduced motion it is a faint, still bar.
+- **Never backwards:** loading takes the first 5 %, the designs fill to 90 % and the worst-case re-check the rest (`web/src/progress.ts`). The engine reports the designs stage as soon as it is ready, before the first design finishes.
+- **Between reports** the bar creeps on at the pace measured so far, never past the designs in progress (one per worker).
+- **Tests:** `web/src/progress.test.ts`.
+
 ## 0.6.18
 
 The showcase: what PackTherm answers and how far to trust it, for a first-time reader. No change to the model or its results.

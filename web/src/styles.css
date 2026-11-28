@@ -852,24 +852,24 @@ input[type="radio"] {
   outline: 3px solid var(--focus);
   outline-offset: 2px;
 }
+/* Loading, length unknown: a block slides along the track (it never reads as finished). */
 .progress__bar--busy {
-  background: linear-gradient(90deg, var(--grid) 0%, var(--accent) 50%, var(--grid) 100%);
-  background-size: 200% 100%;
-  animation: busy 1.4s linear infinite;
+  width: 30%;
+  animation: busy 1.6s ease-in-out infinite;
 }
 @keyframes busy {
   from {
-    background-position: 100% 0;
+    transform: translateX(-100%);
   }
   to {
-    background-position: -100% 0;
+    transform: translateX(333%);
   }
 }
 @media (prefers-reduced-motion: reduce) {
   .progress__bar--busy {
     animation: none;
-    background: var(--accent);
-    opacity: 0.4;
+    width: 100%;
+    opacity: 0.25;
   }
 }
 .brand {

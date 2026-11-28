@@ -203,7 +203,7 @@ A module study of about 40 designs takes 2–3½ minutes on two cores, or under 
 | **v0.4** | The module: packed cells with air, PCM or composite filler; forced air, a bottom plate and a side ribbon (2D); the coolant warming along its channel; whole-loop pump, fan and chiller energy; hardware mass from sourced geometry |
 | **v0.5** | A tool others can use: fast mode, study files, your own NMC, NCA and LFP cells from datasheets, an HTTP API and Docker image, a web app, and a public site that runs PackTherm in the browser |
 | **v0.6** | Cells from measured data: fitting from cell tests, a library of fitted cells (Samsung 30T, LG HG2, A123 LFP) and the LG M50 checked against its core temperature, LFP hysteresis and cold losses, battery life, design search, which inputs matter most, cells from BPX files |
-| **v0.6.18** (current) | The showcase: what PackTherm answers and how far to trust it, at the top of this README and on the public site; this roadmap by milestone |
+| **v0.6.18.1** (current) | The showcase: what PackTherm answers and how far to trust it, at the top of this README and on the public site; this roadmap by milestone. v0.6.18.1: the study progress bar on the site no longer looks finished while the engine loads |
 | Later | A generic circuit model (your choice of RC branches); fitting in the web app; a 3D view of the module; pouch and prismatic cells; licence and PyPI |
 
 Every version is in [CHANGELOG.md](CHANGELOG.md) and its own [release](https://github.com/omlettehead22/PackTherm/releases).
