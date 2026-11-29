@@ -669,7 +669,7 @@ def _windows(test: TestSet, ocv: OCVCurve, cap: float, anchors: dict[str, str]) 
     return wins, step_wins
 
 
-def _fit_one(model, ocv, values, wins, step_wins, V_max):
+def _fit_one(model, ocv, values, wins, step_wins, V_max, held: dict[str, float] | None = None):
     """The staged fit at one temperature, each part of the model on the tests that show it.
 
     1. The kinetics (R0, the charge-transfer branch I0, gamma, tau_ct, and the
@@ -703,11 +703,14 @@ def _fit_one(model, ocv, values, wins, step_wins, V_max):
     their ranges; stages["middle"] says which way tau_m was set.
     """
     values = dict(values)
+    held = held or {}
+    values.update(held)  # v0.6.19.1: time constants held on their trend with temperature
     mid = [w for w in wins if MID_SOC[0] <= w.soc0 <= MID_SOC[1]]
     # Stage 4 on every pulse, but on the long tests' changes in current at 20-95% SOC only: a test run
     # to empty has as many below 20% as above, and their slope there would set the kinetics.
     last = mid if any(w.kind == "load" for w in wins) else list(wins)
-    kin = ["R0_25C", "I0_25C", "gamma", "tau_ct", "Rm_25C", "tau_m"]
+    kin = [n for n in ("R0_25C", "I0_25C", "gamma", "tau_ct", "Rm_25C", "tau_m") if n not in held]
+    slow_names = [n for n in SLOW_NAMES if n not in held]
     values, _ = _fit(model, ocv, values, kin, mid, V_max)
     if not step_wins:
         rise_w = list(wins)
@@ -720,19 +723,52 @@ def _fit_one(model, ocv, values, wins, step_wins, V_max):
     # Judged on what a study runs: the discharges and drive cycles (the steps if there are none).
     judge = [w for w in long_w if w.kind in ("discharge", "cycle")] or long_w
     ways = {}
-    for way in ("pulses", "long tests"):
+    for way in ("pulses", "long tests") if "tau_m" not in held else ("held",):
         own = ["tau_m"] if way == "long tests" else []
-        slow, k = [*SLOW_NAMES, *own], [n for n in kin if n not in own]
+        slow, k = [*slow_names, *own], [n for n in kin if n not in own]
         v, r_slow = _fit(model, ocv, dict(values), slow, long_w, V_max)
         v, r_rise = _fit(model, ocv, v, ["soc_a", "soc_b"], rise_w, V_max)
         v, res = _fit(model, ocv, v, k, last, V_max)
         stages = {"slow": (slow, r_slow, long_w), "rise": (["soc_a", "soc_b"], r_rise, rise_w), "middle": way}
         score = (_rms(_residuals(model, ocv, v, judge, V_max)), _rms(_residuals(model, ocv, v, mid, V_max)))
         ways[way] = (v, k, res, stages, score)
+    if "held" in ways:
+        return ways["held"][:4]
     a, b = ways["pulses"], ways["long tests"]
     better_long = b[4][0] < a[4][0]
     pulses_hold = b[4][1] <= (1.0 + PULSE_SLACK) * a[4][1]
     return (b if better_long and pulses_hold else a)[:4]
+
+
+TAU_TREND = ("tau_m", "tau_d")  # v0.6.19.1: the time constants put on a trend with temperature
+
+
+def _tau_trend(fits: list, model) -> tuple:
+    """Each time constant's trend with temperature: ln tau linear in 1/T (as R x C, with R's Arrhenius
+    law), through the temperatures where it came off its limits (2 % in). One such temperature: that value
+    everywhere; none: left free. Returns a function T_K -> {name: tau} and a note."""
+    bounds = {p.name: (p.lo, p.hi) for p in model.params}
+    laws, parts = {}, []
+    for name in TAU_TREND:
+        lo, hi = bounds[name]
+        pts = [
+            (1.0 / (f.T_C + 273.15), math.log(f.values[name]))
+            for f in fits
+            if name in f.values and lo * 1.02 < f.values[name] < hi * 0.98
+        ]
+        if not pts:
+            parts.append(f"{name} free (on a limit at every temperature)")
+            continue
+        x, y = np.array(pts).T
+        a, b = np.polyfit(x, y, 1) if len(pts) >= 2 else (0.0, float(y[0]))
+        laws[name] = (a, b, lo, hi)
+        at25 = math.exp(a / 298.15 + b)
+        parts.append(f"{name} {at25:.3g} s at 25 degC, {a * 8.314 / 1e3:.0f} kJ/mol, from {len(pts)} of {len(fits)}")
+
+    def trend(T_K: float) -> dict[str, float]:
+        return {n: float(min(max(math.exp(a / T_K + b), lo), hi)) for n, (a, b, lo, hi) in laws.items()}
+
+    return trend, "Time constants on a trend with temperature: " + "; ".join(parts) + "."
 
 
 PULSE_SLACK = 0.1  # the pulses may fit up to 10% worse for the long tests to set tau_m
@@ -1061,6 +1097,7 @@ def fit_cell(
     check_soc0: list[float | None] | None = None,
     excess: bool = False,
     internal: tuple[float, float] | None = None,
+    smooth_tau: bool = False,
 ) -> FitResult:
     """Fit the circuit model, at one temperature or several.
 
@@ -1122,6 +1159,7 @@ def fit_cell(
         start.update({p.name: 0.0 for p in model.temperature_params})
     anchors: dict[str, str] = {}
     fits: list[_SetFit] = []
+    tau_trend = None
     values = dict(start)
     laws: list[ParamResult] = []
     rows: tuple = ()
@@ -1135,7 +1173,8 @@ def fit_cell(
         fits = []
         for t in sets:
             wins, step_wins = _windows(t, ocv, cap, anchors)
-            v, nm, res, stages = _fit_one(model, ocv, starts.get(id(t), start), wins, step_wins, V_max)
+            hold = tau_trend(_median_T_C(wins) + 273.15) if tau_trend else None
+            v, nm, res, stages = _fit_one(model, ocv, starts.get(id(t), start), wins, step_wins, V_max, hold)
             fits.append(_SetFit(t, wins, step_wins, v, nm, res, _median_T_C(wins), stages))
             starts[id(t)] = v
         if any(t.slow_charge is not None for t in sets):
@@ -1155,6 +1194,11 @@ def fit_cell(
         else:
             values = fits[0].values
             ecm0 = model.ecm(values, ocv, V_max)
+        if smooth_tau and multi and rnd == 0:
+            # v0.6.19.1: from the next round, the time constants sit on a trend with temperature, fitted
+            # through this round's free values (those not on a limit), and each temperature fits the rest.
+            tau_trend, trend_note = _tau_trend(fits, model)
+            notes.append(trend_note)
         if excess and rnd < ROUNDS - 1:
             # v0.6.19: the branch between rounds, so the next round fits the slow branch (and the rest) with
             # it there. Fitted only at the end (v0.6.17), it came on top of a slow branch that had already
