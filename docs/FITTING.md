@@ -37,6 +37,7 @@ checks:                     # optional: tests the fit never sees, predicted afte
   - {file: charge_15.csv.gz, start_soc: end, ambient_C: 15}  # a charge to full: its start from its end (v0.6.17)
 excess_polarisation: false  # optional (v0.6.17): the cold, low-charge loss branch; see "The cold, and charging from empty"
 internal_temperature: true  # optional (v0.6.19): replay tests at the volume-average temperature (needs `like`)
+minutes_branch: false       # optional (v0.6.19.1): a third RC branch, for minutes; see "A branch for minutes"
 compare: PF                 # optional: a library cell to predict the checks with too
 chamber_h_W_m2K: 38.7       # optional: the test chamber's convection, for the thermal check; or instead
 chamber_calibration:        # calibrate the rig on tests that are fitted to (heat from their measured voltage)
@@ -508,6 +509,28 @@ The HG2's recovery is the A123's kind of loss: under current, cleared in minutes
 - **The middle branch up to 600 s** (the slow branch from 600 s): the HG2's middle branch took the slow branch's place at 0 and 10 °C, and those checks went from 19 to 76 mV.
 - **Fix 2 on the 30T:** its branch went to its cap again, acting only right at empty, and 20 of 34 fitted measures got worse.
 - **A later start (95–97 % charged)** fitted the HG2's cold checks 10–20 % better, but each test's first resting voltage says it was full: the start was making up for something else.
+
+## A branch for minutes (v0.6.19.1, opt-in)
+
+v0.6.19 left the cold fits poorly determined. The NMC cells' cold recovery (150–200 s) sat on the 120 s line between the middle and slow branches, and the fitted time constants sat on their limits. Two fixes were tried. Neither helps the cold, and the second ships as an option.
+
+**Time constants on a trend with temperature** (not shipped). ln τ was made linear in 1/T for the middle and slow branches, through the temperatures where each came off its limits, and every temperature was refitted with τ held there.
+- **Panasonic:** much worse (0 °C checks 31.8 → 66.9 mV). Its slow branch was forced from about 10,000 s to 400–1,300 s, and its resistance to near zero.
+- **HG2:** mixed (−20 °C 51.7 → 52.5 mV, 10 °C worst case 88 → 24 mV).
+- The time constants don't follow one trend.
+
+**A third RC branch, for minutes** (`minutes_branch: true`). Rk and τ_k (120–1,000 s, with its own Arrhenius law Ea_Rk) sit between the middle branch (to 120 s) and the slow branch, which then starts at 1,000 s. The three ranges don't overlap. It is fitted with the slow branch on the long tests, runs in studies like the other branches, and is written to the cell file only when used (`minutes_branch`, and two more columns by temperature). Off, nothing changes: files from before read with Rk = 0.
+
+| Refitted with it | Cold checks (median) | Warm | Worse |
+|---|---|---|---|
+| LG HG2 | −20 °C 51.7 → 51.4, −10 °C 42.0 → 42.4 mV | 25 °C 21.9 → 14.6 mV (worst 52 → 33) | all 12 at 0 °C (25.4 → 26.0), all 8 at 40 °C (36.5 → 37.7) |
+| Samsung 30T | −20 °C 65.3 → 65.3, −10 °C 43.8 → 43.9 mV | 25 °C 15.1 → 13.8, 10 °C 19.7 → 18.0 mV | 11 of 14 at 0 °C (0.2 mV median), 10 of 13 at 40 °C |
+| Panasonic | −10 °C 39.5 → 72.2 mV | 25 °C 21.4 → 18.7 mV | 0 and 10 °C |
+
+- **The fit leaves it at its floor from 0 °C down** on all three, so it isn't the cold's missing piece. The HG2's cold loss depends strongly on charge: none at 95 %, large below half. One resistance per temperature can't carry that; the excess branch (v0.6.17) can, and on the HG2 it already does.
+- **Warm, it takes a real minutes-scale loss**, but the small losses at 0 and 40 °C break the rule, so no shipped cell uses it. It is there for fits of your own cells: try it, and compare the report with and without.
+
+**Where the cold stands:** the NMC cells' cold loss depends on charge, which is the excess branch's job. Its fit goes to a meaningless setting on the 30T (at its cap, acting only right at empty), and today's code refits the Panasonic worse at −10 °C than its v0.6.5 fit. Those two are the leads (BACKLOG item 7).
 
 ## The cells side by side
 

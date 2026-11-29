@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.6.19.1
+
+A third RC branch, for minutes, as an option (`minutes_branch: true` in a test list). No shipped cell uses it and no result changes. Details in [docs/FITTING.md](docs/FITTING.md#a-branch-for-minutes-v06191-opt-in).
+
+- **New: the minutes branch** (`packtherm/ecm.py`: Rk, τ_k 120–1,000 s, Ea_Rk) between the middle branch (to 120 s) and the slow branch, which then starts at 1,000 s.
+  - Fitted with the slow branch on the long tests, and run in studies like the others.
+  - Written to the cell file only when used, so files from before read unchanged (with Rk = 0).
+  - The fit report shows it in its table by temperature.
+- **Why opt-in:** refitted with it, the HG2, 30T and Panasonic left it at its floor from 0 °C down, so their cold checks didn't move. Warm it took a real loss (HG2 25 °C checks 21.9 → 14.6 mV), but 0 and 40 °C got slightly worse on both NMC cells, which breaks the rule.
+- **Tried and not shipped: time constants on a trend with temperature.** The Panasonic's 0 °C checks went from 31.8 to 66.9 mV, its slow branch forced from about 10,000 s to under 1,300 s.
+- **What it showed:** the NMC cells' cold loss depends strongly on charge, which is the excess branch's job, not a branch's time constant (BACKLOG item 7).
+- **Tests:** `tests/test_minutes_branch.py` (off in every shipped cell, old rows read with it off, replay and study stepping agree, non-overlapping ranges, the cell file).
+
 ## 0.6.19
 
 The NMC cells in the cold (BACKLOG item 7), partly fixed. On the LG HG2 its cold checks are 16–23 % closer, in its voltage checks and in its thermal checks (which run the study model). The Samsung 30T's checks are now consistent with its studies. Neither meets the bar set beforehand (a third better, nothing else worse); they ship by choice as the best per cell for now. Details in [docs/FITTING.md](docs/FITTING.md#the-nmc-cells-in-the-cold-v0619).
