@@ -2,6 +2,7 @@ import { act, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { App } from "./App";
+import { BRIEFS } from "./briefs";
 import schema from "./generated/schema.json";
 
 const limits = {
@@ -98,5 +99,26 @@ describe("the setup screen", () => {
     await act(async () => new Promise((r) => setTimeout(r, 500)));
     const last = posted.filter((p) => p.url === "/studies/check").pop()!.body as { duty: { c_rate?: number } };
     expect(last.duty.c_rate).not.toBe(-2);
+  });
+
+  it("briefs every section in a plain line, with the engineering under Learn more (v0.6.20)", async () => {
+    render(<App />);
+    await screen.findByText(/designs in fast mode/);
+    for (const id of ["examples", "study", "cell", "duty", "limits", "designs", "advanced"] as const) {
+      const line = screen.getByText(BRIEFS[id].line);
+      const more = line.parentElement!.querySelector("details.brief__more")!;
+      expect(more.querySelector("summary")!.textContent).toBe("Learn more");
+      expect(more.hasAttribute("open")).toBe(false); // folded: the plain line comes first
+      expect(more.querySelectorAll("p").length).toBe(BRIEFS[id].more.length);
+    }
+  });
+});
+
+describe("the briefs", () => {
+  it("keep the plain line short and give every section something more", () => {
+    for (const [id, b] of Object.entries(BRIEFS)) {
+      expect(b.line.length, id).toBeLessThanOrEqual(130);
+      expect(b.more.length, id).toBeGreaterThan(0);
+    }
   });
 });

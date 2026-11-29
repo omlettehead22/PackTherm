@@ -1,5 +1,6 @@
 // The results screen against real results files: the committed examples
 // (made by packtherm run). Assigning them to Results makes tsc check the shape.
+import { BRIEFS } from "./briefs";
 import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
@@ -48,6 +49,9 @@ describe("the results screen", () => {
     const table = screen.getByRole("table");
     expect(within(table).getAllByRole("row")).toHaveLength(r.designs.length + 1);
     expect(pickNumbers(r.designs, r.picks).size).toBe(cards.length);
+    // v0.6.20: the results' sections are briefed too
+    for (const id of ["summary", "picks", "chart", "table"] as const) expect(screen.getByText(BRIEFS[id].line)).toBeTruthy();
+    if (r.notes.length) expect(screen.getByText(BRIEFS.notes.line)).toBeTruthy();
   });
 
   it("sorts the table and filters to the feasible designs", async () => {

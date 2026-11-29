@@ -1,0 +1,93 @@
+// A short brief for each section of the site (v0.6.20): one plain sentence anyone can follow, and the
+// engineering behind it under "Learn more". Kept here, in one place, so the wording can be read and
+// checked together; each brief must stay true to what the section and PackTherm actually do.
+export interface Brief {
+  line: string;
+  more: string[];
+}
+
+export const BRIEFS = {
+  // -- setting up a study
+  examples: {
+    line: "Not sure where to start? Pick an example: it fills in every section below, and you can change anything.",
+    more: [
+      "The examples are the studies in PackTherm's README, all with the LG M50, a 21700 cylindrical cell with an NMC 811 cathode: a motorway trip in the heat with a rapid charge, a steady 1.5C discharge, and city driving (WLTC).",
+      "A good way to learn what moves the answer: run an example, then change one thing (the ambient temperature, the duty or a limit) and run it again.",
+    ],
+  },
+  study: {
+    line: "Give the study a name, and set the temperature of the air around the battery.",
+    more: [
+      "The ambient temperature is the air around the module, and the air the coolant's radiator rejects heat to. Without a chiller, liquid cooling can't bring the cells below it.",
+      "Fast mode uses a coarser grid inside each cell and longer time steps, and runs about five times quicker. In our checks its peak temperatures came within about 0.1 K of normal mode, with the same picks. Explore in fast mode; quote numbers from normal mode.",
+    ],
+  },
+  cell: {
+    line: "Choose the battery cell the pack is built from: one from the library, or your own from its datasheet.",
+    more: [
+      "How hot a cell gets depends on how much heat it makes (set mostly by its internal resistance and the current) and how easily that heat leaves (its size, mass, heat capacity and how well heat moves through it).",
+      "Library cells marked as fitted were fitted to measured tests on real cells, and each records the temperatures and currents its tests covered; a study warns when it goes beyond them. For your own cell, give the datasheet values; PackTherm fills in the rest from the chemistry and says what it assumed.",
+    ],
+  },
+  duty: {
+    line: "Describe what the battery does: a drive, a charge, a steady discharge, or your own sequence.",
+    more: [
+      "The duty sets the current through every cell over time, and so the heat. Current is often given as a C-rate: 1C empties a full cell in an hour, 2C in half an hour. Heat from resistance grows with the square of the current, so doubling the C-rate roughly quadruples it.",
+      "The road trip and city driving duties are turned into cell current from the pack's size and voltage. After the event, the pack rests, so the study can see how long it takes to cool down again.",
+    ],
+  },
+  limits: {
+    line: "Set what a design must stay within to pass: how hot the cells get, how uneven, and how soon they are ready again.",
+    more: [
+      "The peak temperature limit is the hottest any cell may get; heat speeds up ageing, and datasheets set a maximum. The in-cell spread is the difference between a cell's core and its surface, which grows with fast charging and strong cooling on one face.",
+      '"Ready again within" is how long the pack may take to come back near ambient (with any phase-change material frozen again) before the next trip. Cell-to-cell spread and capacity left after years of use are reported, and become limits if you set them.',
+    ],
+  },
+  designs: {
+    line: "Choose the cooling options to compare. PackTherm simulates every combination and checks each against your limits.",
+    more: [
+      "Cooling: none (sealed), forced air past the cells, a cold plate under them, or a ribbon tube wrapped along their sides with coolant inside. Flows are per cell. A chiller can cool the coolant below ambient, at the cost of its electricity.",
+      "Fillers sit between the cans. Air is light but insulates. Phase-change material (PCM) melts at a set temperature and soaks up heat while it does, flattening short peaks, at the cost of mass; versions with expanded graphite (-EG) carry heat much better. Gaps and packing set how far apart the cells sit.",
+    ],
+  },
+  advanced: {
+    line: "Fine-tune the assumptions behind the study. The defaults suit most studies.",
+    more: [
+      "These cover the cells on the module wall, how much heat leaks through the wall, the margin for a worn cell's higher resistance (each pick is re-checked with it), the chiller's efficiency and when it runs, the mass of the cooling hardware per pack, and the battery-life estimate (NREL's BLAST-Lite ageing models, with the duty once a day).",
+    ],
+  },
+  // -- reading the results
+  summary: {
+    line: "What was simulated, and how many designs passed your limits.",
+    more: [
+      'A design passes if every cell stays within the temperature and spread limits and the pack is ready again in time. "On the trade-off front" means no other passing design is both lighter and cheaper to run.',
+      "Every number is an estimate from PackTherm's models, with the assumptions listed in the notes and in the results file. The tags say which mode and cell model made them.",
+    ],
+  },
+  picks: {
+    line: "Three suggestions from the designs that pass: the lightest, the cheapest to run, and a balance of the two.",
+    more: [
+      "All three come from the trade-off front. The balanced pick is the front design closest to ideal (lightest and cheapest to run at once), with mass and energy each scaled across the front. Each pick is re-run with a worn cell's higher resistance; one that fails then is flagged.",
+    ],
+  },
+  chart: {
+    line: "Each dot is a design: across, the mass it adds; up, the energy its cooling uses. Lower and further left is better.",
+    more: [
+      "Mass added is the filler and cooling hardware per cell, as a share of the cell's own mass. Energy is what the fans, pumps and chiller use, as a share of the energy the cells move in and out. Designs that fail a limit are drawn hollow, squares have a chiller, and the stepped line is the trade-off front.",
+    ],
+  },
+  table: {
+    line: "Every design with its numbers. Sort by any column, or choose a row to find it on the chart.",
+    more: [
+      "Peak is the hottest any cell gets; in-cell spread is the largest difference inside a cell; cell to cell, between the hottest and coolest cells at the same moment; ready again, the time to recover. A design that fails says which limit it missed.",
+    ],
+  },
+  notes: {
+    line: "Warnings and assumptions to read before you use a result.",
+    more: [
+      "Warnings mark a study that goes beyond what a model was tested on, or a limit that no design can meet. Notes say what was assumed: for example, values filled in from the cell's chemistry.",
+    ],
+  },
+} satisfies Record<string, Brief>;
+
+export type BriefId = keyof typeof BRIEFS;

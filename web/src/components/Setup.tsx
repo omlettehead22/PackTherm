@@ -8,6 +8,7 @@ import { CHOICE_LABELS } from "../labels";
 import { formFromStudy, studyFromForm, toYaml, fileStem, type FormState, type Values } from "../study";
 import type { Json, LibraryCell, Limits, Schema, Study, StudyCheck } from "../types";
 import { CellPicker } from "./CellPicker";
+import { SectionBrief } from "./SectionBrief";
 import { download } from "./download";
 import { Field } from "./Fields";
 
@@ -75,10 +76,8 @@ export function Setup({ schema, limits, checks, cells, form, setForm, onRun, onO
     >
       <section className="card" aria-labelledby={`${id}-presets`}>
         <h2 id={`${id}-presets`}>Start from an example</h2>
-        <p className="muted">
-          The studies in the README, with the LG M50 cell. Each fills in the form below.
-          {onOpenResults && " Or open results you downloaded earlier."}
-        </p>
+        <SectionBrief id="examples" />
+        {onOpenResults && <p className="muted">Or open results you downloaded earlier.</p>}
         <div className="presets">
           {presets.map((p) => (
             <button
@@ -109,6 +108,7 @@ export function Setup({ schema, limits, checks, cells, form, setForm, onRun, onO
 
       <section className="card" aria-labelledby={`${id}-study`}>
         <h2 id={`${id}-study`}>Study</h2>
+        <SectionBrief id="study" />
         <div className="grid">
           <div className="field">
             <label htmlFor={`${id}-name`}>Study name</label>
@@ -149,6 +149,7 @@ export function Setup({ schema, limits, checks, cells, form, setForm, onRun, onO
 
       <section className="card" aria-labelledby={`${id}-duty`}>
         <h2 id={`${id}-duty`}>Duty</h2>
+        <SectionBrief id="duty" />
         <div className="grid">
           <Field
             path="duty.type"
@@ -186,6 +187,7 @@ export function Setup({ schema, limits, checks, cells, form, setForm, onRun, onO
 
       <section className="card" aria-labelledby={`${id}-req`}>
         <h2 id={`${id}-req`}>Limits</h2>
+        <SectionBrief id="limits" />
         <div className="grid">
           {Object.entries(schema.requirements).map(([k, r]) => (
             <Field
@@ -201,7 +203,7 @@ export function Setup({ schema, limits, checks, cells, form, setForm, onRun, onO
 
       <section className="card" aria-labelledby={`${id}-ds`}>
         <h2 id={`${id}-ds`}>Designs to compare</h2>
-        <p className="muted">Every combination is simulated.</p>
+        <SectionBrief id="designs" />
         <div className="grid">
           {Object.entries(schema.design_space)
             .filter(([k]) => showDesign(k))
@@ -221,6 +223,7 @@ export function Setup({ schema, limits, checks, cells, form, setForm, onRun, onO
         <summary>
           <h2>Advanced options</h2>
         </summary>
+        <SectionBrief id="advanced" />
         <div className="grid">
           {Object.entries(schema.options).map(([k, r]) => (
             <Field

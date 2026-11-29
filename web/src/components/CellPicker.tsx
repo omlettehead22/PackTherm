@@ -5,6 +5,7 @@ import { useServerCheck } from "../hooks";
 import { ownCellDoc, type FormState, type Values } from "../study";
 import type { CellCheck, LibraryCell, Schema } from "../types";
 import { Field } from "./Fields";
+import { SectionBrief } from "./SectionBrief";
 
 const REQUIRED_ORDER = ["name", "format", "chemistry", "capacity_Ah", "V_nominal", "mass_g", "DCIR_mOhm"];
 
@@ -40,6 +41,7 @@ export function CellPicker({ schema, cells, form, update, checkCell }: Props) {
   return (
     <section className="card" aria-labelledby={`${id}-h`}>
       <h2 id={`${id}-h`}>Cell</h2>
+      <SectionBrief id="cell" />
       <div className="segmented" role="radiogroup" aria-label="Cell source">
         {(["library", "own"] as const).map((s) => (
           <label key={s} className={form.cellSource === s ? "on" : ""}>

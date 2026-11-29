@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.6.20
+
+A brief for every section of the site, so a first-time visitor can follow a study and an engineer can see what is behind each part. No change to the model or its results.
+
+- **New: one plain sentence under each section heading**, with the engineering behind it under "Learn more" (folded until opened).
+  - Setting up a study: the examples, Study (with the modes), Cell, Duty, Limits, Designs to compare, Advanced options.
+  - Reading the results: the summary, the picks, the trade-off chart, every design, and the notes.
+- **What the briefs explain:** what a C-rate is and why heat grows with its square; what each limit means; what the cooling options and fillers are, including what phase-change material does (more in the PCM update to come); how the picks are chosen; how to read the chart.
+- **One place for the words:** `web/src/briefs.ts`, so they can be read and checked together. Each was checked against what the site does, for example that failed designs are drawn hollow and the energy axis is a share of the energy the cells move.
+- **Tests:** every setup and results section shows its brief folded, with every paragraph; each plain line stays under 130 characters.
+
 ## 0.6.19.1
 
 A third RC branch, for minutes, as an option (`minutes_branch: true` in a test list). No shipped cell uses it and no result changes. Details in [docs/FITTING.md](docs/FITTING.md#a-branch-for-minutes-v06191-opt-in).

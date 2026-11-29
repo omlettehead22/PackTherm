@@ -203,8 +203,9 @@ A module study of about 40 designs takes 2–3½ minutes on two cores, or under 
 | **v0.4** | The module: packed cells with air, PCM or composite filler; forced air, a bottom plate and a side ribbon (2D); the coolant warming along its channel; whole-loop pump, fan and chiller energy; hardware mass from sourced geometry |
 | **v0.5** | A tool others can use: fast mode, study files, your own NMC, NCA and LFP cells from datasheets, an HTTP API and Docker image, a web app, and a public site that runs PackTherm in the browser |
 | **v0.6** | Cells from measured data: fitting from cell tests, a library of fitted cells (Samsung 30T, LG HG2, A123 LFP) and the LG M50 checked against its core temperature, LFP hysteresis and cold losses, battery life, design search, which inputs matter most, cells from BPX files, and a showcase on this README and the site (v0.6.18) |
-| **v0.6.19.1** (current) | The NMC cells in the cold: fits replayed at the cell's volume-average temperature, as studies run it; the LG HG2's minutes-scale cold loss (its cold checks 16–23 % closer). v0.6.19.1: an opt-in third branch for minutes ([FITTING.md](docs/FITTING.md#the-nmc-cells-in-the-cold-v0619)) |
-| Later | A generic circuit model (your choice of RC branches); fitting in the web app; a 3D view of the module; pouch and prismatic cells; licence and PyPI |
+| **v0.6.20** (current) | A brief for every section of the site: one plain sentence, and the engineering under "Learn more". Before it (v0.6.19, v0.6.19.1): the NMC cells in the cold, fits at the volume-average temperature, an opt-in branch for minutes ([FITTING.md](docs/FITTING.md#the-nmc-cells-in-the-cold-v0619)) |
+| Next | PCM as its own section of the site, with studies on when it pays: against more cooling, how much and which melting point, peaks without a chiller, and re-freezing between trips |
+| Later | Pouch and prismatic cells; a generic circuit model (your choice of RC branches); fitting in the web app; a 3D view of the module; licence and PyPI |
 
 Every version is in [CHANGELOG.md](CHANGELOG.md) and its own [release](https://github.com/omlettehead22/PackTherm/releases).
 

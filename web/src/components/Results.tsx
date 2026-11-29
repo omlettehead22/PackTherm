@@ -7,6 +7,7 @@ import { fileStem, toYaml } from "../study";
 import { studyLink } from "../share";
 import type { Design, Pick, Results as ResultsDoc } from "../types";
 import { designsCsv, download, downloadBlob } from "./download";
+import { SectionBrief } from "./SectionBrief";
 
 /** Where the results came from, which decides how they are downloaded and shared. */
 export type ResultsSource =
@@ -74,10 +75,14 @@ export function Results({ source, results, onEdit, onNew }: Props) {
             Fast mode: in our checks, peaks came within about 0.1 K of normal mode. Re-run in normal mode for final numbers.
           </p>
         )}
+        <SectionBrief id="summary" />
       </section>
 
       {results.picks.length > 0 ? (
-        <PickCards picks={results.picks} designs={results.designs} />
+        <>
+          <SectionBrief id="picks" />
+          <PickCards picks={results.picks} designs={results.designs} />
+        </>
       ) : (
         <section className="notice notice--critical" role="status">
           <p>
@@ -88,6 +93,7 @@ export function Results({ source, results, onEdit, onNew }: Props) {
       )}
 
       <section className="card">
+        <SectionBrief id="chart" />
         <TradeoffChart
           designs={results.designs}
           picks={results.picks}
@@ -104,6 +110,7 @@ export function Results({ source, results, onEdit, onNew }: Props) {
       {results.notes.length > 0 && (
         <section className="card">
           <h2>Notes</h2>
+          <SectionBrief id="notes" />
           <ul className="notes">
             {results.notes.map((n) => {
               const warn = n.startsWith("WARNING");
@@ -355,6 +362,7 @@ export function DesignTable({
           ))}
         </div>
       </div>
+      <SectionBrief id="table" />
       <div className="table-scroll">
         <table className="designs">
           <thead>
