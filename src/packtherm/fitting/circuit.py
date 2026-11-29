@@ -80,9 +80,18 @@ class CellModel:
 
 
 class CircuitModel(CellModel):
-    """PackTherm's circuit model, as ``packtherm.ecm.ECM`` runs it."""
+    """PackTherm's circuit model, as ``packtherm.ecm.ECM`` runs it.
+
+    internal: (Rth_int, tau_int) from the cell's size and conductivity (v0.6.19), given to every ECM
+    it makes, so each test is replayed at the volume-average temperature, as studies run it.
+    """
 
     form = "packtherm-circuit-1"
+
+    def __init__(self, internal: tuple[float, float] | None = None):
+        self.internal = internal
+        # The excess branch's values (v0.6.19: fitted between rounds, so the other branches are fitted with it).
+        self.excess_values: dict[str, float] = {}
     params = (
         Param("R0_25C", "Ohm", 1e-4, 0.5, 0.03, "instant (ohmic) resistance"),
         Param("I0_25C", "A", 0.05, 500.0, 5.0, "exchange current of the charge-transfer branch"),
@@ -155,6 +164,9 @@ class CircuitModel(CellModel):
             by_T=tuple(by_T),
             ocv_by_T=tuple(ocv.by_T),
             hyst=tuple(hyst),
+            Rth_int=self.internal[0] if self.internal else 0.0,
+            tau_int=self.internal[1] if self.internal else 0.0,
+            **self.excess_values,
         )
 
     def simulate(self, ecm: ECM, t, current, soc, T_K, current_now=None, steady_start=False, h0=None) -> np.ndarray:
@@ -181,13 +193,16 @@ class CircuitModel(CellModel):
         h = (1.0 if float(soc[0]) >= FULL_SOC else 0.0) if h0 is None else h0
         sgn = h
         excess, i_f = ecm.excess, 0.0  # v0.6.17: the excess branch's smoothed current
+        Rth, tau_i = ecm.Rth_int, ecm.tau_int  # v0.6.19: the volume average above the logged surface
+        warm = Rth > 0 and tau_i > 0
+        dT = 0.0
         if steady_start:
             I0, T0 = float(now[0]), float(T_K[0])
             f0 = ecm.factor(float(soc[0]), I0, T0)
             eta, vd, vm = f0 * ecm.eta_ss(I0, T0), f0 * Rd(T0) * I0, f0 * Rm(T0) * I0
             i_f = I0
         for k in range(t.size):
-            Tk = float(T_K[k])
+            Tk = float(T_K[k]) + dT
             if k:
                 Im = float(current[k])
                 dt = float(t[k] - t[k - 1])
@@ -208,6 +223,12 @@ class CircuitModel(CellModel):
                 out[k] -= ecm.excess_V(i_f, float(soc[k]), Tk)
             if ecm.hyst:
                 out[k] += ecm.hyst_offset(h, sgn, Tk)
+            if warm and k + 1 < t.size:
+                # The heat here (the drop below the open-circuit voltage, times the current) warms
+                # the inside towards Rth x heat over the next interval.
+                q = max(In * (ecm.ocv(float(soc[k]), Tk) - out[k]), 0.0)
+                a = math.exp(-float(t[k + 1] - t[k]) / tau_i)
+                dT = dT * a + Rth * q * (1.0 - a)
         return out
 
 
@@ -737,6 +758,9 @@ def _thin(tr: Trace, n: int) -> Trace:
     return Trace(tr.t[keep], Im, tr.soc[keep], tr.T_K[keep], tr.V[keep], tr.now[keep], tr.steady_start)
 
 
+EXCESS_FIELDS = ("Rx_cold", "Ea_x", "soc_x", "w_x", "tau_x", "I_x", "T_x")
+
+
 def _fit_excess(model, ecm: ECM, fits: list, ocv: OCVCurve, cap: float) -> tuple[ECM, dict]:
     """The excess polarisation branch (v0.6.17), fitted on every long test and slow charge, whole.
 
@@ -1036,6 +1060,7 @@ def fit_cell(
     sets: list[TestSet] | None = None,
     check_soc0: list[float | None] | None = None,
     excess: bool = False,
+    internal: tuple[float, float] | None = None,
 ) -> FitResult:
     """Fit the circuit model, at one temperature or several.
 
@@ -1066,8 +1091,14 @@ def fit_cell(
     long_at = [t.steps is not None or bool(t.discharges) or bool(t.cycles) for t in sets]
     have_steps = any(long_at)  # long tests (steps or discharges): the slow branch is fitted
 
-    model = CircuitModel()
+    model = CircuitModel(internal)
     notes: list[str] = []
+    if internal:
+        notes.append(
+            f"Each test is replayed at the cell's volume-average temperature: the logged surface plus "
+            f"{internal[0]:.2f} K per watt of the model's heat, settling over {internal[1]:.0f} s (from the "
+            "cell's size and radial conductivity), as studies run it."
+        )
     ocv = ocv_from_slow_test(slow)
     cap = ocv.capacity_Ah
     notes += ocv.notes
@@ -1100,7 +1131,7 @@ def fit_cell(
     # test's own drop), the state of charge in each test needs the curve, and each stage of
     # the fit holds the others' values from the round before. Three rounds bring tests made
     # by a known cell to within a few percent (two left the slow branch 17% off).
-    for _ in range(ROUNDS):
+    for rnd in range(ROUNDS):
         fits = []
         for t in sets:
             wins, step_wins = _windows(t, ocv, cap, anchors)
@@ -1124,6 +1155,13 @@ def fit_cell(
         else:
             values = fits[0].values
             ecm0 = model.ecm(values, ocv, V_max)
+        if excess and rnd < ROUNDS - 1:
+            # v0.6.19: the branch between rounds, so the next round fits the slow branch (and the rest) with
+            # it there. Fitted only at the end (v0.6.17), it came on top of a slow branch that had already
+            # taken the same loss: on the LG HG2 the cold checks gained 17 % and the steps lost.
+            e_round = model.ecm(values, ocv, V_max, by_T=rows, hyst=hyst if multi else None)
+            e_x, _ = _fit_excess(model, e_round, fits, ocv, cap)
+            model.excess_values = {k: getattr(e_x, k) for k in EXCESS_FIELDS}
         I_s = ocv.current_A
         R_ss = (
             ecm0.R0(T_slow)

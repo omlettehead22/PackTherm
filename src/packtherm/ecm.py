@@ -68,6 +68,15 @@ FULL_SOC = 0.98  # a run or test starting this full starts just charged: on the 
 BY_T_COLUMNS = ("T_K", "R0", "I0", "gamma", "tau_ct", "Rm", "tau_m", "Rd", "tau_d", "soc_a", "soc_b")
 # The excess branch's threshold turns over this current, A (a softplus, so the fit stays smooth).
 EXCESS_SOFT_A = 0.01
+def internal_rise(diameter_m: float, height_m: float, mass_kg: float, cp: float, k_radial: float) -> tuple[float, float]:
+    """A cylinder's volume-average temperature above its surface, per watt spread through it (K/W),
+    and how quickly it settles (s): Q / (8 pi k L) for even heating, and the slowest radial mode,
+    r^2 / (5.783 alpha) (5.783 = 2.405^2, the first zero of J0, squared)."""
+    r = diameter_m / 2.0
+    rho = mass_kg / (math.pi * r * r * height_m)
+    return 1.0 / (8.0 * math.pi * k_radial * height_m), r * r * rho * cp / (5.783 * k_radial)
+
+
 EXCESS_SEEN_V = 0.02  # V: where the excess branch counts as acting (its tested range, and studies' warning)
 
 
@@ -120,6 +129,13 @@ class ECM:
     # The largest smoothed current at which the fit's tests saw the branch add EXCESS_SEEN_V or more (A);
     # studies warn beyond it (0: not recorded).
     I_x_tested: float = 0.0
+    # The cell's own warming inside (v0.6.19), for replaying tests only: a test logs the surface
+    # temperature, but the electrochemistry runs at the volume average, warmer by the heat times
+    # Rth_int (K/W) once settled, with a lag of tau_int (s). Both come from the cell's size and radial
+    # conductivity (``internal_rise``), not from a fit. Studies resolve that gradient themselves, so
+    # ``ECMState`` doesn't use these. Off at Rth_int = 0.
+    Rth_int: float = 0.0
+    tau_int: float = 0.0
 
     def __post_init__(self):
         if self.by_T:
