@@ -46,6 +46,7 @@ FORMAT = 1
 TOP_KEYS = {
     "packtherm_fit", "name", "like", "rated_capacity_Ah", "dataset", "slow", "temperatures", "checks",
     "compare", "chamber_h_W_m2K", "chamber_calibration", "output", "report", "excess_polarisation",
+    "internal_temperature",
 }  # fmt: skip
 SET_KEYS = {"at", "pulses", "steps", "discharges", "cycles", "start_soc", "slow", "slow_charge"}
 CHECK_KEYS = {"file", "start_soc", "ambient_C"}
@@ -73,6 +74,8 @@ class TestList:
     output: Path | None = None
     report: Path | None = None
     excess_polarisation: bool = False  # v0.6.17: fit the excess polarisation branch (packtherm.ecm)
+    # v0.6.19: replay tests at the volume-average temperature (needs `like` for the cell's size)
+    internal_temperature: bool = True
 
     def files(self) -> dict[str, list[Path]]:
         """Every file, by role: for the fitted cell file's provenance."""
@@ -246,6 +249,9 @@ def read_test_list(path: str | Path) -> TestList:
     ex = doc.get("excess_polarisation", False)
     if not isinstance(ex, bool):
         errors.append(f"excess_polarisation: true or false, got {ex!r}")
+    it = doc.get("internal_temperature", True)
+    if not isinstance(it, bool):
+        errors.append(f"internal_temperature: true or false, got {it!r}")
     if errors:
         raise TestListError(f"{path}:\n  " + "\n  ".join(errors))
     out = doc.get("output")
@@ -265,7 +271,19 @@ def read_test_list(path: str | Path) -> TestList:
         output=None if out is None else base / out,
         report=None if rep is None else base / rep,
         excess_polarisation=ex,
+        internal_temperature=it is not False,
     )
+
+
+def _internal(tl: TestList) -> tuple[float, float] | None:
+    """The volume-average temperature's rise per watt and lag, from the `like` cell (v0.6.19)."""
+    if not (tl.internal_temperature and tl.like):
+        return None
+    from ..cells import get_cell
+    from ..ecm import internal_rise
+
+    c = get_cell(tl.like)
+    return internal_rise(c.diameter, c.height, c.mass, c.cp, c.k_radial)
 
 
 def run_test_list(tl: TestList, progress=print):
@@ -304,6 +322,7 @@ def run_test_list(tl: TestList, progress=print):
         check_soc0=[c["start_soc"] for _, c in checks],
         compare_ecm=(f"library {compare.name}", compare.ecm, compare.capacity_Ah) if compare else None,
         excess=tl.excess_polarisation,
+        internal=_internal(tl),
     )
     kw = {"rated_capacity_Ah": tl.rated_capacity_Ah, "dataset": tl.dataset, "like": tl.like}
     doc = fitted_cell_doc(fit, tl.name, tl.files(), **kw)

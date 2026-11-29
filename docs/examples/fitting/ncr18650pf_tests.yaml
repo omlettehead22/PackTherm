@@ -79,4 +79,8 @@ checks:
   - {file: "../../../validation/data/panasonic_18650pf/m20C_US06.csv.gz", start_soc: 0.9982, ambient_C: -20}
 compare: PF
 chamber_h_W_m2K: 38.7  # the test chamber's convection, calibrated in packtherm.validation from measured heat
+# The shipped fit (ncr18650pf_fitted.yaml) is from v0.6.5. Today's fitting code refits this cell worse
+# at -10 degC (its checks there 39.5 -> 61.9 mV median), with or without the v0.6.19 replay at the
+# volume-average temperature, so the v0.6.5 fit stays until the cold fit is made well determined
+# (BACKLOG item 7).
 output: ncr18650pf_fitted.yaml

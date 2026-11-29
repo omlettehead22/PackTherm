@@ -130,4 +130,7 @@ checks:
   - {file: "../../../validation/data/lg_hg2/m20C_Mixed8.csv.gz", start_soc: 1, ambient_C: -19.93}
   - {file: "../../../validation/data/lg_hg2/m20C_UDDS.csv.gz", start_soc: 1, ambient_C: -19.87}
   - {file: "../../../validation/data/lg_hg2/m20C_US06.csv.gz", start_soc: 1, ambient_C: -19.82}
+# v0.6.19: the excess branch, fitted between rounds. In the cold this cell carries a loss that clears
+# over about 3 minutes, and only part-way down in charge (FITTING.md, "The NMC cells in the cold").
+excess_polarisation: true
 output: lg_hg2_fitted.yaml

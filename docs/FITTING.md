@@ -36,6 +36,7 @@ checks:                     # optional: tests the fit never sees, predicted afte
   - {file: udds_25.csv.gz, start_soc: 1.0, ambient_C: 25}
   - {file: charge_15.csv.gz, start_soc: end, ambient_C: 15}  # a charge to full: its start from its end (v0.6.17)
 excess_polarisation: false  # optional (v0.6.17): the cold, low-charge loss branch; see "The cold, and charging from empty"
+internal_temperature: true  # optional (v0.6.19): replay tests at the volume-average temperature (needs `like`)
 compare: PF                 # optional: a library cell to predict the checks with too
 chamber_h_W_m2K: 38.7       # optional: the test chamber's convection, for the thermal check; or instead
 chamber_calibration:        # calibrate the rig on tests that are fitted to (heat from their measured voltage)
@@ -471,6 +472,43 @@ On the A123: 3.24 Ω at −12 °C and empty, 95 kJ/mol, half way at 23 % charge 
 
 Each refit takes about 30 minutes. With the branch off, the fit is as before: a refit before the branch reproduced the v0.6.8 file exactly.
 
+## The NMC cells in the cold (v0.6.19)
+
+The A123's cold branch (v0.6.17) didn't carry over to the LG HG2 and Samsung 30T. Refitted with it, the HG2's cold checks came 17 % closer, while 16 of its 32 fitted measures got worse. The 30T's didn't move, and its branch went to a meaningless setting: at its 20 Ω cap, acting only below 10 % charge. Their cold error is a different one, so three causes were tested against the data before any refit.
+
+| Cause | Test | Result |
+|---|---|---|
+| The fit used the surface temperature; the inside runs warmer | The temperature offset that best fits each check | **Holds for the 30T:** the offset grows with the current, 1 K at 1.3 A RMS to 10 K at 10.8 A. On the HG2, 0 K on most tests, 2 K on US06 |
+| One resistance law fitted from 40 to −20 °C overshoots at the cold end | — | **Doesn't apply:** the values are fitted at each temperature, not by one law |
+| The cell's recovery in rests is something the model lacks | Two time constants fitted to every rest of 5 minutes or more | **Holds for the HG2:** in the cold it recovers 140–250 mV with τ ≈ 150–200 s, only below about half charge (none at 95 %). The model had 15–35 mV at 540–5,000 s |
+
+The HG2's recovery is the A123's kind of loss: under current, cleared in minutes, growing as the charge runs down. Fitted last, though, it came on top of a slow branch (10,000 s, 0.30 Ω at −20 °C) that had already taken the same loss, and that loss could never clear in a rest.
+
+**Fix 1: replay at the volume-average temperature.** Studies already give the electrical model the cell's volume-average temperature, from the radial grid. The fit, and the voltage-only checks, gave it the logged surface temperature. Now a replay adds the rise of the average over the surface: the model's own heat × Rth, settling over τ. Rth = 1 / (8π k L) and τ = r² / (5.783 α), from the `like` cell's size and radial conductivity (0.50 K/W and 26 s for the HG2, 0.46 K/W and 35 s for the 30T). No value is fitted. It is on whenever the test list has `like`, and the cell file records it (`internal_temperature`). Studies don't use it: they resolve the gradient themselves.
+
+**Fix 2: the excess branch between rounds.** With `excess_polarisation`, the branch is fitted after each round of the per-temperature fits, not only at the end. The next round then fits the slow branch, and the rest, with it there. On the HG2: 0.96 Ω at −20 °C, 91 kJ/mol, half way at 34 % charge (width 0.14), τ_x 111 s. Its tests reached 1.6C where it acts, so studies warn only beyond that.
+
+**Results, by cell:**
+
+| Cell, what ships | Cold checks, voltage only (median) | Thermal checks' voltage, cold (median) | Got worse |
+|---|---|---|---|
+| **LG HG2**, fixes 1 and 2 | −20 °C 67.3 → 51.7 mV (worst 200 → 97); −10 °C 50.2 → 42.0 | −20 °C 75.8 → 60.5 mV; −10 °C 56.5 → 45.9 | 2 of 74 checks; 4 of 32 fitted measures, notably the −20 °C steps (43 → 72 mV) |
+| **Samsung 30T**, fix 1 | −20 °C 90.0 → 65.3 mV; −10 °C 57.6 → 43.8 | −20 °C 73.7 → 74.1 mV; −10 °C 49.7 → 49.9 | 7 of 34 fitted measures by 1.2 mV at most; 40 °C checks 10.7 → 10.9 mV |
+| **A123** (LFP), fix 1, and its branch now between rounds | −12 °C 36.2 → 34.6 mV and 24.2 → 23.0 | 41.2 → 38.2 and 25.2 → 22.7 mV | a few −5 °C fitted measures by 0.6 mV at most; the 25 °C check 12.7 → 12.8 |
+| **Panasonic NCR18650PF**, unchanged (its v0.6.5 fit) | — | — | — |
+
+- **The HG2's gain shows in studies:** its thermal checks run the study model and come out as much better as its voltage checks. Temperatures are unchanged (0.26 K median).
+- **The 30T's doesn't.** Its voltage checks now agree with its thermal checks (65 against 74 mV at −20 °C), which had the warmer inside all along. Studies with the 30T predict what they did. What changed is that its checks no longer understate them.
+- **The Panasonic stays as it was, for another reason.** Its shipped fit is from v0.6.5, and today's fitting code, without fix 1, refits it worse at −10 °C: its checks there go from 39.5 to 61.9 mV median, and its thermal checks' voltage from 35.9 to 56.6 mV. That comes from changes to the fit since v0.6.5 (kinetic windows, v0.6.6; the knee fix, v0.6.8), unseen until now because the Panasonic was never refitted. Fix 1 itself barely moves it (0–4 mV on its voltage checks, thermal checks unchanged). It carries the headline validation, so its v0.6.5 fit stays until the cold fit is well determined.
+- **Not the bar.** The rule was the cold checks a third better and nothing else worse. The HG2's are 16–23 % better, the 30T's study predictions don't change, and some fitted measures got worse. These ship by choice, as the best per cell for now, with the gaps stated.
+
+**What's left: the cold fit is poorly determined.** The recovery the cells show (150–200 s) sits on the 120 s line between the middle and slow branches. At several temperatures the fitted values sit on their limits: the slow branch at 10,000 s or 120 s, the middle at 120 s. So a small change can tip a fit to another solution, as the fitting changes since v0.6.5 did on the Panasonic at −10 °C. The next step is time constants that follow a smooth trend with temperature, then both fixes again, on every cell, by the bar.
+
+**Tried and not shipped:**
+- **The middle branch up to 600 s** (the slow branch from 600 s): the HG2's middle branch took the slow branch's place at 0 and 10 °C, and those checks went from 19 to 76 mV.
+- **Fix 2 on the 30T:** its branch went to its cap again, acting only right at empty, and 20 of 34 fitted measures got worse.
+- **A later start (95–97 % charged)** fitted the HG2's cold checks 10–20 % better, but each test's first resting voltage says it was full: the start was making up for something else.
+
 ## The cells side by side
 
 The checks are the tests never fitted to, predicted from their current alone, as a study runs the cell. The figures are medians.
@@ -478,9 +516,9 @@ The checks are the tests never fitted to, predicted from their current alone, as
 | Cell | Temperatures | Checks | Voltage RMS, first fit | Voltage RMS, now | Within 1 K, now | How blind |
 |---|---|---|---|---|---|---|
 | Panasonic NCR18650PF | −20 to 25 °C | 43 | 24.4 mV (v0.6.4) | 26.4 mV | 81% | method compared on these checks (v0.6.2 to v0.6.5) |
-| Samsung INR21700-30T | −20 to 40 °C | 82 | 27.7 mV (v0.6.4) | 25.7 mV | 68% | method fixed with these checks in view (v0.6.3, v0.6.5) |
-| LG INR18650-HG2 | −20 to 40 °C | 74 | 59.7 mV (v0.6.4, blind) | 36.6 mV | 93% | blind in v0.6.4; fixed with it in view (v0.6.5) |
-| A123 ANR26650M1B (LFP) | −15 to 45 °C | 4 | 76.5 mV (v0.6.6, blind) | 19.2 mV* | 100% | blind in v0.6.6; hysteresis (v0.6.7) and the cold (v0.6.17) with its errors known; no pulse tests |
+| Samsung INR21700-30T | −20 to 40 °C | 82 | 27.7 mV (v0.6.4) | 25.6 mV | 68% | method fixed with these checks in view (v0.6.3, v0.6.5) |
+| LG INR18650-HG2 | −20 to 40 °C | 74 | 59.7 mV (v0.6.4, blind) | 34.7 mV | 93% | blind in v0.6.4; fixed with it in view (v0.6.5); the cold branch (v0.6.19) with its errors known |
+| A123 ANR26650M1B (LFP) | −15 to 45 °C | 4 | 76.5 mV (v0.6.6, blind) | 18.6 mV* | 100% | blind in v0.6.6; hysteresis (v0.6.7) and the cold (v0.6.17) with its errors known; no pulse tests |
 
 \* Not the same four checks: v0.6.7 fits on the 25 °C charge and holds out the 15 °C one. The cold branch (v0.6.17) was found by studying the two −12 °C checks, so they are no longer blind. Its median says less than the others'.
 

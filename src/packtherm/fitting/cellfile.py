@@ -119,6 +119,9 @@ def ecm_doc(ecm) -> dict:
             "I_x_A": _r(ecm.I_x, 6),
             "I_tested_A": _r(ecm.I_x_tested, 6),
         }
+    if ecm.Rth_int > 0:
+        # v0.6.19: how the fit replayed tests at the volume-average temperature (studies don't use it)
+        out["internal_temperature"] = {"K_per_W": _r(ecm.Rth_int, 5), "tau_s": _r(ecm.tau_int, 5)}
     if ecm.hyst:
         # v0.6.7: the gap between the charge and discharge branches at each temperature, and how quickly
         # a change of direction crosses it (packtherm.ecm.ECM).
@@ -166,7 +169,13 @@ def ecm_from_doc(doc: dict):
         ocv_by_T=curves,
         **_hysteresis(m),
         **_excess(m),
+        **_internal(m),
     )
+
+
+def _internal(m: dict) -> dict:
+    x = m.get("internal_temperature")
+    return {"Rth_int": float(x["K_per_W"]), "tau_int": float(x["tau_s"])} if x else {}
 
 
 def _excess(m: dict) -> dict:

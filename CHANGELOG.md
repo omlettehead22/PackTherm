@@ -1,5 +1,32 @@
 # Changelog
 
+## 0.6.19
+
+The NMC cells in the cold (BACKLOG item 7), partly fixed. On the LG HG2 its cold checks are 16–23 % closer, in its voltage checks and in its thermal checks (which run the study model). The Samsung 30T's checks are now consistent with its studies. Neither meets the bar set beforehand (a third better, nothing else worse); they ship by choice as the best per cell for now. Details in [docs/FITTING.md](docs/FITTING.md#the-nmc-cells-in-the-cold-v0619).
+
+- **Diagnosis first:** three causes tested against the data, with no refit:
+  - **The inside of the cell runs warmer:** holds for the 30T.
+  - **A resistance law that overshoots in the cold:** doesn't apply.
+  - **A recovery in rests the model lacks** (140–250 mV over about 3 minutes, below half charge): holds for the HG2.
+- **New: replay at the volume-average temperature** (`internal_temperature`, on by default with `like`). Studies already give the electrical model the cell's volume-average temperature, but the fit used the logged surface. A replay now adds the model's own heat × Rth with a lag τ, both from the cell's size and radial conductivity (`ecm.internal_rise`), nothing fitted. Cell files record it.
+- **Changed: the excess branch is fitted between the fit's rounds**, so the slow branch is refitted with it there instead of having already taken the same loss.
+- **LG HG2 refitted** with both (`excess_polarisation: true`):
+  - Cold checks: −20 °C 67.3 → 51.7 mV (worst 200 → 97), −10 °C 50.2 → 42.0 mV.
+  - Thermal checks' voltage: −20 °C 75.8 → 60.5 mV, −10 °C 56.5 → 45.9 mV.
+  - Headline: 36.6 → 34.7 mV median, 93 % within 1 K unchanged.
+  - Worse: 2 of 74 checks, and 4 of 32 fitted measures (the −20 °C steps 43 → 72 mV).
+- **Samsung 30T refitted** with the first:
+  - Its voltage checks at −20 °C go from 90.0 to 65.3 mV and now agree with its thermal checks, which already had the warmer inside (74 mV, unchanged). Studies with the 30T predict what they did.
+  - Worse: 7 of 34 fitted measures, by 1.2 mV at most.
+- **A123 refitted** with both (its branch was on already): −12 °C checks 36.2 → 34.6 and 24.2 → 23.0 mV; −15 °C drive cycle fitted on 20.3 → 14.3 mV; a few −5 °C fitted measures worse by 0.6 mV at most.
+- **Panasonic NCR18650PF unchanged** (its v0.6.5 fit). **Found:** today's fitting code, with or without fix 1, refits it worse at −10 °C (checks 39.5 → 61.9 mV median), from fitting changes since v0.6.5 that were never run on it. Fix 1 itself barely moves it. It carries the headline validation, so it waits for v0.6.19.1.
+- **What's next (v0.6.19.1):** the cold fit is poorly determined, which is also why the Panasonic's refit moves. The cells' recovery (150–200 s) sits on the 120 s line between two branches, and fitted values sit on their limits. Time constants that follow a smooth trend with temperature, then every cell by the bar.
+- **Tried and not shipped:**
+  - the middle branch up to 600 s (0 and 10 °C checks 19 → 76 mV on the HG2);
+  - the excess branch on the 30T (back at its cap);
+  - starting the cold tests at 95–97 % charged (their resting voltage says full).
+- **Tests:** `tests/test_internal_temperature.py` (the rise by hand, warmer inside under load, the cell file, test lists).
+
 ## 0.6.18.1
 
 The public site's study progress bar, fixed. While the engine loaded (about 30 s on a first visit) the bar was drawn full, so it read as finished, then dropped to a few percent when the designs began. It then moved in jumps, with 10–15 s stalls while the four workers finished batches.
