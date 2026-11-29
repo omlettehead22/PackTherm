@@ -99,13 +99,22 @@ def _ocv_doc(fit) -> dict:
 
 def ecm_doc(ecm) -> dict:
     """What PackTherm runs, in full: every value of the circuit model and its table by temperature."""
-    from ..ecm import BY_T_COLUMNS
+    from ..ecm import BY_T_COLUMNS, BY_T_COLUMNS_0619
 
     out = {k: (None if getattr(ecm, k) is None else _r(getattr(ecm, k), 6)) for k in ECM_FIELDS}
+    minutes = ecm.Rk_25C > 0 or any(r[11] > 0 for r in ecm.by_T)
     if ecm.by_T:
+        cols = BY_T_COLUMNS if minutes else BY_T_COLUMNS_0619  # v0.6.19.1: Rk, tau_k only when used
         out["by_temperature"] = {
-            "columns": list(BY_T_COLUMNS),
-            "rows": [[_r(x, 6) for x in row] for row in sorted(ecm.by_T)],
+            "columns": list(cols),
+            "rows": [[_r(x, 6) for x in row[: len(cols)]] for row in sorted(ecm.by_T)],
+        }
+    if minutes:
+        # v0.6.19.1: the minutes branch (packtherm.ecm), at 25 degC and its temperature law
+        out["minutes_branch"] = {
+            "Rk_25C": _r(ecm.Rk_25C, 6),
+            "tau_k": _r(ecm.tau_k, 6),
+            "Ea_Rk": None if ecm.Ea_Rk is None else _r(ecm.Ea_Rk, 6),
         }
     if ecm.excess:
         # v0.6.17: losses beyond the open-circuit curves' rate (packtherm.ecm, excess polarisation)
@@ -141,14 +150,14 @@ def ecm_doc(ecm) -> dict:
 
 
 def ecm_from_doc(doc: dict):
-    from ..ecm import BY_T_COLUMNS, ECM
+    from ..ecm import BY_T_COLUMNS, BY_T_COLUMNS_0619, ECM
 
     m = doc["model"]["ecm"]
     ocv = doc["open_circuit_voltage"]
     rows = ()
     if "by_temperature" in m:
         cols = m["by_temperature"]["columns"]
-        if list(cols) != list(BY_T_COLUMNS):
+        if list(cols) not in (list(BY_T_COLUMNS), list(BY_T_COLUMNS_0619)):
             raise FittedCellError(f"model.ecm.by_temperature: columns {cols} are not {list(BY_T_COLUMNS)}")
         rows = tuple(tuple(float(x) for x in r) for r in m["by_temperature"]["rows"])
     soc, V = tuple(float(x) for x in ocv["soc"]), tuple(float(x) for x in ocv["V"])
@@ -170,7 +179,19 @@ def ecm_from_doc(doc: dict):
         **_hysteresis(m),
         **_excess(m),
         **_internal(m),
+        **_minutes(m),
     )
+
+
+def _minutes(m: dict) -> dict:
+    x = m.get("minutes_branch")
+    if not x:
+        return {}
+    return {
+        "Rk_25C": float(x["Rk_25C"]),
+        "tau_k": float(x["tau_k"]),
+        "Ea_Rk": None if x.get("Ea_Rk") is None else float(x["Ea_Rk"]),
+    }
 
 
 def _internal(m: dict) -> dict:

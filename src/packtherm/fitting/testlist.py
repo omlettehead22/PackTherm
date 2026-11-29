@@ -46,7 +46,7 @@ FORMAT = 1
 TOP_KEYS = {
     "packtherm_fit", "name", "like", "rated_capacity_Ah", "dataset", "slow", "temperatures", "checks",
     "compare", "chamber_h_W_m2K", "chamber_calibration", "output", "report", "excess_polarisation",
-    "internal_temperature",
+    "internal_temperature", "minutes_branch",
 }  # fmt: skip
 SET_KEYS = {"at", "pulses", "steps", "discharges", "cycles", "start_soc", "slow", "slow_charge"}
 CHECK_KEYS = {"file", "start_soc", "ambient_C"}
@@ -76,6 +76,7 @@ class TestList:
     excess_polarisation: bool = False  # v0.6.17: fit the excess polarisation branch (packtherm.ecm)
     # v0.6.19: replay tests at the volume-average temperature (needs `like` for the cell's size)
     internal_temperature: bool = True
+    minutes_branch: bool = False  # v0.6.19.1: a third branch for minutes (packtherm.ecm, Rk and tau_k)
 
     def files(self) -> dict[str, list[Path]]:
         """Every file, by role: for the fitted cell file's provenance."""
@@ -250,6 +251,9 @@ def read_test_list(path: str | Path) -> TestList:
     if not isinstance(ex, bool):
         errors.append(f"excess_polarisation: true or false, got {ex!r}")
     it = doc.get("internal_temperature", True)
+    mb = doc.get("minutes_branch", False)
+    if not isinstance(mb, bool):
+        errors.append(f"minutes_branch: true or false, got {mb!r}")
     if not isinstance(it, bool):
         errors.append(f"internal_temperature: true or false, got {it!r}")
     if errors:
@@ -272,6 +276,7 @@ def read_test_list(path: str | Path) -> TestList:
         report=None if rep is None else base / rep,
         excess_polarisation=ex,
         internal_temperature=it is not False,
+        minutes_branch=mb is True,
     )
 
 
@@ -323,6 +328,7 @@ def run_test_list(tl: TestList, progress=print):
         compare_ecm=(f"library {compare.name}", compare.ecm, compare.capacity_Ah) if compare else None,
         excess=tl.excess_polarisation,
         internal=_internal(tl),
+        minutes=tl.minutes_branch,
     )
     kw = {"rated_capacity_Ah": tl.rated_capacity_Ah, "dataset": tl.dataset, "like": tl.like}
     doc = fitted_cell_doc(fit, tl.name, tl.files(), **kw)

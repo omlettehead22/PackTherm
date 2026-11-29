@@ -65,7 +65,9 @@ F = 96485.33212
 R_GAS = 8.314462618
 T_REF = 298.15
 FULL_SOC = 0.98  # a run or test starting this full starts just charged: on the charge branch (hysteresis)
-BY_T_COLUMNS = ("T_K", "R0", "I0", "gamma", "tau_ct", "Rm", "tau_m", "Rd", "tau_d", "soc_a", "soc_b")
+BY_T_COLUMNS = ("T_K", "R0", "I0", "gamma", "tau_ct", "Rm", "tau_m", "Rd", "tau_d", "soc_a", "soc_b", "Rk", "tau_k")
+# Before v0.6.19.1 the table had no minutes branch; such rows are read with Rk = 0.
+BY_T_COLUMNS_0619 = BY_T_COLUMNS[:-2]
 # The excess branch's threshold turns over this current, A (a softplus, so the fit stays smooth).
 EXCESS_SOFT_A = 0.01
 def internal_rise(diameter_m: float, height_m: float, mass_kg: float, cp: float, k_radial: float) -> tuple[float, float]:
@@ -100,6 +102,11 @@ class ECM:
     soc_b: float = 0.08
     Ea_soc: float = 0.0  # J/mol, temperature dependence of soc_a
     Ea_Rd: float | None = None  # J/mol; None = follow the charge-transfer kinetics
+    # v0.6.19.1: a branch for minutes (Rk, tau_k), between the middle branch's tens of seconds and the slow
+    # branch's hours: the NMC cells' 2-3 minute recovery in the cold. Off at Rk_25C = 0 (and Rk = 0 in rows).
+    Rk_25C: float = 0.0
+    tau_k: float = 300.0
+    Ea_Rk: float | None = None
     sources: tuple[str, ...] = field(default=())
     # The middle branch: off at Rm_25C = 0.
     Rm_25C: float = 0.0  # Ohm
@@ -138,6 +145,10 @@ class ECM:
     tau_int: float = 0.0
 
     def __post_init__(self):
+        if self.by_T and any(len(r) == len(BY_T_COLUMNS_0619) for r in self.by_T):
+            # A row from before v0.6.19.1: no minutes branch.
+            pad = tuple(tuple(r) + ((0.0, 300.0) if len(r) == len(BY_T_COLUMNS_0619) else ()) for r in self.by_T)
+            object.__setattr__(self, "by_T", pad)
         if self.by_T:
             rows = sorted(self.by_T, key=lambda r: -r[0])  # warm to cold: 1/T ascending
             if len(rows) < 2 or any(len(r) != len(BY_T_COLUMNS) for r in rows):
@@ -250,6 +261,19 @@ class ECM:
     def tau_m_at(self, T: float) -> float:
         return self._at("tau_m", T) if self.by_T else self.tau_m
 
+    def tau_k_at(self, T: float) -> float:
+        return self._at("tau_k", T) if self.by_T else self.tau_k
+
+    def Rk(self, T: float) -> float:
+        Ea = self.Ea_Rk if self.Ea_Rk is not None else self.Ea_Rd
+        if self.by_T:
+            return self._at("Rk", T, Ea if Ea is not None else self.Ea_I0)
+        if self.Rk_25C == 0.0:
+            return 0.0
+        if Ea is not None:
+            return self.Rk_25C * math.exp(Ea / R_GAS * (1.0 / T - 1.0 / T_REF))
+        return self.Rk_25C * self.R_ct_small_signal(T) / self.R_ct_small_signal(T_REF)
+
     def Rm(self, T: float) -> float:
         Ea = self.Ea_Rm if self.Ea_Rm is not None else self.Ea_Rd
         if self.by_T:
@@ -262,11 +286,15 @@ class ECM:
 
     def scaled(self, f: float) -> ECM:
         """Every loss term times f: R0 and Rd times f, I0 divided by f (see cells.with_R0)."""
-        rows = tuple((r[0], r[1] * f, r[2] / f, r[3], r[4], r[5] * f, r[6], r[7] * f, *r[8:]) for r in self.by_T)
+        rows = tuple(
+            (r[0], r[1] * f, r[2] / f, r[3], r[4], r[5] * f, r[6], r[7] * f, r[8], r[9], r[10], r[11] * f, r[12])
+            for r in self.by_T
+        )
         return replace(
             self,
             R0_25C=self.R0_25C * f,
             Rd_25C=self.Rd_25C * f,
+            Rk_25C=self.Rk_25C * f,
             Rm_25C=self.Rm_25C * f,
             I0_25C=self.I0_25C / f,
             by_T=rows,
@@ -341,6 +369,7 @@ class ECMState:
     eta_ct: float = 0.0
     V_d: float = 0.0
     V_m: float = 0.0
+    V_k: float = 0.0  # the minutes branch (v0.6.19.1)
     h: float = 0.0  # hysteresis: 0 on the discharge branch, 1 on the charge branch
     s: float = 0.0  # the last direction (v0.6.8): 1 after a charge, 0 after a discharge
     i_f: float = 0.0  # the current smoothed for the excess branch (v0.6.17), A
@@ -361,6 +390,12 @@ class ECMState:
             e3 = math.exp(-dt / ecm.tau_m_at(T))
             vm = self.V_m * e3 + f * Rm * current * (1.0 - e3)
         V = ecm.ocv(soc, T) - current * f * ecm.R0(T) - eta - vm - vd
+        Rk = ecm.Rk(T)
+        self._vk_next = 0.0
+        if Rk or self.V_k:  # v0.6.19.1
+            e4 = math.exp(-dt / ecm.tau_k_at(T))
+            self._vk_next = self.V_k * e4 + f * Rk * current * (1.0 - e4)
+            V -= self._vk_next
         if ecm.excess:  # v0.6.17
             self._i_f_next = ecm.excess_step(self.i_f, current, dt)
             V -= ecm.excess_V(self._i_f_next, soc, T)
@@ -403,6 +438,7 @@ class ECMState:
                 current = 0.0
             V, eta, vd, vm = self.step(ecm, current, soc, T, dt)
         self.eta_ct, self.V_d, self.V_m = eta, vd, vm
+        self.V_k = self._vk_next  # from the last step: the current committed
         if ecm.excess:
             self.i_f = self._i_f_next  # from the last step: the current committed
         self.h = ecm.hyst_step(self.h, current, dt, T)
