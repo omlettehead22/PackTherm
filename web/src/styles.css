@@ -913,3 +913,38 @@ input[type="radio"] {
 .brand {
   flex-shrink: 0;
 }
+
+/* -- the setup's PCM table (v0.6.21) */
+.pcm-table {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 0.88rem;
+  margin: 0.75rem 0 0.25rem;
+}
+.pcm-table caption {
+  text-align: left;
+  font-weight: 600;
+  padding-bottom: 0.35rem;
+}
+.pcm-table th,
+.pcm-table td {
+  padding: 0.35rem 0.6rem;
+  border-bottom: 1px solid var(--grid);
+  text-align: left;
+  vertical-align: top;
+}
+.pcm-table thead th {
+  border-bottom: 1px solid var(--axis);
+  vertical-align: bottom;
+}
+.pcm-table td:not(:last-child) {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.pcm-table tbody th {
+  font-weight: 500;
+}
+.pcm-note {
+  font-size: 0.88rem;
+  margin: 0.25rem 0 0.75rem;
+}

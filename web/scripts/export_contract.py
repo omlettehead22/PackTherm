@@ -9,6 +9,8 @@ src/generated/cells.json    the example cell files in docs/examples, offered as
                             starting points for your own cell
 src/generated/library.json  the cell library (GET /cells), so the public site's
                             form shows before the in-browser engine has loaded
+src/generated/pcm.json      the phase-change materials (packtherm.materials), shown
+                            in the setup's PCM section
 
 tests/test_web.py fails if these are out of date, so the app cannot drift from
 the study format.
@@ -38,6 +40,7 @@ def contract() -> dict[str, str]:
     import yaml
 
     from packtherm.cells import library_summary
+    from packtherm.materials import pcm_summary
     from packtherm.study import schema
 
     presets = []
@@ -54,6 +57,7 @@ def contract() -> dict[str, str]:
         "presets.json": dump(presets),
         "cells.json": dump(cells),
         "library.json": dump(library_summary()),
+        "pcm.json": dump(pcm_summary()),
     }
 
 

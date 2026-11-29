@@ -1,0 +1,110 @@
+[
+ {
+  "name": "RT28HC",
+  "base": "RT28HC",
+  "graphite": false,
+  "melt_from_C": 27.0,
+  "melt_to_C": 29.0,
+  "latent_kJ_kg": 244.0,
+  "k_W_mK": 0.2,
+  "rho_kg_m3": 825,
+  "sources": [
+   "Rolka et al., Renewable Energy 197 (2022)"
+  ]
+ },
+ {
+  "name": "RT31",
+  "base": "RT31",
+  "graphite": false,
+  "melt_from_C": 29.0,
+  "melt_to_C": 34.0,
+  "latent_kJ_kg": 160.0,
+  "k_W_mK": 0.2,
+  "rho_kg_m3": 830,
+  "sources": [
+   "MSc thesis values"
+  ]
+ },
+ {
+  "name": "OM35",
+  "base": "OM35",
+  "graphite": false,
+  "melt_from_C": 33.0,
+  "melt_to_C": 37.0,
+  "latent_kJ_kg": 171.0,
+  "k_W_mK": 0.18,
+  "rho_kg_m3": 885,
+  "sources": [
+   "PLUSS savE OM35 data sheet"
+  ]
+ },
+ {
+  "name": "RT42",
+  "base": "RT42",
+  "graphite": false,
+  "melt_from_C": 38.0,
+  "melt_to_C": 43.0,
+  "latent_kJ_kg": 174.0,
+  "k_W_mK": 0.2,
+  "rho_kg_m3": 860,
+  "sources": [
+   "Rubitherm RT42 data sheet"
+  ]
+ },
+ {
+  "name": "RT28HC-EG",
+  "base": "RT28HC",
+  "graphite": true,
+  "melt_from_C": 27.0,
+  "melt_to_C": 29.0,
+  "latent_kJ_kg": 209.8,
+  "k_W_mK": 3.85,
+  "rho_kg_m3": 825,
+  "sources": [
+   "Rolka et al., Renewable Energy 197 (2022)",
+   "Yu et al., Energies 16 (2023) 3838"
+  ]
+ },
+ {
+  "name": "RT31-EG",
+  "base": "RT31",
+  "graphite": true,
+  "melt_from_C": 29.0,
+  "melt_to_C": 34.0,
+  "latent_kJ_kg": 137.6,
+  "k_W_mK": 3.85,
+  "rho_kg_m3": 830,
+  "sources": [
+   "MSc thesis values",
+   "Yu et al., Energies 16 (2023) 3838"
+  ]
+ },
+ {
+  "name": "OM35-EG",
+  "base": "OM35",
+  "graphite": true,
+  "melt_from_C": 33.0,
+  "melt_to_C": 37.0,
+  "latent_kJ_kg": 147.1,
+  "k_W_mK": 3.85,
+  "rho_kg_m3": 885,
+  "sources": [
+   "PLUSS savE OM35 data sheet",
+   "Yu et al., Energies 16 (2023) 3838"
+  ]
+ },
+ {
+  "name": "RT42-EG",
+  "base": "RT42",
+  "graphite": true,
+  "melt_from_C": 38.0,
+  "melt_to_C": 43.0,
+  "latent_kJ_kg": 149.6,
+  "k_W_mK": 3.85,
+  "rho_kg_m3": 860,
+  "sources": [
+   "Rubitherm RT42 data sheet",
+   "Yu et al., Energies 16 (2023) 3838"
+  ]
+ }
+]

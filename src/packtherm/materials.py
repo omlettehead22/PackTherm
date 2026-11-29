@@ -104,3 +104,34 @@ def get_pcm(name: str) -> PCM:
 
 def melt_midpoint_C(pcm: PCM) -> float:
     return 0.5 * (pcm.T_solidus + pcm.T_liquidus) - KELVIN
+
+
+SOURCE_LABELS = {
+    "thesis": "MSc thesis values",
+    "Rolka2022": "Rolka et al., Renewable Energy 197 (2022)",
+    "PLUSS-OM35": "PLUSS savE OM35 data sheet",
+    "RT42-DS": "Rubitherm RT42 data sheet",
+    "Yu2023": "Yu et al., Energies 16 (2023) 3838",
+}
+
+
+def pcm_summary() -> list[dict]:
+    """One row per library PCM, for the web app's material table."""
+    rows = []
+    for name, p in PCM_LIBRARY.items():
+        base = name.removesuffix("-EG")
+        sources = [PCM_SOURCES[base]] + (["Yu2023"] if name.endswith("-EG") else [])
+        rows.append(
+            {
+                "name": name,
+                "base": base,
+                "graphite": name.endswith("-EG"),
+                "melt_from_C": round(p.T_solidus - KELVIN, 1),
+                "melt_to_C": round(p.T_liquidus - KELVIN, 1),
+                "latent_kJ_kg": round(p.latent_heat / 1e3, 1),
+                "k_W_mK": round(p.k, 2),
+                "rho_kg_m3": round(p.rho),
+                "sources": [SOURCE_LABELS[s] for s in sources],
+            }
+        )
+    return rows
