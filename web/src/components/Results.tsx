@@ -86,10 +86,21 @@ export function Results({ source, results, onEdit, onNew }: Props) {
         </>
       ) : (
         <section className="notice notice--critical" role="status">
-          <p>
-            <strong>No design meets the limits.</strong> See the notes below for the closest one, and try more cooling,
-            a filler, or looser limits.
-          </p>
+          {s.feasible > 0 ? (
+            <p>
+              <strong>
+                {s.feasible} design{s.feasible === 1 ? " meets" : "s meet"} the limits, but none still does with the
+                cells' resistance at its worst case,
+              </strong>{" "}
+              so there is no pick. They are the filled points below. Try more cooling, a smaller worst-case resistance margin
+              (Advanced options), or looser limits.
+            </p>
+          ) : (
+            <p>
+              <strong>No design meets the limits.</strong> See the notes below for the closest one, and try more
+              cooling, a filler, or looser limits.
+            </p>
+          )}
         </section>
       )}
 

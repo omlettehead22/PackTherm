@@ -83,7 +83,17 @@ describe("the results screen", () => {
   it("says so when no design meets the limits", () => {
     const r = structuredClone(examples[2]);
     r.picks = [];
+    r.summary = { ...r.summary, feasible: 0, on_front: 0 };
     show(r);
     expect(screen.getByText(/No design meets the limits/)).toBeTruthy();
+  });
+
+  it("says when designs meet the limits but none survives the worst-case resistance (v0.6.21)", () => {
+    const r = structuredClone(examples[2]);
+    r.picks = [];
+    r.summary = { ...r.summary, feasible: 2, on_front: 0 };
+    show(r);
+    expect(screen.getByText(/2 designs meet the limits, but none still does/)).toBeTruthy();
+    expect(screen.queryByText(/No design meets the limits/)).toBeNull();
   });
 });

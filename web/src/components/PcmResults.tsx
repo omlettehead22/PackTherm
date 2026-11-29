@@ -67,17 +67,18 @@ export function PcmResults({ designs, ambientC }: { designs: Design[]; ambientC:
           <>No PCM here lowers the peak against the same cooling with air in the gaps.</>
         )}
       </p>
+      <p className="muted">Peak, ready again and mass are each against that air design.</p>
       <div className="table-scroll">
         <table className="designs pcm-results">
           <caption className="visually-hidden">Each PCM design against the same cooling with air in the gaps</caption>
           <thead>
             <tr>
               <th scope="col">Design</th>
-              <th scope="col">Peak against air</th>
+              <th scope="col">Peak</th>
               <th scope="col">Melted at most</th>
               {restarts && <th scope="col">Still melted when the next peak starts</th>}
-              <th scope="col">Ready again, against air</th>
-              <th scope="col">Mass added per cell, against air</th>
+              <th scope="col">Ready again</th>
+              <th scope="col">Mass per cell</th>
               <th scope="col">Passes</th>
               <th scope="col">What it means</th>
             </tr>

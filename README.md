@@ -76,6 +76,15 @@ At the M50's rated 1.5C, run continuously to empty, every one of these cells pas
 - **Battery life is mostly decided while the car is parked** (v0.6.13): on the road trip at 35 °C, with the duty once a day and the car parked at 35 °C in between, the M50 keeps 46–52 % of its capacity after 8 years sealed (52 % with RT42) and 55–57 % with any cooling that passes. Between passing designs life hardly differs, because most of each day is spent parked at the ambient. Ageing from NREL's BLAST-Lite models; a hot-day study makes every day hot, so compare designs with it rather than read it as the car's life.
 - **More flow mostly cuts how much the coolant warms:** the channels are laminar, so extra flow barely improves heat transfer at the can. On the road trip, 2.5 times the flow lowers the hottest cell by about 3 K for about 1.6 times the pump and fan energy.
 
+### When phase-change material pays
+
+Four studies on the same M50 pack, one per question, with tables in [docs/PCM.md](docs/PCM.md). The site compares every PCM design with its twin, the same cooling with air in the gaps (v0.6.21):
+
+- **PCM or more flow?** On the 35 °C road trip, RT42 takes 3.5 K off a 0.02 g/s cold plate, but fails at worst-case resistance and takes 130 min to be ready again. Going to 0.05 g/s with air passes at worst case for 10 points less mass.
+- **How much, and which melting point?** At 25 °C, RT31 (29–34 °C) takes 2.2–4.6 K off from a 1 to a 4 mm gap. RT42 never melts, OM35 melts only part-way so extra width is dead weight, and RT28HC (27–29 °C) doesn't freeze again within 3 hours. Choose the melting point first, then the gap.
+- **Instead of a chiller?** On a 30-minute 1C climb at 30 °C, a 0.02 g/s plate with RT42-EG passes at worst-case resistance on 0.14 % of the energy moved, against 1.30 % for the chiller. The chiller is lighter (10.0 against 18.2 % added mass).
+- **Between peaks?** With 20-minute rests at 30 °C, OM35 is still 21 % melted when the next peak starts, and 56 % in a sealed module; RT42, further above the coolant, freezes fully.
+
 ## Validation
 
 **Measured cell (Panasonic NCR18650PF):** 48 blind tests (drive cycles, 1C discharge, CC-CV charge) at chamber temperatures from 25 °C to −20 °C, from the open Kollmeyer dataset (CC BY 4.0). One parameter, the chamber's heat-transfer coefficient, is calibrated on one further test.
@@ -203,9 +212,9 @@ A module study of about 40 designs takes 2–3½ minutes on two cores, or under 
 | **v0.4** | The module: packed cells with air, PCM or composite filler; forced air, a bottom plate and a side ribbon (2D); the coolant warming along its channel; whole-loop pump, fan and chiller energy; hardware mass from sourced geometry |
 | **v0.5** | A tool others can use: fast mode, study files, your own NMC, NCA and LFP cells from datasheets, an HTTP API and Docker image, a web app, and a public site that runs PackTherm in the browser |
 | **v0.6** | Cells from measured data: fitting from cell tests, a library of fitted cells (Samsung 30T, LG HG2, A123 LFP) and the LG M50 checked against its core temperature, LFP hysteresis and cold losses, battery life, design search, which inputs matter most, cells from BPX files, and a showcase on this README and the site (v0.6.18) |
-| **v0.6.20** (current) | A brief for every section of the site: one plain sentence, and the engineering under "Learn more". Before it (v0.6.19, v0.6.19.1): the NMC cells in the cold, fits at the volume-average temperature, an opt-in branch for minutes ([FITTING.md](docs/FITTING.md#the-nmc-cells-in-the-cold-v0619)) |
-| Next | PCM as its own section of the site, with studies on when it pays: against more cooling, how much and which melting point, peaks without a chiller, and re-freezing between trips |
-| Later | Pouch and prismatic cells; a generic circuit model (your choice of RC branches); fitting in the web app; a 3D view of the module; licence and PyPI |
+| **v0.6.21** (current) | Phase-change material as its own section of the site, every PCM design compared with the same cooling and air, re-freezing between peaks, and four studies on when PCM pays ([PCM.md](docs/PCM.md)). Before it (v0.6.19–v0.6.20): the NMC cells in the cold ([FITTING.md](docs/FITTING.md#the-nmc-cells-in-the-cold-v0619)) and a brief for every section of the site |
+| Next | Pouch and prismatic cells |
+| Later | A generic circuit model (your choice of RC branches); fitting in the web app; a 3D view of the module; licence and PyPI |
 
 Every version is in [CHANGELOG.md](CHANGELOG.md) and its own [release](https://github.com/omlettehead22/PackTherm/releases).
 

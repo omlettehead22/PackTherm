@@ -118,11 +118,11 @@
    "ambient_C": 30,
    "duty": {
     "type": "segments",
-    "name": "climb 1.5C 20 min",
+    "name": "climb 1C 30 min",
     "steps": [
      [
-      1200,
-      1.5
+      1800,
+      1.0
      ]
     ],
     "soc0": 0.95
@@ -131,9 +131,6 @@
     "topologies": [
      "none",
      "bottom"
-    ],
-    "coolant_flows_g_s": [
-     0.02
     ],
     "fillers": [
      "none",
@@ -155,11 +152,11 @@
    "ambient_C": 30,
    "duty": {
     "type": "segments",
-    "name": "three peaks 1.5C",
+    "name": "three peaks 1C",
     "steps": [
      [
       600,
-      1.5
+      1.0
      ],
      [
       1200,
@@ -167,7 +164,7 @@
      ],
      [
       600,
-      1.5
+      1.0
      ],
      [
       1200,
@@ -175,7 +172,7 @@
      ],
      [
       600,
-      1.5
+      1.0
      ]
     ],
     "soc0": 0.95
@@ -184,9 +181,6 @@
     "topologies": [
      "none",
      "bottom"
-    ],
-    "coolant_flows_g_s": [
-     0.02
     ],
     "chiller_C": [],
     "fillers": [

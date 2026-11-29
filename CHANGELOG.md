@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.6.21
+
+Phase-change material (PCM) gets its own section of the site, and four studies on when it pays. The model is unchanged and so are the example studies' results; results files gain the PCM comparison. Details in [docs/PCM.md](docs/PCM.md).
+
+- **New: a "Phase-change material" section in the setup**, out of "Designs to compare": a table of the four materials (melting range, latent heat, conductivity, density, source), the note on the -EG versions, the filler and gap fields, and a brief. The table comes from `packtherm/materials.py` (`pcm_summary`, exported to `web/src/generated/pcm.json`), so it can't drift from the model.
+- **New: each PCM design against its twin**, the same cooling, flow, chiller and gap with air (`module_design.pcm_effect`). Results gain `pcm_twin`, `pcm_dT_peak_K`, `pcm_dmass_g`, `pcm_drecovery_min` and `pcm_daux_pct`. The results page shows them in a PCM section, with the most help among the passing designs and a line on what each row means (melts below ambient, never melts, melts right through, not frozen again in time).
+- **New: re-freezing between peaks.** `pcm_melted_at_restart` is the most PCM still melted when the current starts again after a rest of a minute or more.
+- **New: four PCM studies** in `docs/examples/pcm/`, also offered as examples on the site:
+  - **PCM or more flow** (35 °C road trip): more flow wins; RT42 at 0.02 g/s passes nominally but not at worst-case resistance.
+  - **How much and which melting point** (25 °C road trip, 1–4 mm gaps): RT31 takes the most; RT42 never melts; RT28HC doesn't freeze again in time.
+  - **Instead of a chiller** (30 °C, 30 min at 1C): RT42-EG on a 0.02 g/s plate passes at worst case on about a ninth of the chiller's energy, for 8 points more mass. At 1.5C nothing passed at worst case.
+  - **Between peaks** (30 °C, three 10 min peaks): OM35 still 21 % melted at the next peak on a plate, 56 % sealed; RT42 freezes fully.
+- **Fixed: "No design meets the limits" when some did.** When designs pass but none survives the worst-case resistance re-check, the results page now says so.
+- **Changed: a named segments duty is named in its output files** (`module_m50_climb_1c_30_min_30c_...`), so two such studies in one folder no longer overwrite each other. A road-trip study at the same speed and ambient still shares its file name, so the PCM studies live in their own folder.
+- **Tests:** the twin comparison and re-freezing (`tests/test_pcm_effect.py`), docs/PCM.md's tables against the committed results (`tests/test_docs.py`), the setup and results sections (`web/src/setup.test.tsx`, `web/src/pcm.test.tsx`).
+
 ## 0.6.20
 
 A brief for every section of the site, so a first-time visitor can follow a study and an engineer can see what is behind each part. No change to the model or its results.
