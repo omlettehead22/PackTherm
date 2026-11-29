@@ -21,13 +21,25 @@ describe("the PCM results section (v0.6.21)", () => {
     const designs = [air, pcm("RT42", {}), pcm("OM35", { pcm_dT_peak_K: -5, pcm_melt_C: 35, T_peak_C: 39 })];
     render(<PcmResults designs={designs} ambientC={25} />);
     expect(screen.getByText(BRIEFS.pcm_results.line)).toBeTruthy();
-    expect(screen.getByText(/Most help:/).textContent).toContain("bottom, OM35 peaks 5.0 K cooler");
+    expect(screen.getByText(/Most help/).textContent).toContain("among the designs that pass: bottom, OM35 peaks 5.0 K cooler");
     const rows = within(screen.getByRole("table")).getAllByRole("row").slice(1);
     expect(rows).toHaveLength(2);
     expect(within(rows[0]).getByText("3.0 K cooler")).toBeTruthy();
     expect(within(rows[0]).getByText("60 %")).toBeTruthy();
     expect(within(rows[0]).getByText("+20 min")).toBeTruthy();
     expect(within(rows[0]).getByText("+4.2 g")).toBeTruthy();
+  });
+
+  it("names the most help among passing designs, and shows re-freezing between peaks when the duty has rests", () => {
+    const designs = [
+      air,
+      pcm("RT28HC", { pcm_dT_peak_K: -8, feasible: false, pcm_melted_at_restart: 0.9 }),
+      pcm("RT42", { pcm_melted_at_restart: 0.2 }),
+    ];
+    render(<PcmResults designs={designs} ambientC={25} />);
+    expect(screen.getByText(/Most help/).textContent).toContain("bottom, RT42 peaks 3.0 K cooler");
+    expect(screen.getByRole("columnheader", { name: "Still melted when the next peak starts" })).toBeTruthy();
+    expect(screen.getByText(/Still 90 % melted when the next peak starts/)).toBeTruthy();
   });
 
   it("is left out when no PCM design has an air twin", () => {

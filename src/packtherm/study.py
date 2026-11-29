@@ -515,8 +515,8 @@ def file_stem(spec: dict) -> str:
         stem = f"{cell}_wltc{d['cycles']}"
     elif d["type"] == "roadtrip":
         stem = f"{cell}_roadtrip_{d['speed_kmh']:g}kmh"
-    else:
-        stem = f"{cell}_segments"
+    else:  # v0.6.21: a named segments duty is named in the file, so two such studies don't collide
+        stem = f"{cell}_{d['name']}" if d.get("name") else f"{cell}_segments"
     stem = f"module_{stem}_{spec['ambient_C']:g}C" + ("_search" if "search" in spec else "")
     stem += "_sensitivity" if "sensitivity" in spec else ""
     return re.sub(r"_+", "_", re.sub(r"[^a-z0-9_.]+", "_", stem.lower()))

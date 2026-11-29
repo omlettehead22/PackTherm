@@ -258,6 +258,7 @@ def evaluate_module_design(study: ModuleStudy, d: ModuleDesign, R0: float | None
 
     # Recovery: as in the single-cell advisor, on the outlet cell.
     active = np.flatnonzero(a["I_abs_A"] > 0)
+    melted_at_restart = pcm_melted_at_restart(a["t"], a["I_abs_A"], res.t, res.pcm_fraction)
     t_stop = float(a["t"][active[-1]] + study.time_step) if active.size else 0.0
     after = res.t >= t_stop - 1e-9
     T_limit = req.T_limit(study.cell, duty.is_charge)
@@ -370,6 +371,7 @@ def evaluate_module_design(study: ModuleStudy, d: ModuleDesign, R0: float | None
         "dT_cell_C": dT,
         "coolant_out_max_C": coolant_max,
         "pcm_peak_liquid_fraction": float(res.pcm_fraction.max()),
+        "pcm_melted_at_restart": melted_at_restart if d.filler else np.nan,
         "heat_kJ": res.E_generated / 1e3,
         "throughput_Wh": throughput_Wh,
         "pump_mW_per_cell": 1e3 * r.pump_W_per_cell,
@@ -472,6 +474,28 @@ class ModuleStudyResult(StudyResult):
 
             out.append(search_note(self.search, self.study))
         return out
+
+
+REST_MIN_S = 60.0  # a pause in the current this long counts as a rest between peaks
+
+
+def pcm_melted_at_restart(t_load, I_abs, t, fraction) -> float:
+    """The most PCM still melted when the current starts again after a rest (v0.6.21).
+
+    0: the PCM froze again during every rest; 1: it was still fully melted. NaN
+    when the duty has no rest of REST_MIN_S or more before more current.
+    """
+    t_load, I_abs = np.asarray(t_load, float), np.asarray(I_abs, float)
+    on = I_abs > 0
+    starts = []
+    last_on = None
+    for k in np.flatnonzero(on):
+        if last_on is not None and t_load[k] - t_load[last_on] >= REST_MIN_S:
+            starts.append(t_load[k])
+        last_on = k
+    if not starts:
+        return float("nan")
+    return float(np.max(np.interp(starts, t, fraction)))
 
 
 PCM_TWIN_KEYS = ("topology", "chilled", "flow_g_s_per_cell", "inlet_C", "gap_mm")

@@ -46,3 +46,13 @@ def test_pcm_design_minus_its_air_twin():
     # NaN flows (no cooling) still pair up.
     assert t.iloc[3].pcm_twin == "sealed, air" and math.isclose(t.iloc[3].pcm_dT_peak_K, -4.0)
     assert np.isnan(t.iloc[0].pcm_dT_peak_K)  # air designs are not compared
+
+
+def test_melted_at_restart():
+    from packtherm.module_design import pcm_melted_at_restart
+
+    t_load = np.arange(0, 1000, 10.0)
+    I = np.where((t_load < 200) | (t_load >= 500), 5.0, 0.0)  # a 300 s rest, then current again
+    t = np.array([0.0, 200.0, 500.0, 1000.0])
+    assert math.isclose(pcm_melted_at_restart(t_load, I, t, np.array([0, 1.0, 0.4, 1.0])), 0.4)
+    assert np.isnan(pcm_melted_at_restart(t_load, np.full_like(t_load, 5.0), t, np.zeros(4)))  # no rest

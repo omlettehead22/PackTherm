@@ -1,0 +1,17 @@
+# PCM or more coolant flow? LG M50 pack on a 35 degC road trip with a rapid charge.
+# Each cold-plate flow is tried with air in the gaps and with RT42 (plain and with
+# expanded graphite), so the study shows whether a PCM at a low flow does the job of
+# a higher flow, and what each costs in mass and pump energy. No chiller.
+packtherm_study: 1
+name: PCM or more cooling, 35 degC road trip
+cell: M50
+ambient_C: 35
+duty:
+  type: roadtrip
+  speed_kmh: 130
+design_space:
+  topologies: [bottom]
+  coolant_flows_g_s: [0.01, 0.02, 0.05, 0.1]
+  chiller_C: []
+  fillers: [none, RT42, RT42-EG]
+  gaps_mm: [2]

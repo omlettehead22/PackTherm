@@ -24,6 +24,9 @@ export function pcmVerdict(d: Design, twin: Design | undefined, ambientC: number
   if (melted < 0.02) return "Never melts: the cells stay below its melting point. A lower one would take part of the peak.";
   if (num(d.recovery_min) === null && twin && num(twin.recovery_min) !== null)
     return "Does not freeze again within the rest, so it would start the next peak already melted.";
+  const atRestart = num(d.pcm_melted_at_restart);
+  if (atRestart !== null && atRestart > 0.5)
+    return `Still ${Math.round(atRestart * 100)} % melted when the next peak starts: a melting point further above the coolant, or more cooling, would freeze it again sooner.`;
   if (melted > 0.98)
     return dT < 0
       ? "Melts right through before the peak ends: a wider gap (more PCM) or a higher melting point would hold out longer."
@@ -42,7 +45,11 @@ export function PcmResults({ designs, ambientC }: { designs: Design[]; ambientC:
   const rows = pcmComparisons(designs);
   if (rows.length === 0) return null;
   const byName = new Map(designs.map((d) => [d.design, d]));
-  const best = [...rows].sort((a, b) => (num(a.pcm_dT_peak_K) ?? 0) - (num(b.pcm_dT_peak_K) ?? 0))[0];
+  // The most help among the designs that pass, if any do.
+  const passing = rows.filter((d) => d.feasible);
+  const pool = passing.length ? passing : rows;
+  const best = [...pool].sort((a, b) => (num(a.pcm_dT_peak_K) ?? 0) - (num(b.pcm_dT_peak_K) ?? 0))[0];
+  const restarts = rows.some((d) => num(d.pcm_melted_at_restart) !== null);
   const bestDT = num(best.pcm_dT_peak_K) ?? 0;
   const bestMass = num(best.pcm_dmass_g);
   return (
@@ -52,8 +59,9 @@ export function PcmResults({ designs, ambientC }: { designs: Design[]; ambientC:
       <p className="lede">
         {bestDT < -0.05 ? (
           <>
-            Most help: <strong>{best.design}</strong> peaks {peakWords(bestDT)} than the same cooling with air in the
-            gaps{bestMass !== null && `, for ${bestMass.toFixed(1)} g more per cell`}.
+            Most help{passing.length ? " among the designs that pass" : " (no PCM design passes)"}:{" "}
+            <strong>{best.design}</strong> peaks {peakWords(bestDT)} than the same cooling with air in the gaps
+            {bestMass !== null && `, for ${bestMass.toFixed(1)} g more per cell`}.
           </>
         ) : (
           <>No PCM here lowers the peak against the same cooling with air in the gaps.</>
@@ -67,6 +75,7 @@ export function PcmResults({ designs, ambientC }: { designs: Design[]; ambientC:
               <th scope="col">Design</th>
               <th scope="col">Peak against air</th>
               <th scope="col">Melted at most</th>
+              {restarts && <th scope="col">Still melted when the next peak starts</th>}
               <th scope="col">Ready again, against air</th>
               <th scope="col">Mass added per cell, against air</th>
               <th scope="col">Passes</th>
@@ -82,6 +91,11 @@ export function PcmResults({ designs, ambientC }: { designs: Design[]; ambientC:
                   <th scope="row">{d.design}</th>
                   <td className="num">{peakWords(num(d.pcm_dT_peak_K) ?? 0)}</td>
                   <td className="num">{melted === null ? "–" : `${Math.round(melted * 100)} %`}</td>
+                  {restarts && (
+                    <td className="num">
+                      {num(d.pcm_melted_at_restart) === null ? "–" : `${Math.round(num(d.pcm_melted_at_restart)! * 100)} %`}
+                    </td>
+                  )}
                   <td className="num">
                     {num(d.recovery_min) === null
                       ? "not within the rest"
