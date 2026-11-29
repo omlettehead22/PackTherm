@@ -7,6 +7,7 @@ import { fileStem, toYaml } from "../study";
 import { studyLink } from "../share";
 import type { Design, Pick, Results as ResultsDoc } from "../types";
 import { designsCsv, download, downloadBlob } from "./download";
+import { PcmResults } from "./PcmResults";
 import { SectionBrief } from "./SectionBrief";
 
 /** Where the results came from, which decides how they are downloaded and shared. */
@@ -104,6 +105,8 @@ export function Results({ source, results, onEdit, onNew }: Props) {
           setActive={setActive}
         />
       </section>
+
+      <PcmResults designs={results.designs} ambientC={typeof results.study.ambient_C === "number" ? results.study.ambient_C : 25} />
 
       <DesignTable designs={results.designs} picks={results.picks} active={active} setActive={setActive} />
 

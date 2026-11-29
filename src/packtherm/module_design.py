@@ -474,6 +474,43 @@ class ModuleStudyResult(StudyResult):
         return out
 
 
+PCM_TWIN_KEYS = ("topology", "chilled", "flow_g_s_per_cell", "inlet_C", "gap_mm")
+
+
+def pcm_effect(table: pd.DataFrame) -> pd.DataFrame:
+    """Compare each PCM design with the same cooling and gap filled with air (v0.6.21).
+
+    Adds pcm_twin (the air design's name, "" when the study has none) and the
+    PCM design minus its twin: pcm_dT_peak_K (negative: the PCM keeps the cells
+    cooler), pcm_dmass_g, pcm_drecovery_min and pcm_daux_pct. Air designs get
+    NaN. The twin has the same cooling, flow, chiller and gap, so the
+    difference is what the PCM itself does.
+    """
+    t = table.copy()
+    t["pcm_twin"] = ""
+    for c in ("pcm_dT_peak_K", "pcm_dmass_g", "pcm_drecovery_min", "pcm_daux_pct"):
+        t[c] = np.nan
+    if t.empty or "filler" not in t:
+        return t
+    air = t[t.filler == "none"]
+
+    def key(r):
+        return tuple("nan" if isinstance(r[k], float) and np.isnan(r[k]) else r[k] for k in PCM_TWIN_KEYS)
+
+    twins = {key(r): i for i, r in air.iterrows()}
+    for i, r in t[t.filler != "none"].iterrows():
+        j = twins.get(key(r))
+        if j is None:
+            continue
+        a = t.loc[j]
+        t.at[i, "pcm_twin"] = a.design
+        t.at[i, "pcm_dT_peak_K"] = r.T_peak_C - a.T_peak_C
+        t.at[i, "pcm_dmass_g"] = r.mass_overhead_g - a.mass_overhead_g
+        t.at[i, "pcm_drecovery_min"] = r.recovery_min - a.recovery_min
+        t.at[i, "pcm_daux_pct"] = r.aux_energy_pct - a.aux_energy_pct
+    return t
+
+
 def run_module_study(
     study: ModuleStudy, workers: int | None = None, robustness: bool = True, progress=None
 ) -> ModuleStudyResult:
@@ -508,7 +545,7 @@ def module_study_result(study: ModuleStudy, rows: list[dict], recheck, robustnes
     run_module_study and the in-browser engine (packtherm.browser), which runs
     the designs elsewhere and passes their rows in.
     """
-    table = pd.DataFrame(rows)
+    table = pcm_effect(pd.DataFrame(rows))
     picks = select_front(table, recheck, robustness and study.R0_worst > study.cell.R0_25C)
     return ModuleStudyResult(study, table, picks)
 

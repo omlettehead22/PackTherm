@@ -90,6 +90,13 @@ export const BRIEFS = {
       "Peak is the hottest any cell gets; in-cell spread is the largest difference inside a cell; cell to cell, between the hottest and coolest cells at the same moment; ready again, the time to recover. A design that fails says which limit it missed.",
     ],
   },
+  pcm_results: {
+    line: "What the phase-change material adds: each PCM design against the same cooling with air in the gaps.",
+    more: [
+      "Each row compares a PCM design with its twin: the same cooling, flow, chiller and gap, with air instead of PCM. So the difference is the PCM itself: how much lower the peak is, how much of the PCM melted, how much longer the pack takes to be ready again (the PCM has to freeze again), and the mass it adds.",
+      "If a PCM never melts, its melting point is too high for this duty. If it melts right through, it ran out before the peak ended: more of it (a wider gap) or a higher melting point would hold out longer. Air cooling flows through the gaps, so it has no PCM twin.",
+    ],
+  },
   notes: {
     line: "Warnings and assumptions to read before you use a result.",
     more: [
