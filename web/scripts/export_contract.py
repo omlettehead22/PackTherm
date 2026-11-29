@@ -28,6 +28,11 @@ PRESETS = [  # (file, label), in the order the app shows them
     ("m50_roadtrip_35c.yaml", "Hot motorway road trip"),
     ("m50_discharge_1.5c_25c.yaml", "1.5C discharge"),
     ("m50_wltc3_35c.yaml", "WLTC city driving"),
+    # v0.6.21: the PCM studies (docs/PCM.md)
+    ("pcm/m50_pcm_vs_cooling_35c.yaml", "PCM or more cooling?"),
+    ("pcm/m50_pcm_sizing_25c.yaml", "How much PCM, which melting point?"),
+    ("pcm/m50_pcm_no_chiller_30c.yaml", "PCM instead of a chiller?"),
+    ("pcm/m50_pcm_repeated_peaks_30c.yaml", "PCM between repeated peaks"),
 ]
 CELLS = [
     ("user_cell_mj1.yaml", "LG MJ1 (NMC 18650)"),

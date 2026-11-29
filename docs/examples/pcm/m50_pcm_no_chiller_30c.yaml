@@ -13,6 +13,5 @@ duty:
 design_space:
   topologies: [none, bottom]
   coolant_flows_g_s: [0.02]
-  chiller_C: [15]
+  # chiller_C: the default, 15 degC (each design also runs without it)
   fillers: [none, OM35, RT42, OM35-EG, RT42-EG]
-  gaps_mm: [2]

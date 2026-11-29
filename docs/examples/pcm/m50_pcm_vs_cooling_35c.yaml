@@ -14,4 +14,3 @@ design_space:
   coolant_flows_g_s: [0.01, 0.02, 0.05, 0.1]
   chiller_C: []
   fillers: [none, RT42, RT42-EG]
-  gaps_mm: [2]
