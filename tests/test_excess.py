@@ -34,7 +34,8 @@ def test_off_by_default_and_by_hand():
 
 
 def test_model_step_and_fit_replay_agree():
-    x = replace(A123_26650.ecm, **ON)
+    # Without the replay's rise inside the cell (v0.6.19): studies resolve that themselves.
+    x = replace(A123_26650.ecm, **ON, Rth_int=0.0)
     t = np.arange(0.0, 3600.0, 5.0)
     I = np.where((t // 600) % 2 == 0, 0.6, 0.0)  # 10 minutes on, 10 off (above the cut-off throughout)
     soc = 0.4 - np.concatenate([[0.0], np.cumsum(I[1:] * np.diff(t))]) / 3600 / A123_26650.capacity_Ah

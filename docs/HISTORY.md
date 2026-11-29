@@ -53,6 +53,7 @@ How PackTherm grew from an MSc thesis model to a module design tool. Results on 
 | **v0.6.17** | The cold, fixed on the A123: an excess-polarisation branch (losses beyond the slow tests' current, Arrhenius, rising at low charge) found from the cold errors' relaxation and linearity; held-out −12 °C cycles 96/84 → 36/24 mV. Its charge from empty 96 → 14 mV, mostly a check starting 2 % off. Solid diffusion, two particle groups and a linear branch tried first, not shipped |
 | **v0.6.18** | The showcase: an "At a glance" section in the README and an intro on the public site; the roadmap by milestone |
 | **v0.6.18.1** | The site's study progress bar: a sliding block while the engine loads, never backwards, moving between reports |
+| **v0.6.19** | NMC cold: three causes tested on the data; fits replayed at the volume-average temperature (the 30T's checks now agree with its studies); the HG2's minutes-scale cold loss, fitted between rounds (cold checks 16–23 % closer). Panasonic held back (today's code refits it worse at −10 °C than its v0.6.5 fit); short of the bar, shipped by choice |
 | **v0.6.13** | Battery life from NREL's BLAST-Lite ageing models: capacity left after 8 years of the duty once a day, parked at the ambient between; road trip at 35 °C 46–52 % sealed, 55–57 % for the cooled designs that pass |
 
 ## v0.3.1: single-cell design advisor
