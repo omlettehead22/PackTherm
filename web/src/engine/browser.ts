@@ -13,7 +13,7 @@ export type EngineState =
 
 export type RunProgress =
   | { stage: "loading"; workers: number }
-  | { stage: "designs" | "re-check"; done: number; total: number; etaS?: number };
+  | { stage: "designs" | "re-check"; done: number; total: number; etaS?: number; workers?: number };
 
 class PyWorker {
   private worker: Worker;
@@ -172,9 +172,11 @@ export class BrowserEngine {
 
       const { designs: n } = parse<StudyCheck>(await main.call("check_study", [doc]));
       const t0 = performance.now();
+      const workers = pool.length;
+      progress({ stage: "designs", done: 0, total: n, workers }); // loaded: the bar leaves its loading state
       const rows = await this.spread(pool, n, (i) => ["evaluate", [doc, i, false]], (done) => {
         const per = (performance.now() - t0) / 1000 / done;
-        progress({ stage: "designs", done, total: n, etaS: per * (n - done) });
+        progress({ stage: "designs", done, total: n, etaS: per * (n - done), workers });
       }, signal);
 
       const rechecks: Record<string, string> = {};
@@ -186,7 +188,7 @@ export class BrowserEngine {
         if (out.results) return out.results;
         const need = out.need ?? [];
         const got = await this.spread(pool, need.length, (k) => ["evaluate", [doc, need[k], true]], (done) =>
-          progress({ stage: "re-check", done, total: need.length }), signal);
+          progress({ stage: "re-check", done, total: need.length, workers }), signal);
         need.forEach((i, k) => (rechecks[String(i)] = got[k]));
       }
     } finally {
