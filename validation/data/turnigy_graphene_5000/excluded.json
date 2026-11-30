@@ -1,0 +1,19 @@
+[
+ {
+  "name": "m10C_Mixed5",
+  "source": "06-26-19_01.49 864_Mixed5_-10degC_Turnigy_Graphene.mat",
+  "discharged_Ah": 0.192,
+  "setpoint_C": -10,
+  "role": "validation",
+  "kind": "drive_cycle",
+  "ambient_C": -8.96,
+  "ambient_from": "cell temperature after a settled rest at the end of the file before",
+  "soc0_from": "full: charged to 4.2 V before it",
+  "soc0": 1.0
+ },
+ {
+  "name": "m20C_2C_discharge",
+  "source": "07-04-19_12.44 867_Dis_2C_-20degC_Turnigy_Graphene.mat",
+  "reason": "no discharge at 9.0 A"
+ }
+]

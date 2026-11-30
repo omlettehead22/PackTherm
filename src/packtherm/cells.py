@@ -68,6 +68,31 @@ Sources
               Lithium Werks (A123's successor), "ANR26650m1B Power Cell": 50 A
               (20C) max continuous discharge, 120 A 10 s pulse, discharge to 2.0 V;
               charging 0 to 60 degC (under 250 mA below 0 degC for some uses).
+[Fasolato2025] S. Fasolato, N. Blasuttigh, G. Galuppini and D. M. Raimondo, "A
+              Dataset for Large Prismatic Lithium-Ion Battery Cells (CALB
+              L148N58A)", Mendeley Data v2 (2025), doi:10.17632/ycx459r5c3.2,
+              CC BY 4.0; Data in Brief 58 (2025) 111301. Eleven B-grade cells at
+              10, 25 and 40 degC: C/20, pulse tests, WLTP, UDDS and US06.
+[CALB-SL]     Seller listings of the CALB L148N58A (evlithium.com, and others
+              repeating the maker's sheet): NMC811, 58 Ah at 1C, 3.67-3.7 V,
+              2.75-4.35 V, 148.24 x 26.66 x 105.9 mm, 926 g, aluminium-alloy
+              shell, charge -20 to 55 degC, discharge -30 to 55 degC. Not the
+              maker's own sheet.
+[Kollmeyer-TG] P. Kollmeyer, "Turnigy Graphene 5000mAh 65C Li-ion Battery
+              Data", Mendeley Data v1 (2020), doi:10.17632/4fx8cjprxm.1, CC BY
+              4.0, McMaster University; and its "Technical Information and
+              Experimental Test Results": LiPo, 3.7 V, 5 Ah, 4.2 V CC-CV charge,
+              2.8 V cut-off, 20 A max continuous, 134 Wh/kg; the cell came from a
+              3S pack of 144 x 51 x 33 mm. Pulse tests and drive cycles at -10
+              to 40 degC (-20 degC: slow and 0.5C discharges only).
+[Gray2026]    R. Gray and C. Vagg (University of Bath), "280 Ah prismatic LFP
+              cell: characterisation and aging data", EU Horizon project TEMPEST,
+              Zenodo (2026), doi:10.5281/zenodo.20813753, CC BY 4.0. C/10
+              capacity and pulse tests at 15 to 35 degC, and entropy
+              coefficients; the cell's maker and size are not given.
+[LF280K]      EVE LF280K listings (EVE's sheet as resold): 173.7 x 71.7 x 204.6 mm
+              without terminals (207.2 with), 5.42 kg, 280 Ah, 3.2 V, 2.5-3.65 V.
+              The usual 280 Ah LFP can; a stand-in for [Gray2026]'s cell.
 """
 
 from __future__ import annotations
@@ -292,6 +317,11 @@ class Cell:
         if self.is_flat:
             return self.thickness * self.width * self.height
         return math.pi * self.radius**2 * self.height
+
+    @property
+    def base_area(self) -> float:
+        """The cell's footprint, the end a cold plate under it touches [m^2]."""
+        return self.thickness * self.width if self.is_flat else math.pi * self.radius**2
 
     @property
     def surface_area(self) -> float:
@@ -749,11 +779,125 @@ A123_26650 = _packaged_fitted_cell("a123_26650_fitted.yaml", "A123 ANR26650M1B",
 CELLS["A123"] = A123_26650
 
 
+# ---------------------------------------------------------------------------
+# CALB L148N58A: a 58 Ah prismatic NMC cell (v0.7.0, the first flat cell)
+# ---------------------------------------------------------------------------
+
+# The lumped-resistance CALB: the base its fitted circuit is laid on.
+CALB_L148N58A_LUMPED = Cell(
+    name="CALB L148N58A (lumped DCIR)",
+    form_factor="prismatic",
+    chemistry="NMC811 / graphite",
+    capacity_Ah=58.0,
+    V_nominal=3.67,
+    diameter=0.0,
+    # [CALB-SL]: 148.24 x 26.66 x 105.9 mm, the height with its terminals (the can is a few mm less).
+    thickness=26.66e-3,
+    width=148.24e-3,
+    height=105.9e-3,
+    mass=0.926,
+    # The 10 s resistance of the dataset's 1C pulses on cell 59294 at mid charge: 1.6 mOhm at 25 degC,
+    # 2.6 at 10 and 1.2 at 40 (about 23 kJ/mol), [Fasolato2025].
+    R0_25C=1.6e-3,
+    R0_range=(1.4e-3, 1.8e-3),
+    # ASSUMPTION: the NMC811 jelly-roll's properties, across its layers (through the thickness) and along
+    # them, as for the cylindrical NMC cells; the aluminium can is not modelled apart.
+    cp=_CP_JR,
+    k_radial=_K_JR,
+    dUdT=_zero_dUdT,
+    max_charge_C=1.0,
+    max_discharge_C=3.0,
+    T_max_charge_C=55.0,  # [CALB-SL]
+    T_max_discharge_C=55.0,
+    T_min_charge_C=-20.0,
+    T_min_discharge_C=-30.0,
+    sources=("Fasolato2025", "CALB-SL"),
+    **LUMPED_SLOW["NMC"],
+)
+
+CELLS["CALB-LUMPED"] = CALB_L148N58A_LUMPED
+
+
+# ---------------------------------------------------------------------------
+# Turnigy Graphene 5000mAh 65C: a 5 Ah pouch (v0.7.0, the first pouch cell)
+# ---------------------------------------------------------------------------
+
+TURNIGY_GRAPHENE_LUMPED = Cell(
+    name="Turnigy Graphene 5000mAh 65C (lumped DCIR)",
+    form_factor="pouch",
+    chemistry="LiPo (cathode not stated by the source)",
+    capacity_Ah=5.0,
+    V_nominal=3.7,
+    diameter=0.0,
+    # Derived: one cell of the 3S pack of 144 x 51 x 33 mm [Kollmeyer-TG], less about 0.5 mm of wrap
+    # per cell. Stood on its long edge with the tabs up: 144 mm tall, 51 mm wide.
+    thickness=10.5e-3,
+    width=51e-3,
+    height=144e-3,
+    # Derived: 3.7 V x 5 Ah at 134 Wh/kg [Kollmeyer-TG] is 138 g.
+    mass=0.138,
+    # The 10 s resistance of the dataset's 1C pulses at mid charge: 4.7 mOhm at 25 degC, 9.6 at 10, 2.9 at 40.
+    R0_25C=4.7e-3,
+    R0_range=(4.3e-3, 5.1e-3),
+    # ASSUMPTION: NMC-family jelly-roll properties, through the layers and along them.
+    cp=_CP_JR,
+    k_radial=_K_JR,
+    dUdT=_zero_dUdT,
+    max_charge_C=1.0,  # charged at 1C in the tests
+    max_discharge_C=4.0,  # 20 A continuous [Kollmeyer-TG]
+    # ASSUMPTION: the usual LiPo limits; the source gives none.
+    T_max_charge_C=45.0,
+    T_max_discharge_C=60.0,
+    T_min_charge_C=0.0,
+    T_min_discharge_C=-20.0,
+    sources=("Kollmeyer-TG",),
+    **LUMPED_SLOW["NMC"],
+)
+
+CELLS["TURNIGY-LUMPED"] = TURNIGY_GRAPHENE_LUMPED
+
+
+# ---------------------------------------------------------------------------
+# A 280 Ah prismatic LFP cell (v0.7.0): the TEMPEST project's 'LIC' cell
+# ---------------------------------------------------------------------------
+
+LFP_280_LUMPED = Cell(
+    name="280 Ah LFP prismatic (TEMPEST, lumped DCIR)",
+    form_factor="prismatic",
+    chemistry="LFP / graphite",
+    capacity_Ah=280.0,
+    V_nominal=3.2,
+    diameter=0.0,
+    # ASSUMPTION: the usual 280 Ah LFP can [LF280K]; [Gray2026] gives no size or mass.
+    thickness=71.7e-3,
+    width=173.7e-3,
+    height=204.6e-3,
+    mass=5.42,
+    # The 10 s resistance of the dataset's 140 A pulses at mid charge: 0.62 mOhm at 25 degC, 0.82 at 15, 0.51 at 35.
+    R0_25C=0.62e-3,
+    R0_range=(0.55e-3, 0.70e-3),
+    cp=LFP_CP,
+    k_radial=LFP_K_RADIAL,
+    k_axial=LFP_K_AXIAL,
+    dUdT=lfp_graphite_dUdT,
+    max_charge_C=0.5,  # [LF280K]: 0.5C standard (1C maximum)
+    max_discharge_C=1.0,
+    T_max_charge_C=55.0,
+    T_max_discharge_C=60.0,
+    T_min_charge_C=0.0,
+    T_min_discharge_C=-30.0,
+    sources=("Gray2026", "LF280K"),
+    **LUMPED_SLOW["LFP"],
+)
+
+CELLS["LFP280-LUMPED"] = LFP_280_LUMPED
+
+
 # Kept to compare against, not to design with (v0.6.9): the M50's circuit before its
 # resistance was measured, and the lumped-resistance versions of the circuit cells.
 # A lumped cell's heat is within about -30 to +20 % of its circuit's since v0.6.11 (22-64 % on a
 # steady discharge before), but it has no voltage limits: no cut-off, no constant-voltage taper.
-COMPARISON = frozenset({"M50-DERIVED", "M50-LUMPED", "30T-LUMPED", "HG2-LUMPED", "A123-LUMPED"})
+COMPARISON = frozenset({"M50-DERIVED", "M50-LUMPED", "30T-LUMPED", "HG2-LUMPED", "A123-LUMPED", "CALB-LUMPED", "TURNIGY-LUMPED", "LFP280-LUMPED"})
 
 
 def library_summary() -> dict[str, dict]:

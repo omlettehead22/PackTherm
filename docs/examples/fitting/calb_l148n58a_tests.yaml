@@ -1,0 +1,47 @@
+# The CALB L148N58A, a 58 Ah prismatic NMC cell (the first flat cell, v0.7.0), fitted at 10, 25 and 40 degC.
+# Run from the repository's root:  packtherm fit docs/examples/fitting/calb_l148n58a_tests.yaml
+# Data: S. Fasolato, N. Blasuttigh, G. Galuppini and D. M. Raimondo, A Dataset for Large Prismatic Lithium-Ion
+# Battery Cells (CALB L148N58A), Mendeley Data v2 (2025), doi:10.17632/ycx459r5c3.2, CC BY 4.0; cell 59294
+# (prepared by validation/prepare_calb.py). Fitted on each temperature's 1C pulse test (its pulses, and the
+# 1C discharge steps between them), WLTP drive cycle from full, and C/20 discharge (the open-circuit voltage;
+# the 25 degC one sets the capacity). Every other test is a check, never fitted to: the C/3 pulse tests, and
+# UDDS and US06 from part charge. The rig is calibrated on the 25 degC WLTP and 1C pulse test (both fitted
+# to). Ambients are the cell temperature over each test's first minute (validation/data/calb_l148n58a/manifest.json).
+packtherm_fit: 1
+name: CALB L148N58A (fitted)
+like: CALB-LUMPED
+rated_capacity_Ah: 58.0
+dataset:
+  citation: S. Fasolato, N. Blasuttigh, G. Galuppini and D. M. Raimondo, A Dataset for Large Prismatic Lithium-Ion Battery Cells (CALB L148N58A), Mendeley Data v2 (2025), doi:10.17632/ycx459r5c3.2
+  licence: CC BY 4.0
+slow: "../../../validation/data/calb_l148n58a/T25_C20_discharge.csv.gz"
+temperatures:
+  - at: 25
+    pulses: "../../../validation/data/calb_l148n58a/T25_HPPC_1C.csv.gz"
+    steps: "../../../validation/data/calb_l148n58a/T25_HPPC_1C.csv.gz"
+    cycles: ["../../../validation/data/calb_l148n58a/T25_WLTP.csv.gz"]
+  - at: 40
+    pulses: "../../../validation/data/calb_l148n58a/T40_HPPC_1C.csv.gz"
+    steps: "../../../validation/data/calb_l148n58a/T40_HPPC_1C.csv.gz"
+    cycles: ["../../../validation/data/calb_l148n58a/T40_WLTP.csv.gz"]
+    slow: "../../../validation/data/calb_l148n58a/T40_C20_discharge.csv.gz"
+  - at: 10
+    pulses: "../../../validation/data/calb_l148n58a/T10_HPPC_1C.csv.gz"
+    steps: "../../../validation/data/calb_l148n58a/T10_HPPC_1C.csv.gz"
+    cycles: ["../../../validation/data/calb_l148n58a/T10_WLTP.csv.gz"]
+    slow: "../../../validation/data/calb_l148n58a/T10_C20_discharge.csv.gz"
+chamber_calibration:  # the rig: h and the fixture's heat capacity from the 25 degC WLTP and pulse test (fitted to)
+  - {file: "../../../validation/data/calb_l148n58a/T25_WLTP.csv.gz", start_soc: 1, ambient_C: 25.22}
+  - {file: "../../../validation/data/calb_l148n58a/T25_HPPC_1C.csv.gz", start_soc: 1, ambient_C: 25.35}
+checks:
+  - {file: "../../../validation/data/calb_l148n58a/T10_HPPC_C3.csv.gz", start_soc: 1.0, ambient_C: 10.4}
+  - {file: "../../../validation/data/calb_l148n58a/T10_UDDS.csv.gz", start_soc: 0.8147, ambient_C: 10.65}
+  - {file: "../../../validation/data/calb_l148n58a/T10_US06.csv.gz", start_soc: 0.6324, ambient_C: 10.63}
+  - {file: "../../../validation/data/calb_l148n58a/T25_HPPC_C3.csv.gz", start_soc: 1.0, ambient_C: 25.29}
+  - {file: "../../../validation/data/calb_l148n58a/T25_UDDS.csv.gz", start_soc: 0.8169, ambient_C: 25.21}
+  - {file: "../../../validation/data/calb_l148n58a/T25_US06.csv.gz", start_soc: 0.641, ambient_C: 25.09}
+  - {file: "../../../validation/data/calb_l148n58a/T40_HPPC_C3.csv.gz", start_soc: 1.0, ambient_C: 39.77}
+  - {file: "../../../validation/data/calb_l148n58a/T40_UDDS.csv.gz", start_soc: 0.8192, ambient_C: 39.75}
+  - {file: "../../../validation/data/calb_l148n58a/T40_US06.csv.gz", start_soc: 0.6419, ambient_C: 39.56}
+excess_polarisation: true
+output: calb_l148n58a_fitted.yaml

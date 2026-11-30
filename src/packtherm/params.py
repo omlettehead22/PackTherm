@@ -34,6 +34,9 @@ class PCM:
     T_solidus: float = 29.0 + KELVIN  # K, start of melting
     T_liquidus: float = 34.0 + KELVIN  # K, end of melting
     latent_heat: float = 160e3  # J/kg
+    # v0.7.1: conductivity along the gap (down a flat cell's height, to a cold plate), when it differs
+    # from k across it: a fin plate between flat cells. None: k both ways.
+    k_along: float | None = None
 
     def __post_init__(self) -> None:
         if self.T_liquidus <= self.T_solidus:

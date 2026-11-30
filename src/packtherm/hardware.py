@@ -24,7 +24,7 @@ import math
 from dataclasses import dataclass
 
 from .cells import Cell
-from .module import AirFlow, BottomPlate, Module, SideRibbon, coolant_holdup_kg
+from .module import AirFlow, BottomPlate, FinPlates, Module, SideRibbon, coolant_holdup_kg
 
 RHO_AL = 2700.0  # kg/m^3, 3003 / 6063 aluminium
 
@@ -86,6 +86,10 @@ def hardware_mass_per_cell(cell: Cell, module: Module, pack: PackHardware | None
     if isinstance(c, BottomPlate):
         parts.update(_plate_parts(cell, module, c))
         parts["pack_share"] = pack.liquid_loop_kg / n
+        if isinstance(c, FinPlates):  # v0.7.1: one plate per cell (per gap), bonded on both faces
+            face = cell.width * cell.height
+            parts["aluminium"] += RHO_AL * c.fin_mm * 1e-3 * face
+            parts["interface"] += c.tim.rho * (module.layout.gap_mm - c.fin_mm) * 1e-3 * face
     elif isinstance(c, SideRibbon):
         parts.update(_ribbon_parts(cell, module, c))
         parts["pack_share"] = pack.liquid_loop_kg / n

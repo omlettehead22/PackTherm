@@ -137,8 +137,34 @@ SPACE_KEYS = {
     "gaps_mm": (list, [2.0], None),
     "packing": (str, "hex", _choice("hex", "square")),
 }
+def _flat_cell_space(cell, sp: dict) -> tuple[dict, tuple[str, ...]]:
+    """A flat cell's design space (v0.7.1): the defaults made for cans, fitted to it.
+
+    Left at their defaults, the topologies swap the side ribbon (for cans) for fin plates, and the
+    flows (per cell) scale with the cell's energy against an M50's (packtherm.module.pack_flow_scale),
+    so the pack's total flow is about what the defaults give a pack of M50s. Flows given in the study
+    are used as given.
+    """
+    if not cell.is_flat:
+        return sp, ()
+    from .module import pack_flow_scale
+
+    sp, notes = dict(sp), []
+    if sp["topologies"] == SPACE_KEYS["topologies"][1]:
+        sp["topologies"] = ["none", "air", "bottom", "fins"]
+    scale = pack_flow_scale(cell)
+    for key, what in (("air_flows_g_s", "air"), ("coolant_flows_g_s", "coolant")):
+        if sp[key] == SPACE_KEYS[key][1]:
+            sp[key] = [float(f"{q * scale:.2g}") for q in sp[key]]
+            notes.append(
+                f"{cell.name} holds {scale:.3g} times an LG M50's energy, so the default {what} flows are scaled "
+                f"to it: {', '.join(f'{q:g}' for q in sp[key])} g/s per cell."
+            )
+    return sp, tuple(notes)
+
+
 SPACE_ITEMS = {  # per-item type and check for the lists
-    "topologies": (str, _choice("none", "air", "bottom", "ribbon")),
+    "topologies": (str, _choice("none", "air", "bottom", "ribbon", "fins")),
     "air_flows_g_s": (NUM, _pos),
     "coolant_flows_g_s": (NUM, _pos),
     "chiller_C": (NUM, None),
@@ -252,7 +278,7 @@ def validate(doc: Any, base_dir: str | Path | None = None) -> dict:
     each naming its field.
     """
     from .cells import CELLS as CELL_LIBRARY
-    from .materials import PCM_LIBRARY
+    from .materials import PADS, PCM_LIBRARY
 
     errors: list[str] = []
     if not isinstance(doc, dict):
@@ -358,8 +384,10 @@ def validate(doc: Any, base_dir: str | Path | None = None) -> dict:
                 errors.append(f"design_space.{k}[{i}]: must be {_type_name(types)}, got {x!r}")
             elif check and (msg := check(x)):
                 errors.append(f"design_space.{k}[{i}]: {msg}, got {x!r}")
-            elif k == "fillers" and x not in ("none", "air") and x not in PCM_LIBRARY:
-                errors.append(f"design_space.fillers[{i}]: unknown filler {x!r} (none or {', '.join(PCM_LIBRARY)})")
+            elif k == "fillers" and x not in ("none", "air") and x not in PCM_LIBRARY and x not in PADS:
+                errors.append(
+                    f"design_space.fillers[{i}]: unknown filler {x!r} (none or {', '.join([*PCM_LIBRARY, *PADS])})"
+                )
         if all(_type_ok(x, types) for x in v) and types is NUM:
             space[k] = [float(x) for x in v]
     del raw_space
@@ -415,7 +443,7 @@ def schema() -> dict:
     and filler grades that names may refer to.
     """
     from .cells import CELLS as CELL_LIBRARY
-    from .materials import PCM_LIBRARY
+    from .materials import PADS, PCM_LIBRARY
     from .user_cells import CELL_KEYS, FORMATS, REQUIRED
 
     top = _describe(TOP_KEYS)
@@ -423,7 +451,7 @@ def schema() -> dict:
     space = _describe(SPACE_KEYS)
     for k, (types, check) in SPACE_ITEMS.items():
         space[k]["items"] = {"type": _type_names(types), **(getattr(check, "info", {}) if check else {})}
-    space["fillers"]["items"]["choices"] = ["none", *PCM_LIBRARY]
+    space["fillers"]["items"]["choices"] = ["none", *PCM_LIBRARY, *PADS]
     return {
         "packtherm_study": FORMAT_VERSION,
         "required": ["packtherm_study", "cell", "duty.type"],
@@ -539,6 +567,7 @@ class StudySpec:
         s = self.spec
         cell = get_cell(s["cell"]) if isinstance(s["cell"], str) else self.cell()
         r, sp, o = s["requirements"], s["design_space"], s["options"]
+        sp, remarks = _flat_cell_space(cell, sp)
         req = Requirements(
             T_max_C=r["T_max_C"],
             dT_cell_max_C=r["dT_cell_max_C"],
@@ -572,6 +601,7 @@ class StudySpec:
             chiller_runs=o["chiller_runs"],
             resistance_margin=o["r_margin"],
             mode=s["mode"],
+            remarks=remarks,
         )
 
     @property
@@ -784,7 +814,7 @@ def _num(x):
 
 
 def _check_sensitivity(sec: dict, errors: list[str]) -> dict:
-    from .materials import PCM_LIBRARY
+    from .materials import PADS, PCM_LIBRARY
     from .module_design import KIND
     from .sensitivity import FACTORS
 
@@ -805,8 +835,8 @@ def _check_sensitivity(sec: dict, errors: list[str]) -> dict:
         if ch is not None and (not _type_ok(ch, (int, float)) or KIND.get(topo) != "liquid"):
             errors.append(f"sensitivity.design.chiller_C: a number, for liquid cooling only, got {ch!r}")
         f = d.get("filler")
-        if f not in (None, "none") and f not in PCM_LIBRARY:
-            errors.append(f"sensitivity.design.filler: none or one of {', '.join(PCM_LIBRARY)}, got {f!r}")
+        if f not in (None, "none") and f not in PCM_LIBRARY and f not in PADS:
+            errors.append(f"sensitivity.design.filler: none or one of {', '.join([*PCM_LIBRARY, *PADS])}, got {f!r}")
         gap = d.get("gap_mm", 2.0)
         if not _type_ok(gap, (int, float)) or not gap > 0:
             errors.append(f"sensitivity.design.gap_mm: a positive number, got {gap!r}")

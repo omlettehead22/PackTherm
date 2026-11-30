@@ -1,0 +1,167 @@
+[
+ {
+  "name": "T15_C10_charge",
+  "file": "T15_C10_charge.csv.gz",
+  "setpoint_C": 15,
+  "ambient_C": 15.0,
+  "ambient_from": "the chamber's setpoint",
+  "role": "hysteresis",
+  "kind": "slow_charge",
+  "soc0": 0.0,
+  "soc0_from": "empty: after a discharge to 2.5 V and a rest"
+ },
+ {
+  "name": "T15_C10_discharge",
+  "file": "T15_C10_discharge.csv.gz",
+  "setpoint_C": 15,
+  "ambient_C": 15.0,
+  "ambient_from": "the chamber's setpoint",
+  "role": "fit",
+  "kind": "slow",
+  "soc0": 1.0,
+  "soc0_from": "full: the C/10 charge to 3.65 V just before"
+ },
+ {
+  "name": "T15_HPPC",
+  "file": "T15_HPPC.csv.gz",
+  "setpoint_C": 15,
+  "ambient_C": 15.0,
+  "ambient_from": "the chamber's setpoint",
+  "role": "fit",
+  "kind": "pulses",
+  "soc0": 1.0,
+  "soc0_from": "full: cut at the end of the test's opening C/10 charge to 3.65 V"
+ },
+ {
+  "name": "T20_C10_charge",
+  "file": "T20_C10_charge.csv.gz",
+  "setpoint_C": 20,
+  "ambient_C": 20.0,
+  "ambient_from": "the chamber's setpoint",
+  "role": "hysteresis",
+  "kind": "slow_charge",
+  "soc0": 0.0,
+  "soc0_from": "empty: after a discharge to 2.5 V and a rest"
+ },
+ {
+  "name": "T20_C10_discharge",
+  "file": "T20_C10_discharge.csv.gz",
+  "setpoint_C": 20,
+  "ambient_C": 20.0,
+  "ambient_from": "the chamber's setpoint",
+  "role": "fit",
+  "kind": "slow",
+  "soc0": 1.0,
+  "soc0_from": "full: the C/10 charge to 3.65 V just before"
+ },
+ {
+  "name": "T20_HPPC",
+  "file": "T20_HPPC.csv.gz",
+  "setpoint_C": 20,
+  "ambient_C": 20.0,
+  "ambient_from": "the chamber's setpoint",
+  "role": "fit",
+  "kind": "pulses",
+  "soc0": 1.0,
+  "soc0_from": "full: cut at the end of the test's opening C/10 charge to 3.65 V"
+ },
+ {
+  "name": "T25_C10_charge",
+  "file": "T25_C10_charge.csv.gz",
+  "setpoint_C": 25,
+  "ambient_C": 25.0,
+  "ambient_from": "the chamber's setpoint",
+  "role": "hysteresis",
+  "kind": "slow_charge",
+  "soc0": 0.0,
+  "soc0_from": "empty: after a discharge to 2.5 V and a rest"
+ },
+ {
+  "name": "T25_C10_discharge",
+  "file": "T25_C10_discharge.csv.gz",
+  "setpoint_C": 25,
+  "ambient_C": 25.0,
+  "ambient_from": "the chamber's setpoint",
+  "role": "fit",
+  "kind": "slow",
+  "soc0": 1.0,
+  "soc0_from": "full: the C/10 charge to 3.65 V just before"
+ },
+ {
+  "name": "T25_HPPC",
+  "file": "T25_HPPC.csv.gz",
+  "setpoint_C": 25,
+  "ambient_C": 25.0,
+  "ambient_from": "the chamber's setpoint",
+  "role": "fit",
+  "kind": "pulses",
+  "soc0": 1.0,
+  "soc0_from": "full: cut at the end of the test's opening C/10 charge to 3.65 V"
+ },
+ {
+  "name": "T30_C10_charge",
+  "file": "T30_C10_charge.csv.gz",
+  "setpoint_C": 30,
+  "ambient_C": 30.0,
+  "ambient_from": "the chamber's setpoint",
+  "role": "hysteresis",
+  "kind": "slow_charge",
+  "soc0": 0.0,
+  "soc0_from": "empty: after a discharge to 2.5 V and a rest"
+ },
+ {
+  "name": "T30_C10_discharge",
+  "file": "T30_C10_discharge.csv.gz",
+  "setpoint_C": 30,
+  "ambient_C": 30.0,
+  "ambient_from": "the chamber's setpoint",
+  "role": "fit",
+  "kind": "slow",
+  "soc0": 1.0,
+  "soc0_from": "full: the C/10 charge to 3.65 V just before"
+ },
+ {
+  "name": "T30_HPPC",
+  "file": "T30_HPPC.csv.gz",
+  "setpoint_C": 30,
+  "ambient_C": 30.0,
+  "ambient_from": "the chamber's setpoint",
+  "role": "fit",
+  "kind": "pulses",
+  "soc0": 1.0,
+  "soc0_from": "full: cut at the end of the test's opening C/10 charge to 3.65 V"
+ },
+ {
+  "name": "T35_C10_charge",
+  "file": "T35_C10_charge.csv.gz",
+  "setpoint_C": 35,
+  "ambient_C": 35.0,
+  "ambient_from": "the chamber's setpoint",
+  "role": "hysteresis",
+  "kind": "slow_charge",
+  "soc0": 0.0,
+  "soc0_from": "empty: after a discharge to 2.5 V and a rest"
+ },
+ {
+  "name": "T35_C10_discharge",
+  "file": "T35_C10_discharge.csv.gz",
+  "setpoint_C": 35,
+  "ambient_C": 35.0,
+  "ambient_from": "the chamber's setpoint",
+  "role": "fit",
+  "kind": "slow",
+  "soc0": 1.0,
+  "soc0_from": "full: the C/10 charge to 3.65 V just before"
+ },
+ {
+  "name": "T35_HPPC",
+  "file": "T35_HPPC.csv.gz",
+  "setpoint_C": 35,
+  "ambient_C": 35.0,
+  "ambient_from": "the chamber's setpoint",
+  "role": "fit",
+  "kind": "pulses",
+  "soc0": 1.0,
+  "soc0_from": "full: cut at the end of the test's opening C/10 charge to 3.65 V"
+ }
+]

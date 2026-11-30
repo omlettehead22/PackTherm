@@ -95,11 +95,26 @@ for _name in list(PCM_LIBRARY):
     PCM_SOURCES[f"{_name}-EG"] = f"{PCM_SOURCES[_name]} + Yu2023"
 
 
+def inert_layer(rho: float, cp: float, k: float, k_along: float | None = None) -> PCM:
+    """A gap material that never changes phase (v0.7.1): a foam pad, or a fin plate and its bonds.
+
+    The model's filler is a PCM; this one has no latent heat and a melting range far above any cell.
+    """
+    return PCM(rho=rho, cp_solid=cp, cp_liquid=cp, k=k, T_solidus=1000.0, T_liquidus=1001.0, latent_heat=0.0, k_along=k_along)
+
+
+# v0.7.1: pads between flat cells that are not PCM. FOAM: a polyurethane compression pad, as pouch
+# modules use to take up the cells' swelling. ASSUMPTION: microcellular polyurethane of about 0.3 g/cm^3
+# and 0.05 W/m K (Rogers PORON-type pads are 0.05-0.1 W/m K), cp 1500 J/kg K.
+PADS: dict[str, PCM] = {"FOAM": inert_layer(rho=300.0, cp=1500.0, k=0.05)}
+
+
 def get_pcm(name: str) -> PCM:
+    """A filler by name: a PCM from PCM_LIBRARY or a pad from PADS (v0.7.1)."""
     try:
-        return PCM_LIBRARY[name]
+        return PCM_LIBRARY[name] if name in PCM_LIBRARY else PADS[name]
     except KeyError:
-        raise KeyError(f"Unknown PCM '{name}'. Available: {', '.join(PCM_LIBRARY)}") from None
+        raise KeyError(f"Unknown filler '{name}'. Available: {', '.join([*PCM_LIBRARY, *PADS])}") from None
 
 
 def melt_midpoint_C(pcm: PCM) -> float:

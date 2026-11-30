@@ -1,0 +1,125 @@
+# The Turnigy Graphene 5000mAh 65C, a 5 Ah pouch (the first pouch cell, v0.7.0), fitted at -10 to 40 degC.
+# Run from the repository's root:  packtherm fit docs/examples/fitting/turnigy_graphene_tests.yaml
+# Data: P. Kollmeyer, Turnigy Graphene 5000mAh 65C Li-ion Battery Data, Mendeley Data v1 (2020),
+# doi:10.17632/4fx8cjprxm.1, CC BY 4.0 (prepared by validation/prepare_mcmaster.py turnigy). The same rig and
+# plan as the 30T and HG2: fitted on each temperature's pulse test (its pulses, and the discharge steps between
+# them), first 1C discharge and Mixed1 drive cycle, and slow discharge (C/20; the 25 degC one sets the capacity);
+# every other test is a check, never fitted to. -20 degC has no pulse test or drive cycles (the cell could not
+# do them): its slow and 0.5C discharges are checks. The rig is calibrated on the 25 degC 1C discharge #1 and
+# Mixed1 (both fitted to). Ambients and starts: validation/data/turnigy_graphene_5000/manifest.json.
+packtherm_fit: 1
+name: Turnigy Graphene 5000mAh 65C (fitted)
+like: TURNIGY-LUMPED
+rated_capacity_Ah: 5.0
+dataset:
+  citation: P. Kollmeyer, Turnigy Graphene 5000mAh 65C Li-ion Battery Data, Mendeley Data v1 (2020), doi:10.17632/4fx8cjprxm.1
+  licence: CC BY 4.0
+slow: "../../../tests/data/turnigy_graphene_5000/04-17-19_02.24 773_C20DisCh_25degC_Turnigy_Graphene.mat"
+temperatures:
+  - at: 25
+    pulses: "../../../tests/data/turnigy_graphene_5000/04-15-19_17.42 773_HPPC_25degC_Turnigy_Graphene.mat"
+    steps: "../../../tests/data/turnigy_graphene_5000/04-15-19_17.42 773_HPPC_25degC_Turnigy_Graphene.mat"
+    discharges: ["../../../validation/data/turnigy_graphene_5000/25C_1C_discharge_1.csv.gz"]
+    cycles: ["../../../validation/data/turnigy_graphene_5000/25C_Mixed1.csv.gz"]
+  - at: 40
+    pulses: "../../../tests/data/turnigy_graphene_5000/04-03-19_17.28 761_HPPC_40degC_Turnigy_Graphene.mat"
+    steps: "../../../tests/data/turnigy_graphene_5000/04-03-19_17.28 761_HPPC_40degC_Turnigy_Graphene.mat"
+    discharges: ["../../../validation/data/turnigy_graphene_5000/40C_1C_discharge_1.csv.gz"]
+    cycles: ["../../../validation/data/turnigy_graphene_5000/40C_Mixed1.csv.gz"]
+    slow: "../../../tests/data/turnigy_graphene_5000/04-05-19_06.00 761_C20DisCh_40degC_Turnigy_Graphene.mat"
+  - at: 10
+    pulses: "../../../tests/data/turnigy_graphene_5000/05-17-19_17.50 800_HPPC_10degC_Turnigy_Graphene.mat"
+    steps: "../../../tests/data/turnigy_graphene_5000/05-17-19_17.50 800_HPPC_10degC_Turnigy_Graphene.mat"
+    discharges: ["../../../validation/data/turnigy_graphene_5000/10C_1C_discharge_1.csv.gz"]
+    cycles: ["../../../validation/data/turnigy_graphene_5000/10C_Mixed1.csv.gz"]
+    slow: "../../../tests/data/turnigy_graphene_5000/05-19-19_00.46 800_C20DisCh_10degC_Turnigy_Graphene.mat"
+  - at: 0
+    pulses: "../../../tests/data/turnigy_graphene_5000/05-28-19_19.07 815_HPPC_0degC_Turnigy_Graphene.mat"
+    steps: "../../../tests/data/turnigy_graphene_5000/05-28-19_19.07 815_HPPC_0degC_Turnigy_Graphene.mat"
+    discharges: ["../../../validation/data/turnigy_graphene_5000/0C_1C_discharge_1.csv.gz"]
+    cycles: ["../../../validation/data/turnigy_graphene_5000/0C_Mixed1.csv.gz"]
+    slow: "../../../tests/data/turnigy_graphene_5000/05-31-19_14.29 820_C20DisCh_0degC_Turnigy_Graphene.mat"
+  - at: -10
+    pulses: "../../../tests/data/turnigy_graphene_5000/06-14-19_17.43 848_HPPC_-10degC_Turnigy_Graphene.mat"
+    steps: "../../../tests/data/turnigy_graphene_5000/06-14-19_17.43 848_HPPC_-10degC_Turnigy_Graphene.mat"
+    discharges: ["../../../validation/data/turnigy_graphene_5000/m10C_1C_discharge_1.csv.gz"]
+    cycles: ["../../../validation/data/turnigy_graphene_5000/m10C_Mixed1.csv.gz"]
+    slow: "../../../tests/data/turnigy_graphene_5000/06-16-19_00.30 848_C20DisCh_-10degC_Turnigy_Graphene.mat"
+chamber_calibration:  # the rig: h from the 1C discharge, the fixture's heat capacity from the drive cycle
+  - {file: "../../../validation/data/turnigy_graphene_5000/25C_1C_discharge_1.csv.gz", start_soc: 1, ambient_C: 23.03}
+  - {file: "../../../validation/data/turnigy_graphene_5000/25C_Mixed1.csv.gz", start_soc: 1, ambient_C: 24.82}
+checks:
+  - {file: "../../../validation/data/turnigy_graphene_5000/40C_1C_discharge_2.csv.gz", start_soc: 1, ambient_C: 37.48}
+  - {file: "../../../validation/data/turnigy_graphene_5000/40C_1C_discharge_3.csv.gz", start_soc: 1, ambient_C: 37.59}
+  - {file: "../../../validation/data/turnigy_graphene_5000/40C_0p5C_discharge.csv.gz", start_soc: 0.9919, ambient_C: 38.49}
+  - {file: "../../../validation/data/turnigy_graphene_5000/40C_2C_discharge.csv.gz", start_soc: 0.9647, ambient_C: 37.54}
+  - {file: "../../../validation/data/turnigy_graphene_5000/40C_UDDS.csv.gz", start_soc: 1, ambient_C: 37.65}
+  - {file: "../../../validation/data/turnigy_graphene_5000/40C_HWFET.csv.gz", start_soc: 1, ambient_C: 37.54}
+  - {file: "../../../validation/data/turnigy_graphene_5000/40C_LA92.csv.gz", start_soc: 1, ambient_C: 37.54}
+  - {file: "../../../validation/data/turnigy_graphene_5000/40C_US06.csv.gz", start_soc: 1, ambient_C: 37.49}
+  - {file: "../../../validation/data/turnigy_graphene_5000/40C_Mixed2.csv.gz", start_soc: 1, ambient_C: 37.7}
+  - {file: "../../../validation/data/turnigy_graphene_5000/40C_Mixed3.csv.gz", start_soc: 1, ambient_C: 37.75}
+  - {file: "../../../validation/data/turnigy_graphene_5000/40C_Mixed4.csv.gz", start_soc: 1, ambient_C: 37.65}
+  - {file: "../../../validation/data/turnigy_graphene_5000/40C_Mixed5.csv.gz", start_soc: 1, ambient_C: 37.54}
+  - {file: "../../../validation/data/turnigy_graphene_5000/40C_Mixed6.csv.gz", start_soc: 1, ambient_C: 37.48}
+  - {file: "../../../validation/data/turnigy_graphene_5000/40C_Mixed7.csv.gz", start_soc: 1, ambient_C: 37.54}
+  - {file: "../../../validation/data/turnigy_graphene_5000/40C_Mixed8.csv.gz", start_soc: 1, ambient_C: 37.5}
+  - {file: "../../../validation/data/turnigy_graphene_5000/25C_1C_discharge_2.csv.gz", start_soc: 1, ambient_C: 23.82}
+  - {file: "../../../validation/data/turnigy_graphene_5000/25C_1C_discharge_3.csv.gz", start_soc: 1, ambient_C: 23.61}
+  - {file: "../../../validation/data/turnigy_graphene_5000/25C_0p5C_discharge.csv.gz", start_soc: 0.9871, ambient_C: 22.97}
+  - {file: "../../../validation/data/turnigy_graphene_5000/25C_2C_discharge.csv.gz", start_soc: 0.9647, ambient_C: 22.92}
+  - {file: "../../../validation/data/turnigy_graphene_5000/25C_UDDS.csv.gz", start_soc: 1, ambient_C: 23.56}
+  - {file: "../../../validation/data/turnigy_graphene_5000/25C_UDDS_2.csv.gz", start_soc: 1, ambient_C: 23.87}
+  - {file: "../../../validation/data/turnigy_graphene_5000/25C_HWFET.csv.gz", start_soc: 1, ambient_C: 24.45}
+  - {file: "../../../validation/data/turnigy_graphene_5000/25C_LA92.csv.gz", start_soc: 1, ambient_C: 24.61}
+  - {file: "../../../validation/data/turnigy_graphene_5000/25C_US06.csv.gz", start_soc: 1, ambient_C: 24.5}
+  - {file: "../../../validation/data/turnigy_graphene_5000/25C_Mixed2.csv.gz", start_soc: 1, ambient_C: 24.92}
+  - {file: "../../../validation/data/turnigy_graphene_5000/25C_Mixed3.csv.gz", start_soc: 1, ambient_C: 23.24}
+  - {file: "../../../validation/data/turnigy_graphene_5000/25C_Mixed4.csv.gz", start_soc: 1, ambient_C: 23.13}
+  - {file: "../../../validation/data/turnigy_graphene_5000/25C_Mixed5.csv.gz", start_soc: 1, ambient_C: 23.03}
+  - {file: "../../../validation/data/turnigy_graphene_5000/25C_Mixed6.csv.gz", start_soc: 1, ambient_C: 22.87}
+  - {file: "../../../validation/data/turnigy_graphene_5000/25C_Mixed7.csv.gz", start_soc: 1, ambient_C: 22.98}
+  - {file: "../../../validation/data/turnigy_graphene_5000/25C_Mixed8.csv.gz", start_soc: 1, ambient_C: 22.98}
+  - {file: "../../../validation/data/turnigy_graphene_5000/10C_1C_discharge_2.csv.gz", start_soc: 1, ambient_C: 10.02}
+  - {file: "../../../validation/data/turnigy_graphene_5000/10C_0p5C_discharge.csv.gz", start_soc: 0.9863, ambient_C: 9.31}
+  - {file: "../../../validation/data/turnigy_graphene_5000/10C_2C_discharge.csv.gz", start_soc: 0.9647, ambient_C: 10.42}
+  - {file: "../../../validation/data/turnigy_graphene_5000/10C_UDDS.csv.gz", start_soc: 1, ambient_C: 10.36}
+  - {file: "../../../validation/data/turnigy_graphene_5000/10C_HWFET.csv.gz", start_soc: 1, ambient_C: 10.42}
+  - {file: "../../../validation/data/turnigy_graphene_5000/10C_LA92.csv.gz", start_soc: 1, ambient_C: 10.32}
+  - {file: "../../../validation/data/turnigy_graphene_5000/10C_US06.csv.gz", start_soc: 1, ambient_C: 10.41}
+  - {file: "../../../validation/data/turnigy_graphene_5000/10C_Mixed2.csv.gz", start_soc: 1, ambient_C: 10.36}
+  - {file: "../../../validation/data/turnigy_graphene_5000/10C_Mixed3.csv.gz", start_soc: 1, ambient_C: 10.17}
+  - {file: "../../../validation/data/turnigy_graphene_5000/10C_Mixed4.csv.gz", start_soc: 1, ambient_C: 10.52}
+  - {file: "../../../validation/data/turnigy_graphene_5000/10C_Mixed5.csv.gz", start_soc: 1, ambient_C: 10.36}
+  - {file: "../../../validation/data/turnigy_graphene_5000/10C_Mixed6.csv.gz", start_soc: 1, ambient_C: 10.53}
+  - {file: "../../../validation/data/turnigy_graphene_5000/10C_Mixed7.csv.gz", start_soc: 1, ambient_C: 10.53}
+  - {file: "../../../validation/data/turnigy_graphene_5000/10C_Mixed8.csv.gz", start_soc: 1, ambient_C: 10.51}
+  - {file: "../../../validation/data/turnigy_graphene_5000/0C_1C_discharge_2.csv.gz", start_soc: 1, ambient_C: 0.16}
+  - {file: "../../../validation/data/turnigy_graphene_5000/0C_0p5C_discharge.csv.gz", start_soc: 0.9991, ambient_C: -0.48}
+  - {file: "../../../validation/data/turnigy_graphene_5000/0C_2C_discharge.csv.gz", start_soc: 0.9647, ambient_C: -0.32}
+  - {file: "../../../validation/data/turnigy_graphene_5000/0C_UDDS.csv.gz", start_soc: 1, ambient_C: -0.85}
+  - {file: "../../../validation/data/turnigy_graphene_5000/0C_HWFET.csv.gz", start_soc: 1, ambient_C: -0.58}
+  - {file: "../../../validation/data/turnigy_graphene_5000/0C_LA92.csv.gz", start_soc: 1, ambient_C: 0.21}
+  - {file: "../../../validation/data/turnigy_graphene_5000/0C_US06.csv.gz", start_soc: 1, ambient_C: 0.64}
+  - {file: "../../../validation/data/turnigy_graphene_5000/0C_Mixed3.csv.gz", start_soc: 1, ambient_C: 0.53}
+  - {file: "../../../validation/data/turnigy_graphene_5000/0C_Mixed4.csv.gz", start_soc: 1, ambient_C: 0.74}
+  - {file: "../../../validation/data/turnigy_graphene_5000/0C_Mixed5.csv.gz", start_soc: 1, ambient_C: 0.58}
+  - {file: "../../../validation/data/turnigy_graphene_5000/0C_Mixed6.csv.gz", start_soc: 1, ambient_C: 0.74}
+  - {file: "../../../validation/data/turnigy_graphene_5000/0C_Mixed7.csv.gz", start_soc: 1, ambient_C: 0.64}
+  - {file: "../../../validation/data/turnigy_graphene_5000/0C_Mixed8.csv.gz", start_soc: 1, ambient_C: 0.75}
+  - {file: "../../../validation/data/turnigy_graphene_5000/m10C_1C_discharge_2.csv.gz", start_soc: 1, ambient_C: -9.33}
+  - {file: "../../../validation/data/turnigy_graphene_5000/m10C_0p5C_discharge.csv.gz", start_soc: 0.9801, ambient_C: -10.18}
+  - {file: "../../../validation/data/turnigy_graphene_5000/m10C_2C_discharge.csv.gz", start_soc: 0.9647, ambient_C: -12.88}
+  - {file: "../../../validation/data/turnigy_graphene_5000/m10C_UDDS.csv.gz", start_soc: 1, ambient_C: -12.14}
+  - {file: "../../../validation/data/turnigy_graphene_5000/m10C_HWFET.csv.gz", start_soc: 1, ambient_C: -9.0}
+  - {file: "../../../validation/data/turnigy_graphene_5000/m10C_LA92.csv.gz", start_soc: 1, ambient_C: -8.8}
+  - {file: "../../../validation/data/turnigy_graphene_5000/m10C_US06.csv.gz", start_soc: 1, ambient_C: -8.95}
+  - {file: "../../../validation/data/turnigy_graphene_5000/m10C_Mixed2.csv.gz", start_soc: 1, ambient_C: -9.01}
+  - {file: "../../../validation/data/turnigy_graphene_5000/m10C_Mixed3.csv.gz", start_soc: 1, ambient_C: -8.96}
+  - {file: "../../../validation/data/turnigy_graphene_5000/m10C_Mixed4.csv.gz", start_soc: 1, ambient_C: -9.06}
+  - {file: "../../../validation/data/turnigy_graphene_5000/m10C_Mixed6.csv.gz", start_soc: 1, ambient_C: -8.96}
+  - {file: "../../../validation/data/turnigy_graphene_5000/m10C_Mixed7.csv.gz", start_soc: 1, ambient_C: -9.06}
+  - {file: "../../../validation/data/turnigy_graphene_5000/m10C_Mixed8.csv.gz", start_soc: 1, ambient_C: -8.85}
+  - {file: "../../../validation/data/turnigy_graphene_5000/m20C_0p5C_discharge.csv.gz", start_soc: 0.8194, ambient_C: -20.61}
+excess_polarisation: true
+output: turnigy_graphene_fitted.yaml

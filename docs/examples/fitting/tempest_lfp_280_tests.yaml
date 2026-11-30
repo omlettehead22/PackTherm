@@ -1,0 +1,47 @@
+# A 280 Ah prismatic LFP cell (the TEMPEST project's 'LIC' cell, v0.7.0), fitted at 15 to 35 degC.
+# Run from the repository's root:  packtherm fit docs/examples/fitting/tempest_lfp_280_tests.yaml
+# Data: R. Gray and C. Vagg (University of Bath), 280 Ah prismatic LFP cell: characterisation and aging data,
+# EU Horizon project TEMPEST, Zenodo (2026), doi:10.5281/zenodo.20813753, CC BY 4.0 (prepared by
+# validation/prepare_tempest_lfp.py). Fitted on each temperature's pulse test (from full: a 140 A discharge and
+# charge pulse at each 10 % step down), C/10 discharge (the open-circuit voltage; the 25 degC one sets the
+# capacity) and C/10 charge from empty (LFP's hysteresis; not at 20 degC, held out). There are no drive
+# cycles. The rig is calibrated on the 25 degC pulse test (fitted to); the ambients are the setpoints.
+packtherm_fit: 1
+name: 280 Ah LFP prismatic (TEMPEST, fitted)
+like: LFP280-LUMPED
+rated_capacity_Ah: 280.0
+dataset:
+  citation: R. Gray and C. Vagg, 280 Ah prismatic LFP cell, characterisation and aging data, EU Horizon project TEMPEST, Zenodo (2026), doi:10.5281/zenodo.20813753
+  licence: CC BY 4.0
+slow: "../../../validation/data/tempest_lfp_280/T25_C10_discharge.csv.gz"
+temperatures:
+  - at: 25
+    pulses: "../../../validation/data/tempest_lfp_280/T25_HPPC.csv.gz"
+    steps: "../../../validation/data/tempest_lfp_280/T25_HPPC.csv.gz"
+    slow_charge: "../../../validation/data/tempest_lfp_280/T25_C10_charge.csv.gz"
+  - at: 15
+    pulses: "../../../validation/data/tempest_lfp_280/T15_HPPC.csv.gz"
+    steps: "../../../validation/data/tempest_lfp_280/T15_HPPC.csv.gz"
+    slow_charge: "../../../validation/data/tempest_lfp_280/T15_C10_charge.csv.gz"
+    slow: "../../../validation/data/tempest_lfp_280/T15_C10_discharge.csv.gz"
+  - at: 20
+    pulses: "../../../validation/data/tempest_lfp_280/T20_HPPC.csv.gz"
+    steps: "../../../validation/data/tempest_lfp_280/T20_HPPC.csv.gz"
+    slow: "../../../validation/data/tempest_lfp_280/T20_C10_discharge.csv.gz"
+  - at: 30
+    pulses: "../../../validation/data/tempest_lfp_280/T30_HPPC.csv.gz"
+    steps: "../../../validation/data/tempest_lfp_280/T30_HPPC.csv.gz"
+    slow_charge: "../../../validation/data/tempest_lfp_280/T30_C10_charge.csv.gz"
+    slow: "../../../validation/data/tempest_lfp_280/T30_C10_discharge.csv.gz"
+  - at: 35
+    pulses: "../../../validation/data/tempest_lfp_280/T35_HPPC.csv.gz"
+    steps: "../../../validation/data/tempest_lfp_280/T35_HPPC.csv.gz"
+    slow_charge: "../../../validation/data/tempest_lfp_280/T35_C10_charge.csv.gz"
+    slow: "../../../validation/data/tempest_lfp_280/T35_C10_discharge.csv.gz"
+chamber_calibration:  # the rig: h from the 25 degC pulse test (fitted to)
+  - {file: "../../../validation/data/tempest_lfp_280/T25_HPPC.csv.gz", start_soc: 1, ambient_C: 25.0}
+checks:
+  # The 20 degC C/10 charge, held out: its hysteresis is predicted from the temperatures either side.
+  - {file: "../../../validation/data/tempest_lfp_280/T20_C10_charge.csv.gz", start_soc: end, ambient_C: 20.0}
+excess_polarisation: true
+output: tempest_lfp_280_fitted.yaml

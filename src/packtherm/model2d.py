@@ -77,7 +77,8 @@ def simulate_2d(
     area_ann = g1.volume / L  # annulus area of each radial node
     vol = np.tile(g1.volume / nz, nz)
     k_r1 = np.where(reg1 == CELL, P.cell.k, P.pcm.k).astype(float)
-    k_z1 = np.where(reg1 == CELL, axial.k_axial_cell, P.pcm.k).astype(float)
+    # v0.7.1: a fin plate conducts better along the gap (down to the plate) than across it
+    k_z1 = np.where(reg1 == CELL, axial.k_axial_cell, P.pcm.k_along or P.pcm.k).astype(float)
 
     r_face = 0.5 * (g1.r[:-1] + g1.r[1:])
     Gr = 2 * k_r1[:-1] * k_r1[1:] / (k_r1[:-1] + k_r1[1:]) * P.geometry.face_area(r_face) / L * dz / g1.dr
