@@ -217,6 +217,44 @@ details.card > summary h2 {
 .muted {
   color: var(--text-secondary);
 }
+/* A section's brief (v0.6.20): a plain sentence, and the engineering under "Learn more". */
+.brief {
+  margin: 0.15rem 0 0.9rem;
+}
+.brief__line {
+  margin: 0;
+  color: var(--text-secondary);
+}
+.brief__more {
+  margin-top: 0.25rem;
+  font-size: 0.92rem;
+}
+.brief__more > summary {
+  display: inline-block;
+  cursor: pointer;
+  color: var(--accent);
+  list-style: none;
+}
+.brief__more > summary::-webkit-details-marker {
+  display: none;
+}
+.brief__more > summary::after {
+  content: " ›";
+}
+.brief__more[open] > summary::after {
+  content: " ⌄";
+}
+.brief__more > summary:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+.brief__more > p {
+  margin: 0.4rem 0 0;
+  padding-left: 0.7rem;
+  border-left: 2px solid var(--border);
+  max-width: 70ch;
+}
 .lede {
   font-size: 1.05rem;
 }
