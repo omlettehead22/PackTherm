@@ -689,6 +689,8 @@ def simulate_module(
     ``electrical_dt`` caps the cell model's step inside a longer thermal step;
     ``exact_volumes`` gives each region its exact volume on a coarse mesh.
     """
+    if cell.is_flat:
+        raise NotImplementedError(f"{cell.name} is a flat cell: modules of flat cells come in v0.7.1")
     T_amb = T_ambient_C + KELVIN
     base = (base or Params()).with_(T_initial=T_amb)
     P = module_params(cell, module, base, dr_mm=dr_mm, exact_volumes=exact_volumes)

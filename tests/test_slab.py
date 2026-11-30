@@ -110,3 +110,73 @@ def test_flat_cell_on_a_cold_plate_conducts_down_its_layers():
     z_top = H - dz / 2  # the top layer's centre
     assert T_top[-1] - T_c == pytest.approx(q * z_top * (2 * H - z_top) / (2 * k_along), rel=2e-3)
     assert abs(res.balance_error_pct) < 1e-6
+
+
+def _flat_cell(**kw):
+    """A prismatic NMC cell of about the CALB L148N58A's size, lumped, with a flat resistance."""
+    from packtherm.cells import Cell
+
+    values = {
+        "name": "flat test cell",
+        "form_factor": "prismatic",
+        "chemistry": "NMC811",
+        "capacity_Ah": 58.0,
+        "V_nominal": 3.67,
+        "diameter": 0.0,
+        "thickness": 26.66e-3,
+        "width": 148.24e-3,
+        "height": 100e-3,
+        "mass": 0.926,
+        "R0_25C": 0.8e-3,
+        "R0_range": (0.6e-3, 1.0e-3),
+        "cp": 1000.0,
+        "k_radial": 1.0,
+        "Ea_R": 0.0,
+        "soc_factor": lambda soc: 1.0,
+        "dUdT": lambda soc: 0.0,
+    }
+    values.update(kw)
+    return Cell(**values)
+
+
+def test_flat_cell_geometry_and_params():
+    from packtherm.cells import params_for_cell
+
+    c = _flat_cell()
+    assert c.is_flat and c.radius == pytest.approx(13.33e-3)
+    assert c.volume == pytest.approx(26.66e-3 * 148.24e-3 * 100e-3)
+    assert c.surface_area == pytest.approx(2 * 148.24e-3 * 100e-3)
+    P = params_for_cell(c, pcm_thickness=0.0, case_thickness=0.5e-3)
+    g = build_grid(P)
+    assert P.geometry.shape == "slab"
+    assert g.volume[g.region == 1].sum() == pytest.approx(c.volume, rel=1e-2)  # to half a node
+    with pytest.raises(ValueError):
+        _flat_cell(width=0.0)
+    with pytest.raises(ValueError):
+        _flat_cell(diameter=21e-3)
+
+
+def test_flat_cell_heats_and_conducts_like_its_slab():
+    """1C through a flat cell with both faces cooled: heat I^2 R, mid-plane rise about q a^2 / (2k) + q a / h."""
+    from packtherm.electrothermal import constant_current, simulate_cell
+
+    c = _flat_cell()
+    h = 300.0
+    res, _load = simulate_cell(
+        c,
+        constant_current(c, 1.0),
+        2400.0,
+        h,
+        298.15,
+        pcm_thickness=0.0,
+        case_thickness=50e-6,
+        soc0=1.0,
+        entropic=False,
+    )
+    Q = (58.0) ** 2 * 0.8e-3  # 2.69 W
+    assert res.heat_W[-1] == pytest.approx(Q, rel=1e-6)
+    q, a = Q / c.volume, c.thickness / 2
+    # Not yet steady after 40 minutes (the cell's time constant is about half an hour), but the
+    # through-thickness spread settles within minutes.
+    assert res.dT_cell[-1] == pytest.approx(q * a**2 / (2 * c.k_radial), rel=0.02)
+    assert abs(res.balance_error_pct) < 1e-6

@@ -264,14 +264,41 @@ class Cell:
     slow_share: float = 0.0
     slow_tau_s: float = 440.0
     slow_Ea_R: float = 26e3  # J/mol
+    # v0.7.0: a flat cell (pouch or prismatic) has thickness x width x height instead of a
+    # diameter (which is then 0). k_radial is its conductivity through the thickness (across
+    # the layers) and k_axial along the layers, in both the width and the height.
+    thickness: float = 0.0  # m
+    width: float = 0.0  # m
+
+    def __post_init__(self) -> None:
+        if self.is_flat:
+            if self.width <= 0 or self.diameter:
+                raise ValueError(f"{self.name}: a flat cell needs a width and no diameter")
+        elif self.diameter <= 0:
+            raise ValueError(f"{self.name}: a cell needs a diameter, or a thickness and width (v0.7.0)")
+
+    @property
+    def is_flat(self) -> bool:
+        """A pouch or prismatic cell (v0.7.0)."""
+        return self.thickness > 0
 
     @property
     def radius(self) -> float:
-        return self.diameter / 2
+        """A can's radius; for a flat cell, half its thickness (the distance its heat crosses to a face)."""
+        return self.thickness / 2 if self.is_flat else self.diameter / 2
 
     @property
     def volume(self) -> float:
+        if self.is_flat:
+            return self.thickness * self.width * self.height
         return math.pi * self.radius**2 * self.height
+
+    @property
+    def surface_area(self) -> float:
+        """Outer area without the ends: the can's side, or a flat cell's two large faces [m^2]."""
+        if self.is_flat:
+            return 2 * self.width * self.height
+        return 2 * math.pi * self.radius * self.height
 
     @property
     def density(self) -> float:
@@ -476,7 +503,8 @@ def params_for_cell(
 ) -> Params:
     """Model parameters for ``cell`` wrapped in PCM and a casing.
 
-    pcm_thickness may be 0 (no PCM). The radial mesh keeps a ~0.1 mm spacing,
+    pcm_thickness may be 0 (no PCM). A flat cell (v0.7.0) gets the through-thickness line, with
+    the PCM and casing on both large faces. The radial mesh keeps a ~0.1 mm spacing,
     which the thesis mesh study showed is converged to < 0.001 degC.
     """
     base = base or Params()
@@ -484,8 +512,9 @@ def params_for_cell(
     r_pcm = r_cell + pcm_thickness
     r_case = r_pcm + case_thickness
     n = max(3, int(np.ceil(r_case / dr_target)))
+    flat = {"shape": "slab", "width": cell.width} if cell.is_flat else {}
     geom = Geometry(
-        r_cell=r_cell, r_pcm=r_pcm, r_case=r_case, length=cell.height, n_cells=n, exact_volumes=exact_volumes
+        r_cell=r_cell, r_pcm=r_pcm, r_case=r_case, length=cell.height, n_cells=n, exact_volumes=exact_volumes, **flat
     )
     return base.with_(geometry=geom, cell=cell.material)
 
