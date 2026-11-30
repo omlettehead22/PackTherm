@@ -7,7 +7,9 @@
   "capacity_Ah": 5.0,
   "V_nominal": 3.63,
   "DCIR_25C_mOhm": 30.0,
-  "mass_g": 68.0
+  "mass_g": 68.0,
+  "shape": "can",
+  "size_mm": "21.1 x 70.15"
  },
  "M50-DERIVED": {
   "name": "LG INR21700 M50 (derived circuit, v0.6.8)",
@@ -17,7 +19,9 @@
   "capacity_Ah": 5.0,
   "V_nominal": 3.63,
   "DCIR_25C_mOhm": 30.0,
-  "mass_g": 68.0
+  "mass_g": 68.0,
+  "shape": "can",
+  "size_mm": "21.1 x 70.15"
  },
  "M50-LUMPED": {
   "name": "LG INR21700 M50 (lumped DCIR)",
@@ -27,7 +31,9 @@
   "capacity_Ah": 5.0,
   "V_nominal": 3.63,
   "DCIR_25C_mOhm": 30.0,
-  "mass_g": 68.0
+  "mass_g": 68.0,
+  "shape": "can",
+  "size_mm": "21.1 x 70.15"
  },
  "MJ1": {
   "name": "LG INR18650 MJ1",
@@ -37,7 +43,9 @@
   "capacity_Ah": 3.5,
   "V_nominal": 3.635,
   "DCIR_25C_mOhm": 60.0,
-  "mass_g": 46.800000000000004
+  "mass_g": 46.800000000000004,
+  "shape": "can",
+  "size_mm": "18.3 x 65.1"
  },
  "PF": {
   "name": "Panasonic NCR18650PF",
@@ -47,7 +55,9 @@
   "capacity_Ah": 2.99491,
   "V_nominal": 3.6,
   "DCIR_25C_mOhm": 46.0,
-  "mass_g": 47.0
+  "mass_g": 47.0,
+  "shape": "can",
+  "size_mm": "18.5 x 65.3"
  },
  "30T-LUMPED": {
   "name": "Samsung INR21700 30T (lumped DCIR)",
@@ -57,7 +67,9 @@
   "capacity_Ah": 3.0,
   "V_nominal": 3.6,
   "DCIR_25C_mOhm": 14.3,
-  "mass_g": 65.0
+  "mass_g": 65.0,
+  "shape": "can",
+  "size_mm": "21.22 x 70.3"
  },
  "30T": {
   "name": "Samsung INR21700 30T",
@@ -67,7 +79,9 @@
   "capacity_Ah": 3.0326,
   "V_nominal": 3.6,
   "DCIR_25C_mOhm": 14.260368773060923,
-  "mass_g": 65.0
+  "mass_g": 65.0,
+  "shape": "can",
+  "size_mm": "21.22 x 70.3"
  },
  "HG2-LUMPED": {
   "name": "LG INR18650-HG2 (lumped DCIR)",
@@ -77,7 +91,9 @@
   "capacity_Ah": 3.0,
   "V_nominal": 3.6,
   "DCIR_25C_mOhm": 28.299999999999997,
-  "mass_g": 45.0
+  "mass_g": 45.0,
+  "shape": "can",
+  "size_mm": "18.3 x 65"
  },
  "HG2": {
   "name": "LG INR18650-HG2",
@@ -87,7 +103,9 @@
   "capacity_Ah": 2.7788,
   "V_nominal": 3.6,
   "DCIR_25C_mOhm": 28.531127742238763,
-  "mass_g": 45.0
+  "mass_g": 45.0,
+  "shape": "can",
+  "size_mm": "18.3 x 65"
  },
  "A123-LUMPED": {
   "name": "A123 ANR26650M1B (lumped DCIR)",
@@ -97,7 +115,9 @@
   "capacity_Ah": 2.5,
   "V_nominal": 3.3,
   "DCIR_25C_mOhm": 13.4,
-  "mass_g": 76.0
+  "mass_g": 76.0,
+  "shape": "can",
+  "size_mm": "26 x 65"
  },
  "A123": {
   "name": "A123 ANR26650M1B",
@@ -107,6 +127,44 @@
   "capacity_Ah": 2.5777,
   "V_nominal": 3.3,
   "DCIR_25C_mOhm": 13.364728916661804,
-  "mass_g": 76.0
+  "mass_g": 76.0,
+  "shape": "can",
+  "size_mm": "26 x 65"
+ },
+ "CALB-LUMPED": {
+  "name": "CALB L148N58A (lumped DCIR)",
+  "group": "comparison",
+  "model": "lumped DCIR",
+  "format": "prismatic",
+  "capacity_Ah": 58.0,
+  "V_nominal": 3.67,
+  "DCIR_25C_mOhm": 1.6,
+  "mass_g": 926.0,
+  "shape": "flat",
+  "size_mm": "148.24 x 26.66 x 105.9"
+ },
+ "TURNIGY-LUMPED": {
+  "name": "Turnigy Graphene 5000mAh 65C (lumped DCIR)",
+  "group": "comparison",
+  "model": "lumped DCIR",
+  "format": "pouch",
+  "capacity_Ah": 5.0,
+  "V_nominal": 3.7,
+  "DCIR_25C_mOhm": 4.7,
+  "mass_g": 138.0,
+  "shape": "flat",
+  "size_mm": "51 x 10.5 x 144"
+ },
+ "LFP280-LUMPED": {
+  "name": "280 Ah LFP prismatic (TEMPEST, lumped DCIR)",
+  "group": "comparison",
+  "model": "lumped DCIR",
+  "format": "prismatic",
+  "capacity_Ah": 280.0,
+  "V_nominal": 3.2,
+  "DCIR_25C_mOhm": 0.62,
+  "mass_g": 5420.0,
+  "shape": "flat",
+  "size_mm": "173.7 x 71.7 x 204.6"
  }
 }

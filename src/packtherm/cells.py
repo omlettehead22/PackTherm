@@ -912,6 +912,13 @@ def library_summary() -> dict[str, dict]:
             "V_nominal": c.V_nominal,
             "DCIR_25C_mOhm": c.R0_25C * 1e3,
             "mass_g": c.mass * 1e3,
+            # v0.7.1: flat cells (pouch, prismatic) stack face to face and take fins, not ribbons
+            "shape": "flat" if c.is_flat else "can",
+            "size_mm": (
+                f"{c.width * 1e3:g} x {c.thickness * 1e3:g} x {c.height * 1e3:g}"
+                if c.is_flat
+                else f"{c.diameter * 1e3:g} x {c.height * 1e3:g}"
+            ),
         }
         for k, c in CELLS.items()
     }
