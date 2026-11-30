@@ -82,3 +82,31 @@ def test_transient_mid_plane_after_a_step_in_face_temperature():
         i = int(np.argmin(abs(res.t - t)))
         T_mid = res.T_max[i]  # the hottest cell node is the one at the mid-plane
         assert (T_mid - (P.T_initial + dT0)) / (-dT0) == pytest.approx(theta(res.t[i]), abs=5e-3)
+
+
+class ConstantHeat:
+    """A load giving the cell a fixed heat [W]."""
+
+    def __init__(self, Q):
+        self.Q = Q
+
+    def power(self, t, dt, T_cell):
+        return self.Q
+
+
+def test_flat_cell_on_a_cold_plate_conducts_down_its_layers():
+    """Thickness x height, base held at the coolant, faces adiabatic: the 1D answer along the height,
+    a rise of q z (2H - z) / (2 k_along) above the base."""
+    from packtherm.model2d import Axial, simulate_2d
+
+    H, k_along, Q = 0.1, 25.0, 5.0
+    P = slab(n=40, length=H)
+    V = 2 * A * 0.1 * H
+    q = Q / V
+    nz = 40
+    dz = H / nz
+    T_c = P.T_initial
+    res, T_top = simulate_2d(P, Axial(nz=nz, k_axial_cell=k_along), 6000.0, ConstantHeat(Q), lambda t, T, G: T_c, T_c)
+    z_top = H - dz / 2  # the top layer's centre
+    assert T_top[-1] - T_c == pytest.approx(q * z_top * (2 * H - z_top) / (2 * k_along), rel=2e-3)
+    assert abs(res.balance_error_pct) < 1e-6
