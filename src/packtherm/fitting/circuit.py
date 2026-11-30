@@ -88,8 +88,21 @@ class CircuitModel(CellModel):
 
     form = "packtherm-circuit-1"
 
-    def __init__(self, internal: tuple[float, float] | None = None):
+    def __init__(self, internal: tuple[float, float] | None = None, minutes: bool = False):
         self.internal = internal
+        self.minutes = minutes
+        if minutes:
+            # v0.6.19.1: a third branch for minutes, between the middle (to 120 s) and the slow branch,
+            # which then starts at 1000 s: three timescales, three branches, none overlapping.
+            self.params = tuple(
+                replace(p, lo=MINUTES_TAU[1]) if p.name == "tau_d" else p for p in type(self).params
+            ) + (
+                Param("Rk_25C", "Ohm", 1e-4, 0.5, 0.02, "resistance of the minutes branch"),
+                Param("tau_k", "s", MINUTES_TAU[0], MINUTES_TAU[1], 300.0, "time constant of the minutes branch"),
+            )
+            self.temperature_params = type(self).temperature_params + (
+                Param("Ea_Rk", "J/mol", -20e3, 150e3, 27e3, "how the minutes branch's resistance grows in the cold", 1e3),
+            )
         # The excess branch's values (v0.6.19: fitted between rounds, so the other branches are fitted with it).
         self.excess_values: dict[str, float] = {}
     params = (
@@ -150,6 +163,9 @@ class CircuitModel(CellModel):
             tau_ct=values["tau_ct"],
             Rd_25C=values["Rd_25C"],
             tau_d=values["tau_d"],
+            Rk_25C=values.get("Rk_25C", 0.0),
+            tau_k=values.get("tau_k", 300.0),
+            Ea_Rk=values.get("Ea_Rk", DEFAULT_TEMPERATURE_LAWS["Ea_Rd"]) if values.get("Rk_25C") else None,
             V_max=V_max,
             V_min=ocv.V_min,
             cv_cutoff_A=cv_cutoff_A,
@@ -188,8 +204,9 @@ class CircuitModel(CellModel):
         """
         now = current if current_now is None else current_now
         out = np.empty(t.size)
-        R0, Rd, Rm = ecm.R0, ecm.Rd, ecm.Rm
-        eta = vd = vm = 0.0
+        R0, Rd, Rm, Rk = ecm.R0, ecm.Rd, ecm.Rm, ecm.Rk
+        eta = vd = vm = vk = 0.0
+        minutes = ecm.Rk_25C > 0 or (bool(ecm.by_T) and any(r[11] > 0 for r in ecm.by_T))  # v0.6.19.1
         h = (1.0 if float(soc[0]) >= FULL_SOC else 0.0) if h0 is None else h0
         sgn = h
         excess, i_f = ecm.excess, 0.0  # v0.6.17: the excess branch's smoothed current
@@ -200,6 +217,7 @@ class CircuitModel(CellModel):
             I0, T0 = float(now[0]), float(T_K[0])
             f0 = ecm.factor(float(soc[0]), I0, T0)
             eta, vd, vm = f0 * ecm.eta_ss(I0, T0), f0 * Rd(T0) * I0, f0 * Rm(T0) * I0
+            vk = f0 * Rk(T0) * I0 if minutes else 0.0
             i_f = I0
         for k in range(t.size):
             Tk = float(T_K[k]) + dT
@@ -212,13 +230,16 @@ class CircuitModel(CellModel):
                 vd = vd * e2 + f * Rd(Tk) * Im * (1.0 - e2)
                 e3 = math.exp(-dt / ecm.tau_m_at(Tk))
                 vm = vm * e3 + f * Rm(Tk) * Im * (1.0 - e3)
+                if minutes:
+                    e4 = math.exp(-dt / ecm.tau_k_at(Tk))
+                    vk = vk * e4 + f * Rk(Tk) * Im * (1.0 - e4)
                 h = ecm.hyst_step(h, Im, dt, Tk)
                 sgn = ecm.hyst_sign(sgn, Im)
                 if excess:
                     i_f = ecm.excess_step(i_f, Im, dt)
             In = float(now[k])
             fn = ecm.factor(float(soc[k]), In, Tk)
-            out[k] = ecm.ocv(float(soc[k]), Tk) - In * fn * R0(Tk) - eta - vm - vd
+            out[k] = ecm.ocv(float(soc[k]), Tk) - In * fn * R0(Tk) - eta - vm - vd - vk
             if excess:
                 out[k] -= ecm.excess_V(i_f, float(soc[k]), Tk)
             if ecm.hyst:
@@ -526,6 +547,13 @@ class _SetFit:
 
 BASE_NAMES = ["R0_25C", "I0_25C", "gamma", "tau_ct", "Rm_25C", "tau_m", "soc_a", "soc_b"]
 SLOW_NAMES = ["Rd_25C", "tau_d"]
+MINUTES_NAMES = ["Rk_25C", "tau_k"]  # v0.6.19.1: fitted with the slow branch, on the long tests
+MINUTES_TAU = (120.0, 1000.0)  # s
+
+
+def _slow_names(model) -> list[str]:
+    """The names fitted on the long tests: the slow branch, and the minutes branch when the model has it."""
+    return SLOW_NAMES + (MINUTES_NAMES if getattr(model, "minutes", False) else [])
 
 
 def _scored(wins: list[Window], step_wins: list[Window]) -> list[Window]:
@@ -722,7 +750,7 @@ def _fit_one(model, ocv, values, wins, step_wins, V_max):
     ways = {}
     for way in ("pulses", "long tests"):
         own = ["tau_m"] if way == "long tests" else []
-        slow, k = [*SLOW_NAMES, *own], [n for n in kin if n not in own]
+        slow, k = [*_slow_names(model), *own], [n for n in kin if n not in own]
         v, r_slow = _fit(model, ocv, dict(values), slow, long_w, V_max)
         v, r_rise = _fit(model, ocv, v, ["soc_a", "soc_b"], rise_w, V_max)
         v, res = _fit(model, ocv, v, k, last, V_max)
@@ -948,7 +976,7 @@ def _rms(r: np.ndarray) -> float:
 
 def _steady_R(ecm: ECM, T: float, I: float, have_steps: bool) -> float:
     """The model's steady resistance at a slow test's current: its drop, added back to give the curve."""
-    return ecm.R0(T) + ecm.eta_ss(I, T) / I + ecm.Rm(T) + (ecm.Rd(T) if have_steps else 0.0)
+    return ecm.R0(T) + ecm.eta_ss(I, T) / I + ecm.Rm(T) + ((ecm.Rd(T) + ecm.Rk(T)) if have_steps else 0.0)
 
 
 def _curves_by_T(ocv: OCVCurve, sets: list[TestSet], ecm0: ECM | None, have_steps: bool) -> list[OCVCurve]:
@@ -980,6 +1008,7 @@ ARRHENIUS = {  # value -> (its law, sign: +1 grows in the cold, -1 falls)
     "I0_25C": ("Ea_I0", -1.0),
     "Rm_25C": ("Ea_Rm", 1.0),
     "Rd_25C": ("Ea_Rd", 1.0),
+    "Rk_25C": ("Ea_Rk", 1.0),  # v0.6.19.1, with the minutes branch
     "soc_a": ("Ea_soc", 1.0),
 }
 R_GAS = 8.314462618
@@ -1000,6 +1029,8 @@ def _row(f: _SetFit) -> tuple[float, ...]:
         v["tau_d"],
         v["soc_a"],
         v["soc_b"],
+        v.get("Rk_25C", 0.0),
+        v.get("tau_k", 300.0),
     )
 
 
@@ -1014,7 +1045,9 @@ def _laws_through(fits: list[_SetFit], model) -> list[ParamResult]:
 
     out = []
     for name, (law, sign) in ARRHENIUS.items():
-        use = [f for f in fits if f.slow is not None] if name == "Rd_25C" else fits
+        if name == "Rk_25C" and not getattr(model, "minutes", False):
+            continue
+        use = [f for f in fits if f.slow is not None] if name in ("Rd_25C", "Rk_25C") else fits
         # A value at the edge of its range was not determined by its tests: it does not set a law.
         vp = model.param(name)
         use = [f for f in use if not _at_edge(f.values[name], vp)]
@@ -1061,6 +1094,7 @@ def fit_cell(
     check_soc0: list[float | None] | None = None,
     excess: bool = False,
     internal: tuple[float, float] | None = None,
+    minutes: bool = False,
 ) -> FitResult:
     """Fit the circuit model, at one temperature or several.
 
@@ -1091,7 +1125,7 @@ def fit_cell(
     long_at = [t.steps is not None or bool(t.discharges) or bool(t.cycles) for t in sets]
     have_steps = any(long_at)  # long tests (steps or discharges): the slow branch is fitted
 
-    model = CircuitModel(internal)
+    model = CircuitModel(internal, minutes)
     notes: list[str] = []
     if internal:
         notes.append(
@@ -1151,7 +1185,7 @@ def fit_cell(
                 if f.values.get("hyst_G")
             )
             ecm0 = model.ecm(values, ocv, V_max, by_T=rows, hyst=hyst)
-            values.update({n: _law_value(ecm0, n, T_REF) for n in BASE_NAMES + SLOW_NAMES})  # the 25 degC values
+            values.update({n: _law_value(ecm0, n, T_REF) for n in BASE_NAMES + _slow_names(model)})  # 25 degC values
         else:
             values = fits[0].values
             ecm0 = model.ecm(values, ocv, V_max)
@@ -1167,7 +1201,7 @@ def fit_cell(
             ecm0.R0(T_slow)
             + ecm0.eta_ss(I_s, T_slow) / I_s
             + ecm0.Rm(T_slow)
-            + (ecm0.Rd(T_slow) if have_steps else 0.0)
+            + ((ecm0.Rd(T_slow) + ecm0.Rk(T_slow)) if have_steps else 0.0)
         )
         ocv = ocv_from_slow_test(slow, R_ss, factor=lambda soc, e=ecm0, T=T_slow: e.soc_factor(soc, T))
         curves = _curves_by_T(ocv, others, ecm0, have_steps)
@@ -1383,7 +1417,7 @@ def _slow_params(model, values, stage) -> list[ParamResult]:
     """The slow branch's values, with ranges from its own stage (fitted on long tests), or marked not fitted."""
     if stage is None:
         out = []
-        for nme in SLOW_NAMES:
+        for nme in _slow_names(model):
             prm = model.param(nme)
             out.append(
                 ParamResult(
@@ -1410,6 +1444,8 @@ def _law_value(ecm: ECM, name: str, T: float) -> float:
         "gamma": lambda: ecm.gamma_at(T),
         "tau_ct": lambda: ecm.tau_ct_at(T),
         "tau_d": lambda: ecm.tau_d_at(T),
+        "Rk_25C": lambda: ecm.Rk(T),
+        "tau_k": lambda: ecm.tau_k_at(T),
         "soc_b": lambda: ecm.soc_b,
     }[name]()
 

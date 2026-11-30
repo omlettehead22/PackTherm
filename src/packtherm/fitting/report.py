@@ -358,6 +358,8 @@ def report_html(fit, doc: dict, thermal: list[dict] | None = None) -> str:
     parts.append(f"<p class='sub'>{_e(ident['about_the_ranges'])}.</p>")
     if doc.get("by_temperature"):
         names = ["R0_25C", "I0_25C", "gamma", "tau_ct", "Rm_25C", "tau_m", "Rd_25C", "tau_d", "soc_a", "soc_b"]
+        if any("Rk_25C" in row["values"] for row in doc["by_temperature"]):
+            names[8:8] = ["Rk_25C", "tau_k"]  # v0.6.19.1: the minutes branch, after the slow branch
         parts.append(
             "<h2>Values by temperature</h2><p class='sub'>Each temperature fitted on its own. PackTherm "
             "interpolates between them (in 1/T), and beyond the coldest and warmest follows the laws above. "
