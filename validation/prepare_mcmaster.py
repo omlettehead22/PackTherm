@@ -55,7 +55,10 @@ repeats): only samples later than every one before are kept. One HG2 file name
 lacks the underscore in its start time ("12-24-1822.25"): read as 22:25.
 
 Aborted runs. A test that discharges less than a quarter of the capacity is
-left out and listed in excluded.json (the HG2 has six).
+left out and listed in excluded.json (the HG2 has six). So is one whose net
+discharge is above 1.1 times the capacity (v0.7.0: the Turnigy's second 25 degC
+UDDS run moves 6.6 Ah out of a 4.7 Ah cell without falling below 3.56 V, so a
+charge in it was not logged).
 
 Temperature. A single reading more than 5 K from both its neighbours (the
 HG2's 40 degC 1C discharge logs one of -0.4 degC) is replaced by their mean.
@@ -380,6 +383,14 @@ def main(which: str, root: str) -> None:
             if cut:
                 meta["tail_cut_s"] = round(cut)
             moved = float(np.sum(np.clip(r["current_A"], 0.0, None)) * 1.0 / 3600.0)  # 1 s bins
+            net = float(np.sum(r["current_A"]) * 1.0 / 3600.0)
+            if net > 1.1 * cap:  # more out than the cell holds: a charge the file does not record (v0.7.0)
+                excluded.append(
+                    {"name": name, "source": path.name, "net_discharged_Ah": round(net, 3),
+                     "reason": "net discharge above 1.1x the C/20 capacity", **meta}
+                )
+                print(f"{name:<24} EXCLUDED: {net:.3f} Ah net, more than the cell holds")
+                continue
             if moved < MIN_SHARE * cap:
                 excluded.append({"name": name, "source": path.name, "discharged_Ah": round(moved, 3), **meta})
                 print(f"{name:<24} EXCLUDED: {moved:.3f} Ah discharged (an aborted or empty run)")

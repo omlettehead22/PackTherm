@@ -138,7 +138,19 @@
   "format": "prismatic",
   "capacity_Ah": 58.0,
   "V_nominal": 3.67,
-  "DCIR_25C_mOhm": 1.6,
+  "DCIR_25C_mOhm": 1.55,
+  "mass_g": 926.0,
+  "shape": "flat",
+  "size_mm": "148.24 x 26.66 x 105.9"
+ },
+ "CALB": {
+  "name": "CALB L148N58A",
+  "group": "design",
+  "model": "circuit (fitted)",
+  "format": "prismatic",
+  "capacity_Ah": 53.286,
+  "V_nominal": 3.67,
+  "DCIR_25C_mOhm": 1.5517132133046478,
   "mass_g": 926.0,
   "shape": "flat",
   "size_mm": "148.24 x 26.66 x 105.9"
@@ -150,7 +162,19 @@
   "format": "pouch",
   "capacity_Ah": 5.0,
   "V_nominal": 3.7,
-  "DCIR_25C_mOhm": 4.7,
+  "DCIR_25C_mOhm": 3.57,
+  "mass_g": 138.0,
+  "shape": "flat",
+  "size_mm": "51 x 10.5 x 144"
+ },
+ "TURNIGY": {
+  "name": "Turnigy Graphene 5000mAh 65C",
+  "group": "design",
+  "model": "circuit (fitted)",
+  "format": "pouch",
+  "capacity_Ah": 4.7187,
+  "V_nominal": 3.7,
+  "DCIR_25C_mOhm": 3.569141398713107,
   "mass_g": 138.0,
   "shape": "flat",
   "size_mm": "51 x 10.5 x 144"
@@ -162,7 +186,19 @@
   "format": "prismatic",
   "capacity_Ah": 280.0,
   "V_nominal": 3.2,
-  "DCIR_25C_mOhm": 0.62,
+  "DCIR_25C_mOhm": 0.49299999999999994,
+  "mass_g": 5420.0,
+  "shape": "flat",
+  "size_mm": "173.7 x 71.7 x 204.6"
+ },
+ "LFP280": {
+  "name": "280 Ah LFP prismatic (TEMPEST)",
+  "group": "design",
+  "model": "circuit (fitted)",
+  "format": "prismatic",
+  "capacity_Ah": 302.3,
+  "V_nominal": 3.2,
+  "DCIR_25C_mOhm": 0.49287574207898555,
   "mass_g": 5420.0,
   "shape": "flat",
   "size_mm": "173.7 x 71.7 x 204.6"

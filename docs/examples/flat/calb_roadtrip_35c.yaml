@@ -1,0 +1,13 @@
+# The CALB L148N58A (58 Ah prismatic, fitted) in a stack, on the README's 35 degC motorway road trip with a
+# rapid charge: every way of cooling a stack of flat cells (v0.7.1). The default topologies for a flat cell
+# (sealed, air, a cold plate, fin plates on a cold plate); the default flows, scaled to the cell's size (the
+# results' notes say to what); in the gaps, nothing, RT42 or a foam pad.
+packtherm_study: 1
+name: CALB stack, 35 degC road trip
+cell: CALB
+ambient_C: 35
+duty:
+  type: roadtrip
+  speed_kmh: 130
+design_space:
+  fillers: [none, RT42, FOAM]

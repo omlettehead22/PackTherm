@@ -796,10 +796,10 @@ CALB_L148N58A_LUMPED = Cell(
     width=148.24e-3,
     height=105.9e-3,
     mass=0.926,
-    # The 10 s resistance of the dataset's 1C pulses on cell 59294 at mid charge: 1.6 mOhm at 25 degC,
-    # 2.6 at 10 and 1.2 at 40 (about 23 kJ/mol), [Fasolato2025].
-    R0_25C=1.6e-3,
-    R0_range=(1.4e-3, 1.8e-3),
+    # The fitted circuit's 10 s DC resistance at mid charge, 1.5C and 25 degC (CALB below): 1.55 mOhm, 2.47 at
+    # 10 degC and 0.98 at 40. The dataset's 1C pulses read directly: 1.6, 2.6 and 1.2 mOhm [Fasolato2025].
+    R0_25C=1.55e-3,
+    R0_range=(1.40e-3, 1.71e-3),
     # ASSUMPTION: the NMC811 jelly-roll's properties, across its layers (through the thickness) and along
     # them, as for the cylindrical NMC cells; the aluminium can is not modelled apart.
     cp=_CP_JR,
@@ -816,6 +816,12 @@ CALB_L148N58A_LUMPED = Cell(
 )
 
 CELLS["CALB-LUMPED"] = CALB_L148N58A_LUMPED
+
+# v0.7.0: the CALB's circuit fitted by `packtherm fit` at 10, 25 and 40 degC from cell 59294's tests in
+# [Fasolato2025] (docs/examples/fitting/calb_l148n58a_tests.yaml; the report beside it). Good at 25 and 40 degC
+# (held-out drive cycles 2-23 mV) and at 10 degC (9-31 mV), fitted there on its pulses and drive cycle.
+CALB_L148N58A = _packaged_fitted_cell("calb_l148n58a_fitted.yaml", "CALB L148N58A", ("Fasolato2025", "CALB-SL"))
+CELLS["CALB"] = CALB_L148N58A
 
 
 # ---------------------------------------------------------------------------
@@ -836,9 +842,11 @@ TURNIGY_GRAPHENE_LUMPED = Cell(
     height=144e-3,
     # Derived: 3.7 V x 5 Ah at 134 Wh/kg [Kollmeyer-TG] is 138 g.
     mass=0.138,
-    # The 10 s resistance of the dataset's 1C pulses at mid charge: 4.7 mOhm at 25 degC, 9.6 at 10, 2.9 at 40.
-    R0_25C=4.7e-3,
-    R0_range=(4.3e-3, 5.1e-3),
+    # The fitted circuit's 10 s DC resistance at mid charge, 1.5C and 25 degC (TURNIGY below): 3.57 mOhm, 7.0 at
+    # 10 degC and 2.0 at 40. The dataset's 1C pulses read directly: 4.7, 9.6 and 2.9 mOhm (its charge-transfer
+    # loss grows less than in proportion to the current).
+    R0_25C=3.57e-3,
+    R0_range=(3.21e-3, 3.93e-3),
     # ASSUMPTION: NMC-family jelly-roll properties, through the layers and along them.
     cp=_CP_JR,
     k_radial=_K_JR,
@@ -855,6 +863,11 @@ TURNIGY_GRAPHENE_LUMPED = Cell(
 )
 
 CELLS["TURNIGY-LUMPED"] = TURNIGY_GRAPHENE_LUMPED
+
+# v0.7.0: its circuit fitted by `packtherm fit` at -10 to 40 degC from [Kollmeyer-TG] (the same rig and plan as
+# the 30T and HG2; docs/examples/fitting/turnigy_graphene_tests.yaml; the report beside it).
+TURNIGY_GRAPHENE = _packaged_fitted_cell("turnigy_graphene_fitted.yaml", "Turnigy Graphene 5000mAh 65C", ("Kollmeyer-TG",))
+CELLS["TURNIGY"] = TURNIGY_GRAPHENE
 
 
 # ---------------------------------------------------------------------------
@@ -873,9 +886,10 @@ LFP_280_LUMPED = Cell(
     width=173.7e-3,
     height=204.6e-3,
     mass=5.42,
-    # The 10 s resistance of the dataset's 140 A pulses at mid charge: 0.62 mOhm at 25 degC, 0.82 at 15, 0.51 at 35.
-    R0_25C=0.62e-3,
-    R0_range=(0.55e-3, 0.70e-3),
+    # The fitted circuit's 10 s DC resistance at mid charge, 1.5C and 25 degC (LFP280 below): 0.49 mOhm. The
+    # dataset's 0.5C (140 A) pulses read directly: 0.62 mOhm at 25 degC, 0.82 at 15, 0.51 at 35.
+    R0_25C=0.493e-3,
+    R0_range=(0.44e-3, 0.54e-3),
     cp=LFP_CP,
     k_radial=LFP_K_RADIAL,
     k_axial=LFP_K_AXIAL,
@@ -891,6 +905,12 @@ LFP_280_LUMPED = Cell(
 )
 
 CELLS["LFP280-LUMPED"] = LFP_280_LUMPED
+
+# v0.7.0: its circuit fitted by `packtherm fit` at 15 to 35 degC from [Gray2026]'s pulse tests and C/10 charges
+# and discharges (docs/examples/fitting/tempest_lfp_280_tests.yaml; the report beside it). No drive cycles: the
+# one check is the 20 degC charge, held out (25 mV). Its capacity, 302 Ah at 25 degC, is above the 280 Ah rating.
+LFP_280 = _packaged_fitted_cell("tempest_lfp_280_fitted.yaml", "280 Ah LFP prismatic (TEMPEST)", ("Gray2026", "LF280K"))
+CELLS["LFP280"] = LFP_280
 
 
 # Kept to compare against, not to design with (v0.6.9): the M50's circuit before its

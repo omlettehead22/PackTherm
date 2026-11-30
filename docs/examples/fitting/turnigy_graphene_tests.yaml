@@ -69,7 +69,6 @@ checks:
   - {file: "../../../validation/data/turnigy_graphene_5000/25C_0p5C_discharge.csv.gz", start_soc: 0.9871, ambient_C: 22.97}
   - {file: "../../../validation/data/turnigy_graphene_5000/25C_2C_discharge.csv.gz", start_soc: 0.9647, ambient_C: 22.92}
   - {file: "../../../validation/data/turnigy_graphene_5000/25C_UDDS.csv.gz", start_soc: 1, ambient_C: 23.56}
-  - {file: "../../../validation/data/turnigy_graphene_5000/25C_UDDS_2.csv.gz", start_soc: 1, ambient_C: 23.87}
   - {file: "../../../validation/data/turnigy_graphene_5000/25C_HWFET.csv.gz", start_soc: 1, ambient_C: 24.45}
   - {file: "../../../validation/data/turnigy_graphene_5000/25C_LA92.csv.gz", start_soc: 1, ambient_C: 24.61}
   - {file: "../../../validation/data/turnigy_graphene_5000/25C_US06.csv.gz", start_soc: 1, ambient_C: 24.5}

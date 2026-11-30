@@ -1,5 +1,18 @@
 [
  {
+  "name": "25C_UDDS_2",
+  "source": "04-19-19_15.19 780_UDDS_25degC_Turnigy_Graphene.mat",
+  "net_discharged_Ah": 6.571,
+  "reason": "net discharge above 1.1x the C/20 capacity",
+  "setpoint_C": 25,
+  "role": "validation",
+  "kind": "drive_cycle",
+  "ambient_C": 23.87,
+  "ambient_from": "cell temperature after a settled rest at the end of the file before",
+  "soc0_from": "full: charged to 4.2 V before it",
+  "soc0": 1.0
+ },
+ {
   "name": "m10C_Mixed5",
   "source": "06-26-19_01.49 864_Mixed5_-10degC_Turnigy_Graphene.mat",
   "discharged_Ah": 0.192,

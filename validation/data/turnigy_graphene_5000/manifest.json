@@ -276,18 +276,6 @@
   "soc0": 1.0
  },
  {
-  "name": "25C_UDDS_2",
-  "file": "25C_UDDS_2.csv.gz",
-  "setpoint_C": 25,
-  "role": "validation",
-  "kind": "drive_cycle",
-  "source": "04-19-19_15.19 780_UDDS_25degC_Turnigy_Graphene.mat",
-  "ambient_C": 23.87,
-  "ambient_from": "cell temperature after a settled rest at the end of the file before",
-  "soc0_from": "full: charged to 4.2 V before it",
-  "soc0": 1.0
- },
- {
   "name": "25C_HWFET",
   "file": "25C_HWFET.csv.gz",
   "setpoint_C": 25,

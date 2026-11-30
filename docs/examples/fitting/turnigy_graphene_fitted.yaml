@@ -1,0 +1,3413 @@
+# A PackTherm fitted cell (packtherm fit). Fitted at one temperature: studies refuse it until
+# PackTherm v0.6.2, which fits the temperature behaviour. See the report beside it.
+packtherm_fitted_cell: 1
+name: Turnigy Graphene 5000mAh 65C (fitted)
+status: multi-temperature
+usable_in_studies: true
+like: TURNIGY-LUMPED
+model:
+  form: packtherm-circuit-1
+  description: 'open-circuit voltage, instant resistance R0, a charge-transfer branch (I0, gamma, tau_ct), a middle
+    branch (Rm, tau_m), a slow branch (Rd, tau_d) and a rise near empty (soc_a, soc_b): packtherm.ecm.ECM; values
+    by temperature, interpolated between the fitted temperatures and carried beyond them by the fitted laws'
+  ecm:
+    R0_25C: 0.00154445
+    Ea_R0: 29468.7
+    I0_25C: 23.3504
+    Ea_I0: 21547.0
+    gamma: 1.71803
+    tau_ct: 0.531159
+    Rm_25C: 1.25417e-05
+    tau_m: 5.0
+    Ea_Rm: 0.0
+    Rd_25C: 0.00130465
+    tau_d: 122.35
+    Ea_Rd: 37525.4
+    soc_a: 9.44336
+    soc_b: 0.01
+    Ea_soc: -40000.0
+    V_max: 4.21
+    V_min: 2.79993
+    cv_cutoff_A: 0.05
+    by_temperature:
+      columns:
+      - T_K
+      - R0
+      - I0
+      - gamma
+      - tau_ct
+      - Rm
+      - tau_m
+      - Rd
+      - tau_d
+      - soc_a
+      - soc_b
+      rows:
+      - - 263.081
+        - 0.00829544
+        - 0.05
+        - 0.606253
+        - 0.1
+        - 1.0e-05
+        - 6.43371
+        - 0.0149969
+        - 120.0
+        - 1.0e-10
+        - 0.010001
+      - - 272.726
+        - 0.00646123
+        - 10.0323
+        - 1.9672
+        - 0.305518
+        - 1.0e-05
+        - 5.07508
+        - 0.0096071
+        - 130.496
+        - 3.40699e-06
+        - 0.010001
+      - - 282.509
+        - 0.00173006
+        - 141.318
+        - 29.9999
+        - 0.252351
+        - 1.0e-05
+        - 10.2036
+        - 0.00531165
+        - 238.471
+        - 1.93172e-06
+        - 0.010001
+      - - 297.021
+        - 0.00158563
+        - 20.8702
+        - 1.6709
+        - 0.503855
+        - 1.0e-05
+        - 5.0
+        - 0.0012936
+        - 120.0
+        - 14.7945
+        - 0.01
+      - - 311.638
+        - 0.00114464
+        - 83.8629
+        - 2.35819
+        - 0.968693
+        - 0.000165301
+        - 5.0
+        - 0.0014373
+        - 152.584
+        - 0.0568954
+        - 0.0376435
+    excess_polarisation:
+      Rx_cold_ohm: 2.72603
+      at_C: -10.0
+      Ea_x: 76640.2
+      soc_x: 1.35431e-17
+      w_x: 0.0837605
+      tau_x_s: 30.0
+      I_x_A: 0.249246
+      I_tested_A: 6.44186
+    internal_temperature:
+      K_per_W: 0.097256
+      tau_s: 13.747
+  dc_resistance_mOhm: 3.568
+values:
+  Ea_R0:
+    value: 29469.0
+    unit: J/mol
+    source: fitted
+    what: how the instant resistance grows in the cold (through the temperatures' own values; used beyond the coldest
+      and warmest)
+    range_95:
+    - 7537.0
+    - 51400.0
+    note: 'the temperatures'' own values sit up to 1.7x off this law: the table follows them'
+  Ea_I0:
+    value: 21547.0
+    unit: J/mol
+    source: fitted
+    what: how the charge-transfer branch's exchange current falls in the cold (through the temperatures' own values;
+      used beyond the coldest and warmest)
+    range_95:
+    - -118400.0
+    - 161500.0
+    note: 'the temperatures'' own values sit up to 4.5x off this law: the table follows them'
+  Ea_Rd:
+    value: 37525.0
+    unit: J/mol
+    source: fitted
+    what: how the slow branch's resistance grows in the cold (through the temperatures' own values; used beyond
+      the coldest and warmest)
+    range_95:
+    - 17240.0
+    - 57810.0
+    note: 'the temperatures'' own values sit up to 1.7x off this law: the table follows them'
+  Ea_soc:
+    value: -40000.0
+    unit: J/mol
+    source: fitted
+    what: how the rise near empty grows in the cold (through the temperatures' own values; used beyond the coldest
+      and warmest)
+    range_95:
+    - -327100.0
+    - 247100.0
+    note: 'the temperatures'' own values sit up to 9.1e+02x off this law: the table follows them'
+  Rx_cold:
+    value: 2.726
+    unit: ohm
+    source: fitted
+    what: excess polarisation at -10.2 degC and empty
+  Ea_x:
+    value: 76640.0
+    unit: J/mol
+    source: fitted
+    what: how the excess polarisation grows in the cold
+  soc_x:
+    value: 1.3543e-17
+    unit: '-'
+    source: fitted
+    what: where the excess polarisation's rise is half way (SOC)
+  w_x:
+    value: 0.083761
+    unit: '-'
+    source: fitted
+    what: how sharply it rises as the charge runs down (SOC)
+  tau_x:
+    value: 30.0
+    unit: s
+    source: fitted
+    what: over how long the current that drives it is smoothed
+  I_x:
+    value: 0.24925
+    unit: A
+    source: data
+    what: 'the excess polarisation''s threshold: the slow tests'' current'
+  capacity_Ah:
+    value: 4.7187
+    unit: Ah
+    source: data
+    what: 'capacity: the slow discharge''s charge'
+  V_min:
+    value: 2.7999
+    unit: V
+    source: data
+    what: 'discharge cut-off: where the slow discharge stopped'
+  V_max:
+    value: 4.21
+    unit: V
+    source: data
+    what: 'charge limit: the highest voltage in the tests'
+  Ea_Rm:
+    value: 26800.0
+    unit: J/mol
+    source: default
+    what: 'temperature behaviour (Ea_Rm): the library NCR18650PF''s, not fitted'
+    note: give long tests (steps, discharges or cycles) at two temperatures or more to fit it
+by_temperature:
+- at_C: 25.0
+  cell_C: 23.9
+  pulses: 114
+  tau_m_from: pulses
+  values:
+    R0_25C:
+      value: 0.0015856
+      unit: Ohm
+      source: fitted
+      what: instant (ohmic) resistance
+      range_95:
+      - 0.001357
+      - 0.001853
+    I0_25C:
+      value: 20.87
+      unit: A
+      source: fitted
+      what: exchange current of the charge-transfer branch
+      range_95:
+      - 9.944
+      - 43.8
+    gamma:
+      value: 1.6709
+      unit: '-'
+      source: fitted
+      what: shape of the charge-transfer branch (multiplies 2RT/F)
+      range_95:
+      - 0.9007
+      - 3.1
+    tau_ct:
+      value: 0.50386
+      unit: s
+      source: fitted
+      what: time constant of the charge-transfer branch (seconds)
+      range_95:
+      - 0.3021
+      - 0.8404
+    Rm_25C:
+      value: 1.0e-05
+      unit: Ohm
+      source: fitted
+      what: resistance of the middle branch
+      note: 'at the edge of its allowed range: not determined by these tests'
+    tau_m:
+      value: 5.0
+      unit: s
+      source: fitted
+      what: time constant of the middle branch (tens of seconds)
+      note: 'at the edge of its allowed range: not determined by these tests'
+    soc_a:
+      value: 14.794
+      unit: '-'
+      source: fitted
+      what: size of the rise near empty
+      range_95:
+      - -11.4
+      - 40.99
+      note: poorly determined by these tests
+    soc_b:
+      value: 0.01
+      unit: '-'
+      source: fitted
+      what: how far up from empty the rise reaches (SOC)
+      range_95:
+      - 0.00462
+      - 0.02164
+      note: 'at the edge of its allowed range: not determined by these tests'
+    Rd_25C:
+      value: 0.0012936
+      unit: Ohm
+      source: fitted
+      what: 'resistance of the slow (diffusion) branch (fitted on the long tests: steps and discharges)'
+      range_95:
+      - 0.0001319
+      - 0.01268
+      note: poorly determined by these tests
+    tau_d:
+      value: 120.0
+      unit: s
+      source: fitted
+      what: 'time constant of the slow branch (minutes) (fitted on the long tests: steps and discharges)'
+      range_95:
+      - 0.008399
+      - 1714000.0
+      note: 'at the edge of its allowed range: not determined by these tests'
+- at_C: 40.0
+  cell_C: 38.5
+  pulses: 118
+  tau_m_from: long tests
+  slow_capacity_Ah: 4.732
+  values:
+    R0_25C:
+      value: 0.0011446
+      unit: Ohm
+      source: fitted
+      what: instant (ohmic) resistance
+      range_95:
+      - 0.001086
+      - 0.001207
+    I0_25C:
+      value: 83.863
+      unit: A
+      source: fitted
+      what: exchange current of the charge-transfer branch
+      range_95:
+      - 2.332
+      - 3015.0
+      note: poorly determined by these tests
+    gamma:
+      value: 2.3582
+      unit: '-'
+      source: fitted
+      what: shape of the charge-transfer branch (multiplies 2RT/F)
+      range_95:
+      - 0.07074
+      - 78.62
+      note: poorly determined by these tests
+    tau_ct:
+      value: 0.96869
+      unit: s
+      source: fitted
+      what: time constant of the charge-transfer branch (seconds)
+      range_95:
+      - 0.7623
+      - 1.231
+    Rm_25C:
+      value: 0.0001653
+      unit: Ohm
+      source: fitted
+      what: resistance of the middle branch
+      range_95:
+      - 3.36e-05
+      - 0.0008133
+      note: poorly determined by these tests
+    soc_a:
+      value: 0.056895
+      unit: '-'
+      source: fitted
+      what: size of the rise near empty
+      range_95:
+      - -0.5136
+      - 0.6274
+      note: poorly determined by these tests
+    soc_b:
+      value: 0.037644
+      unit: '-'
+      source: fitted
+      what: how far up from empty the rise reaches (SOC)
+      range_95:
+      - 2.024e-05
+      - 70.02
+      note: poorly determined by these tests
+    Rd_25C:
+      value: 0.0014373
+      unit: Ohm
+      source: fitted
+      what: 'resistance of the slow (diffusion) branch (fitted on the long tests: steps and discharges)'
+      range_95:
+      - 0.0007676
+      - 0.002691
+    tau_d:
+      value: 152.58
+      unit: s
+      source: fitted
+      what: 'time constant of the slow branch (minutes) (fitted on the long tests: steps and discharges)'
+      range_95:
+      - 50.27
+      - 463.1
+      note: poorly determined by these tests
+    tau_m:
+      value: 5.0
+      unit: s
+      source: fitted
+      what: 'time constant of the middle branch (tens of seconds) (fitted on the long tests: steps and discharges)'
+      range_95:
+      - 3.019
+      - 8.281
+      note: 'at the edge of its allowed range: not determined by these tests'
+- at_C: 10.0
+  cell_C: 9.4
+  pulses: 136
+  tau_m_from: long tests
+  slow_capacity_Ah: 4.693
+  values:
+    R0_25C:
+      value: 0.0017301
+      unit: Ohm
+      source: fitted
+      what: instant (ohmic) resistance
+      range_95:
+      - 0.0007011
+      - 0.004269
+    I0_25C:
+      value: 141.32
+      unit: A
+      source: fitted
+      what: exchange current of the charge-transfer branch
+      note: 'not determined by these tests: no usable range'
+    gamma:
+      value: 30.0
+      unit: '-'
+      source: fitted
+      what: shape of the charge-transfer branch (multiplies 2RT/F)
+      note: 'at the edge of its allowed range: not determined by these tests'
+    tau_ct:
+      value: 0.25235
+      unit: s
+      source: fitted
+      what: time constant of the charge-transfer branch (seconds)
+      range_95:
+      - 0.08516
+      - 0.7478
+      note: poorly determined by these tests
+    Rm_25C:
+      value: 1.0e-05
+      unit: Ohm
+      source: fitted
+      what: resistance of the middle branch
+      note: 'at the edge of its allowed range: not determined by these tests'
+    soc_a:
+      value: 1.9317e-06
+      unit: '-'
+      source: fitted
+      what: size of the rise near empty
+      range_95:
+      - -29.55
+      - 29.55
+      note: poorly determined by these tests
+    soc_b:
+      value: 0.010001
+      unit: '-'
+      source: fitted
+      what: how far up from empty the rise reaches (SOC)
+      note: 'at the edge of its allowed range: not determined by these tests'
+    Rd_25C:
+      value: 0.0053116
+      unit: Ohm
+      source: fitted
+      what: 'resistance of the slow (diffusion) branch (fitted on the long tests: steps and discharges)'
+      range_95:
+      - 0.002602
+      - 0.01084
+    tau_d:
+      value: 238.47
+      unit: s
+      source: fitted
+      what: 'time constant of the slow branch (minutes) (fitted on the long tests: steps and discharges)'
+      range_95:
+      - 53.28
+      - 1067.0
+      note: poorly determined by these tests
+    tau_m:
+      value: 10.204
+      unit: s
+      source: fitted
+      what: 'time constant of the middle branch (tens of seconds) (fitted on the long tests: steps and discharges)'
+      range_95:
+      - 9.578
+      - 10.87
+- at_C: 0.0
+  cell_C: -0.4
+  pulses: 135
+  tau_m_from: long tests
+  slow_capacity_Ah: 4.652
+  values:
+    R0_25C:
+      value: 0.0064612
+      unit: Ohm
+      source: fitted
+      what: instant (ohmic) resistance
+      range_95:
+      - 0.003399
+      - 0.01228
+    I0_25C:
+      value: 10.032
+      unit: A
+      source: fitted
+      what: exchange current of the charge-transfer branch
+      range_95:
+      - 0.4787
+      - 210.3
+      note: poorly determined by these tests
+    gamma:
+      value: 1.9672
+      unit: '-'
+      source: fitted
+      what: shape of the charge-transfer branch (multiplies 2RT/F)
+      range_95:
+      - 0.07828
+      - 49.44
+      note: poorly determined by these tests
+    tau_ct:
+      value: 0.30552
+      unit: s
+      source: fitted
+      what: time constant of the charge-transfer branch (seconds)
+      range_95:
+      - 0.03259
+      - 2.864
+      note: poorly determined by these tests
+    Rm_25C:
+      value: 1.0e-05
+      unit: Ohm
+      source: fitted
+      what: resistance of the middle branch
+      note: 'at the edge of its allowed range: not determined by these tests'
+    soc_a:
+      value: 3.407e-06
+      unit: '-'
+      source: fitted
+      what: size of the rise near empty
+      range_95:
+      - -4558.0
+      - 4558.0
+      note: poorly determined by these tests
+    soc_b:
+      value: 0.010001
+      unit: '-'
+      source: fitted
+      what: how far up from empty the rise reaches (SOC)
+      note: 'at the edge of its allowed range: not determined by these tests'
+    Rd_25C:
+      value: 0.0096071
+      unit: Ohm
+      source: fitted
+      what: 'resistance of the slow (diffusion) branch (fitted on the long tests: steps and discharges)'
+      range_95:
+      - 0.005837
+      - 0.01581
+    tau_d:
+      value: 130.5
+      unit: s
+      source: fitted
+      what: 'time constant of the slow branch (minutes) (fitted on the long tests: steps and discharges)'
+      range_95:
+      - 41.9
+      - 406.4
+      note: poorly determined by these tests
+    tau_m:
+      value: 5.0751
+      unit: s
+      source: fitted
+      what: 'time constant of the middle branch (tens of seconds) (fitted on the long tests: steps and discharges)'
+      range_95:
+      - 4.345
+      - 5.928
+- at_C: -10.0
+  cell_C: -10.1
+  pulses: 115
+  tau_m_from: long tests
+  slow_capacity_Ah: 4.542
+  values:
+    R0_25C:
+      value: 0.0082954
+      unit: Ohm
+      source: fitted
+      what: instant (ohmic) resistance
+      range_95:
+      - 0.001497
+      - 0.04598
+      note: poorly determined by these tests
+    I0_25C:
+      value: 0.05
+      unit: A
+      source: fitted
+      what: exchange current of the charge-transfer branch
+      note: 'at the edge of its allowed range: not determined by these tests'
+    gamma:
+      value: 0.60625
+      unit: '-'
+      source: fitted
+      what: shape of the charge-transfer branch (multiplies 2RT/F)
+      range_95:
+      - 0.01932
+      - 19.03
+      note: poorly determined by these tests
+    tau_ct:
+      value: 0.1
+      unit: s
+      source: fitted
+      what: time constant of the charge-transfer branch (seconds)
+      range_95:
+      - 0.01958
+      - 0.5107
+      note: 'at the edge of its allowed range: not determined by these tests'
+    Rm_25C:
+      value: 1.0e-05
+      unit: Ohm
+      source: fitted
+      what: resistance of the middle branch
+      note: 'at the edge of its allowed range: not determined by these tests'
+    soc_a:
+      value: 1.0e-10
+      unit: '-'
+      source: fitted
+      what: size of the rise near empty
+      range_95:
+      - -36.34
+      - 36.34
+      note: poorly determined by these tests
+    soc_b:
+      value: 0.010001
+      unit: '-'
+      source: fitted
+      what: how far up from empty the rise reaches (SOC)
+      range_95:
+      - 0.01
+      - 0.01
+      note: 'at the edge of its allowed range: not determined by these tests'
+    Rd_25C:
+      value: 0.014997
+      unit: Ohm
+      source: fitted
+      what: 'resistance of the slow (diffusion) branch (fitted on the long tests: steps and discharges)'
+      range_95:
+      - 0.002842
+      - 0.07914
+      note: poorly determined by these tests
+    tau_d:
+      value: 120.0
+      unit: s
+      source: fitted
+      what: 'time constant of the slow branch (minutes) (fitted on the long tests: steps and discharges)'
+      range_95:
+      - 2.731
+      - 5272.0
+      note: 'at the edge of its allowed range: not determined by these tests'
+    tau_m:
+      value: 6.4337
+      unit: s
+      source: fitted
+      what: 'time constant of the middle branch (tens of seconds) (fitted on the long tests: steps and discharges)'
+      note: 'not determined by these tests: no usable range'
+capacity:
+  measured_Ah: 4.7187
+  how: 'slow discharge at 0.249 A over 18.9 h, plus its own drop (1.2 mV: 0.249 A x 4.9 mOhm, the fitted model''s
+    steady resistance, rising near empty as the model''s does)'
+  rated_Ah: 5.0
+  measured_vs_rated: -5.6%
+open_circuit_voltage:
+  soc:
+  - 0.0
+  - 0.01
+  - 0.02
+  - 0.03
+  - 0.04
+  - 0.05
+  - 0.06
+  - 0.07
+  - 0.08
+  - 0.09
+  - 0.1
+  - 0.11
+  - 0.12
+  - 0.13
+  - 0.14
+  - 0.15
+  - 0.16
+  - 0.17
+  - 0.18
+  - 0.19
+  - 0.2
+  - 0.21
+  - 0.22
+  - 0.23
+  - 0.24
+  - 0.25
+  - 0.26
+  - 0.27
+  - 0.28
+  - 0.29
+  - 0.3
+  - 0.31
+  - 0.32
+  - 0.33
+  - 0.34
+  - 0.35
+  - 0.36
+  - 0.37
+  - 0.38
+  - 0.39
+  - 0.4
+  - 0.41
+  - 0.42
+  - 0.43
+  - 0.44
+  - 0.45
+  - 0.46
+  - 0.47
+  - 0.48
+  - 0.49
+  - 0.5
+  - 0.51
+  - 0.52
+  - 0.53
+  - 0.54
+  - 0.55
+  - 0.56
+  - 0.57
+  - 0.58
+  - 0.59
+  - 0.6
+  - 0.61
+  - 0.62
+  - 0.63
+  - 0.64
+  - 0.65
+  - 0.66
+  - 0.67
+  - 0.68
+  - 0.69
+  - 0.7
+  - 0.71
+  - 0.72
+  - 0.73
+  - 0.74
+  - 0.75
+  - 0.76
+  - 0.77
+  - 0.78
+  - 0.79
+  - 0.8
+  - 0.81
+  - 0.82
+  - 0.83
+  - 0.84
+  - 0.85
+  - 0.86
+  - 0.87
+  - 0.88
+  - 0.89
+  - 0.9
+  - 0.91
+  - 0.92
+  - 0.93
+  - 0.94
+  - 0.95
+  - 0.96
+  - 0.97
+  - 0.98
+  - 0.99
+  - 1.0
+  V:
+  - 2.8194
+  - 3.2111
+  - 3.3495
+  - 3.436
+  - 3.4996
+  - 3.5498
+  - 3.5909
+  - 3.6248
+  - 3.6532
+  - 3.6718
+  - 3.6794
+  - 3.6832
+  - 3.686
+  - 3.6879
+  - 3.6896
+  - 3.6914
+  - 3.6944
+  - 3.7005
+  - 3.7065
+  - 3.7113
+  - 3.7153
+  - 3.719
+  - 3.723
+  - 3.727
+  - 3.731
+  - 3.7348
+  - 3.738
+  - 3.7407
+  - 3.7431
+  - 3.7455
+  - 3.7479
+  - 3.751
+  - 3.7547
+  - 3.7588
+  - 3.763
+  - 3.7675
+  - 3.772
+  - 3.7769
+  - 3.7823
+  - 3.7874
+  - 3.7914
+  - 3.7947
+  - 3.7979
+  - 3.8008
+  - 3.8037
+  - 3.8066
+  - 3.8098
+  - 3.813
+  - 3.8163
+  - 3.8194
+  - 3.8231
+  - 3.8266
+  - 3.8303
+  - 3.8341
+  - 3.8381
+  - 3.8421
+  - 3.8464
+  - 3.8506
+  - 3.8553
+  - 3.8598
+  - 3.8647
+  - 3.8696
+  - 3.8747
+  - 3.88
+  - 3.8855
+  - 3.8914
+  - 3.8973
+  - 3.9037
+  - 3.9102
+  - 3.9172
+  - 3.9242
+  - 3.9314
+  - 3.9386
+  - 3.9464
+  - 3.9551
+  - 3.9639
+  - 3.9724
+  - 3.9804
+  - 3.9887
+  - 3.9976
+  - 4.0083
+  - 4.021
+  - 4.0358
+  - 4.0507
+  - 4.0622
+  - 4.0695
+  - 4.0751
+  - 4.0803
+  - 4.0873
+  - 4.0955
+  - 4.1043
+  - 4.1131
+  - 4.1222
+  - 4.1311
+  - 4.1404
+  - 4.1495
+  - 4.1585
+  - 4.1677
+  - 4.1771
+  - 4.1867
+  - 4.197
+  how: 'slow discharge at 0.249 A over 18.9 h, plus its own drop (1.2 mV: 0.249 A x 4.9 mOhm, the fitted model''s
+    steady resistance, rising near empty as the model''s does)'
+  cell_C: 24.0
+  by_temperature:
+  - cell_C: -10.0
+    capacity_Ah: 4.542
+    soc:
+    - 0.0375
+    - 0.04713
+    - 0.05675
+    - 0.06637
+    - 0.076
+    - 0.08563
+    - 0.09525
+    - 0.1049
+    - 0.1145
+    - 0.1241
+    - 0.1338
+    - 0.1434
+    - 0.153
+    - 0.1626
+    - 0.1723
+    - 0.1819
+    - 0.1915
+    - 0.2011
+    - 0.2107
+    - 0.2204
+    - 0.23
+    - 0.2396
+    - 0.2492
+    - 0.2589
+    - 0.2685
+    - 0.2781
+    - 0.2877
+    - 0.2974
+    - 0.307
+    - 0.3166
+    - 0.3262
+    - 0.3359
+    - 0.3455
+    - 0.3551
+    - 0.3647
+    - 0.3744
+    - 0.384
+    - 0.3936
+    - 0.4032
+    - 0.4129
+    - 0.4225
+    - 0.4321
+    - 0.4417
+    - 0.4514
+    - 0.461
+    - 0.4706
+    - 0.4802
+    - 0.4899
+    - 0.4995
+    - 0.5091
+    - 0.5188
+    - 0.5284
+    - 0.538
+    - 0.5476
+    - 0.5573
+    - 0.5669
+    - 0.5765
+    - 0.5861
+    - 0.5958
+    - 0.6054
+    - 0.615
+    - 0.6246
+    - 0.6342
+    - 0.6439
+    - 0.6535
+    - 0.6631
+    - 0.6727
+    - 0.6824
+    - 0.692
+    - 0.7016
+    - 0.7112
+    - 0.7209
+    - 0.7305
+    - 0.7401
+    - 0.7497
+    - 0.7594
+    - 0.769
+    - 0.7786
+    - 0.7883
+    - 0.7979
+    - 0.8075
+    - 0.8171
+    - 0.8267
+    - 0.8364
+    - 0.846
+    - 0.8556
+    - 0.8652
+    - 0.8749
+    - 0.8845
+    - 0.8941
+    - 0.9037
+    - 0.9134
+    - 0.923
+    - 0.9326
+    - 0.9422
+    - 0.9519
+    - 0.9615
+    - 0.9711
+    - 0.9808
+    - 0.9904
+    - 1.0
+    V:
+    - 2.8513
+    - 3.0871
+    - 3.2272
+    - 3.3289
+    - 3.4105
+    - 3.4787
+    - 3.5327
+    - 3.58
+    - 3.6119
+    - 3.6393
+    - 3.6554
+    - 3.6712
+    - 3.6824
+    - 3.6922
+    - 3.7001
+    - 3.7087
+    - 3.7179
+    - 3.7259
+    - 3.7343
+    - 3.7415
+    - 3.7485
+    - 3.7547
+    - 3.7604
+    - 3.766
+    - 3.7711
+    - 3.7757
+    - 3.7806
+    - 3.7849
+    - 3.7891
+    - 3.7928
+    - 3.7961
+    - 3.7993
+    - 3.8023
+    - 3.8053
+    - 3.808
+    - 3.8105
+    - 3.8129
+    - 3.8152
+    - 3.8172
+    - 3.8191
+    - 3.8209
+    - 3.8227
+    - 3.8247
+    - 3.8269
+    - 3.8296
+    - 3.8324
+    - 3.8354
+    - 3.8386
+    - 3.8418
+    - 3.8451
+    - 3.8486
+    - 3.8521
+    - 3.8557
+    - 3.8596
+    - 3.8634
+    - 3.8676
+    - 3.8716
+    - 3.8758
+    - 3.8803
+    - 3.8848
+    - 3.8895
+    - 3.8944
+    - 3.8994
+    - 3.9045
+    - 3.9097
+    - 3.9152
+    - 3.9207
+    - 3.9262
+    - 3.9319
+    - 3.9372
+    - 3.9425
+    - 3.9477
+    - 3.9529
+    - 3.9582
+    - 3.9638
+    - 3.9702
+    - 3.977
+    - 3.9843
+    - 3.9924
+    - 4.0014
+    - 4.0114
+    - 4.0231
+    - 4.0373
+    - 4.0546
+    - 4.0748
+    - 4.0931
+    - 4.1063
+    - 4.1151
+    - 4.1217
+    - 4.1277
+    - 4.1344
+    - 4.1429
+    - 4.1523
+    - 4.1622
+    - 4.1723
+    - 4.1826
+    - 4.1929
+    - 4.2034
+    - 4.2145
+    - 4.2269
+    - 4.2433
+    how: 'slow discharge at 0.25 A over 18.1 h, plus its own drop (51.3 mV: 0.25 A x 204.8 mOhm, the fitted model''s
+      steady resistance, rising near empty as the model''s does)'
+  - cell_C: -0.53
+    capacity_Ah: 4.652
+    soc:
+    - 0.0141
+    - 0.02396
+    - 0.03382
+    - 0.04368
+    - 0.05354
+    - 0.06339
+    - 0.07325
+    - 0.08311
+    - 0.09297
+    - 0.1028
+    - 0.1127
+    - 0.1225
+    - 0.1324
+    - 0.1423
+    - 0.1521
+    - 0.162
+    - 0.1718
+    - 0.1817
+    - 0.1916
+    - 0.2014
+    - 0.2113
+    - 0.2211
+    - 0.231
+    - 0.2409
+    - 0.2507
+    - 0.2606
+    - 0.2704
+    - 0.2803
+    - 0.2902
+    - 0.3
+    - 0.3099
+    - 0.3197
+    - 0.3296
+    - 0.3394
+    - 0.3493
+    - 0.3592
+    - 0.369
+    - 0.3789
+    - 0.3887
+    - 0.3986
+    - 0.4085
+    - 0.4183
+    - 0.4282
+    - 0.438
+    - 0.4479
+    - 0.4578
+    - 0.4676
+    - 0.4775
+    - 0.4873
+    - 0.4972
+    - 0.5071
+    - 0.5169
+    - 0.5268
+    - 0.5366
+    - 0.5465
+    - 0.5563
+    - 0.5662
+    - 0.5761
+    - 0.5859
+    - 0.5958
+    - 0.6056
+    - 0.6155
+    - 0.6254
+    - 0.6352
+    - 0.6451
+    - 0.6549
+    - 0.6648
+    - 0.6747
+    - 0.6845
+    - 0.6944
+    - 0.7042
+    - 0.7141
+    - 0.7239
+    - 0.7338
+    - 0.7437
+    - 0.7535
+    - 0.7634
+    - 0.7732
+    - 0.7831
+    - 0.793
+    - 0.8028
+    - 0.8127
+    - 0.8225
+    - 0.8324
+    - 0.8423
+    - 0.8521
+    - 0.862
+    - 0.8718
+    - 0.8817
+    - 0.8916
+    - 0.9014
+    - 0.9113
+    - 0.9211
+    - 0.931
+    - 0.9408
+    - 0.9507
+    - 0.9606
+    - 0.9704
+    - 0.9803
+    - 0.9901
+    - 1.0
+    V:
+    - 2.8071
+    - 3.1644
+    - 3.3114
+    - 3.4077
+    - 3.4785
+    - 3.5338
+    - 3.5792
+    - 3.6162
+    - 3.645
+    - 3.6628
+    - 3.6723
+    - 3.6784
+    - 3.683
+    - 3.6867
+    - 3.69
+    - 3.6936
+    - 3.6982
+    - 3.7049
+    - 3.7116
+    - 3.7173
+    - 3.7221
+    - 3.7264
+    - 3.7306
+    - 3.7351
+    - 3.7395
+    - 3.7438
+    - 3.7475
+    - 3.7509
+    - 3.7539
+    - 3.7566
+    - 3.7593
+    - 3.762
+    - 3.765
+    - 3.7682
+    - 3.7715
+    - 3.7744
+    - 3.7771
+    - 3.7795
+    - 3.7819
+    - 3.7844
+    - 3.787
+    - 3.7897
+    - 3.7925
+    - 3.7952
+    - 3.7981
+    - 3.8009
+    - 3.8038
+    - 3.8069
+    - 3.81
+    - 3.8132
+    - 3.8164
+    - 3.8198
+    - 3.8234
+    - 3.8272
+    - 3.8309
+    - 3.8349
+    - 3.839
+    - 3.8432
+    - 3.8475
+    - 3.8519
+    - 3.8567
+    - 3.8615
+    - 3.8664
+    - 3.8715
+    - 3.8769
+    - 3.8825
+    - 3.8882
+    - 3.8941
+    - 3.8999
+    - 3.9055
+    - 3.911
+    - 3.9163
+    - 3.9218
+    - 3.9279
+    - 3.9347
+    - 3.9424
+    - 3.9506
+    - 3.9592
+    - 3.968
+    - 3.9771
+    - 3.9872
+    - 3.999
+    - 4.0137
+    - 4.0323
+    - 4.0518
+    - 4.0669
+    - 4.0761
+    - 4.0824
+    - 4.0874
+    - 4.0929
+    - 4.1002
+    - 4.1089
+    - 4.1179
+    - 4.1275
+    - 4.1371
+    - 4.1468
+    - 4.1563
+    - 4.1662
+    - 4.1765
+    - 4.1872
+    - 4.1996
+    how: 'slow discharge at 0.25 A over 18.6 h, plus its own drop (5.2 mV: 0.25 A x 21.0 mOhm, the fitted model''s
+      steady resistance, rising near empty as the model''s does)'
+  - cell_C: 9.4
+    capacity_Ah: 4.693
+    soc:
+    - 0.0054
+    - 0.01535
+    - 0.02529
+    - 0.03524
+    - 0.04518
+    - 0.05513
+    - 0.06508
+    - 0.07502
+    - 0.08497
+    - 0.09491
+    - 0.1049
+    - 0.1148
+    - 0.1248
+    - 0.1347
+    - 0.1446
+    - 0.1546
+    - 0.1645
+    - 0.1745
+    - 0.1844
+    - 0.1944
+    - 0.2043
+    - 0.2143
+    - 0.2242
+    - 0.2342
+    - 0.2441
+    - 0.254
+    - 0.264
+    - 0.2739
+    - 0.2839
+    - 0.2938
+    - 0.3038
+    - 0.3137
+    - 0.3237
+    - 0.3336
+    - 0.3436
+    - 0.3535
+    - 0.3635
+    - 0.3734
+    - 0.3833
+    - 0.3933
+    - 0.4032
+    - 0.4132
+    - 0.4231
+    - 0.4331
+    - 0.443
+    - 0.453
+    - 0.4629
+    - 0.4729
+    - 0.4828
+    - 0.4928
+    - 0.5027
+    - 0.5126
+    - 0.5226
+    - 0.5325
+    - 0.5425
+    - 0.5524
+    - 0.5624
+    - 0.5723
+    - 0.5823
+    - 0.5922
+    - 0.6022
+    - 0.6121
+    - 0.6221
+    - 0.632
+    - 0.6419
+    - 0.6519
+    - 0.6618
+    - 0.6718
+    - 0.6817
+    - 0.6917
+    - 0.7016
+    - 0.7116
+    - 0.7215
+    - 0.7315
+    - 0.7414
+    - 0.7513
+    - 0.7613
+    - 0.7712
+    - 0.7812
+    - 0.7911
+    - 0.8011
+    - 0.811
+    - 0.821
+    - 0.8309
+    - 0.8409
+    - 0.8508
+    - 0.8608
+    - 0.8707
+    - 0.8806
+    - 0.8906
+    - 0.9005
+    - 0.9105
+    - 0.9204
+    - 0.9304
+    - 0.9403
+    - 0.9503
+    - 0.9602
+    - 0.9702
+    - 0.9801
+    - 0.9901
+    - 1.0
+    V:
+    - 2.8057
+    - 3.2065
+    - 3.3487
+    - 3.4372
+    - 3.5021
+    - 3.553
+    - 3.5946
+    - 3.6294
+    - 3.6577
+    - 3.6749
+    - 3.6823
+    - 3.6865
+    - 3.6895
+    - 3.6918
+    - 3.694
+    - 3.6962
+    - 3.6999
+    - 3.7063
+    - 3.7125
+    - 3.7174
+    - 3.7217
+    - 3.7254
+    - 3.7294
+    - 3.7337
+    - 3.7378
+    - 3.7418
+    - 3.7453
+    - 3.7483
+    - 3.7509
+    - 3.7533
+    - 3.7558
+    - 3.7584
+    - 3.7616
+    - 3.7651
+    - 3.7689
+    - 3.7728
+    - 3.7768
+    - 3.7806
+    - 3.7842
+    - 3.7875
+    - 3.7907
+    - 3.7936
+    - 3.7966
+    - 3.7995
+    - 3.8024
+    - 3.8054
+    - 3.8084
+    - 3.8115
+    - 3.8147
+    - 3.8181
+    - 3.8214
+    - 3.8249
+    - 3.8287
+    - 3.8324
+    - 3.8363
+    - 3.8403
+    - 3.8445
+    - 3.8488
+    - 3.8532
+    - 3.8577
+    - 3.8626
+    - 3.8674
+    - 3.8725
+    - 3.8779
+    - 3.8834
+    - 3.889
+    - 3.895
+    - 3.9011
+    - 3.9073
+    - 3.9133
+    - 3.919
+    - 3.9246
+    - 3.9305
+    - 3.937
+    - 3.9446
+    - 3.9529
+    - 3.9616
+    - 3.9702
+    - 3.979
+    - 3.9887
+    - 3.9999
+    - 4.0137
+    - 4.031
+    - 4.0495
+    - 4.0643
+    - 4.0732
+    - 4.0794
+    - 4.0841
+    - 4.0895
+    - 4.0968
+    - 4.1053
+    - 4.1141
+    - 4.1232
+    - 4.1325
+    - 4.1416
+    - 4.151
+    - 4.1602
+    - 4.1696
+    - 4.1791
+    - 4.1888
+    - 4.1995
+    how: 'slow discharge at 0.249 A over 18.8 h, plus its own drop (3.0 mV: 0.249 A x 12.2 mOhm, the fitted model''s
+      steady resistance, rising near empty as the model''s does)'
+  - cell_C: 38.0
+    capacity_Ah: 4.732
+    soc:
+    - -0.0027
+    - 0.007327
+    - 0.01735
+    - 0.02738
+    - 0.03741
+    - 0.04743
+    - 0.05746
+    - 0.06749
+    - 0.07752
+    - 0.08754
+    - 0.09757
+    - 0.1076
+    - 0.1176
+    - 0.1277
+    - 0.1377
+    - 0.1477
+    - 0.1577
+    - 0.1678
+    - 0.1778
+    - 0.1878
+    - 0.1978
+    - 0.2079
+    - 0.2179
+    - 0.2279
+    - 0.2379
+    - 0.248
+    - 0.258
+    - 0.268
+    - 0.2781
+    - 0.2881
+    - 0.2981
+    - 0.3081
+    - 0.3182
+    - 0.3282
+    - 0.3382
+    - 0.3482
+    - 0.3583
+    - 0.3683
+    - 0.3783
+    - 0.3884
+    - 0.3984
+    - 0.4084
+    - 0.4184
+    - 0.4285
+    - 0.4385
+    - 0.4485
+    - 0.4585
+    - 0.4686
+    - 0.4786
+    - 0.4886
+    - 0.4986
+    - 0.5087
+    - 0.5187
+    - 0.5287
+    - 0.5388
+    - 0.5488
+    - 0.5588
+    - 0.5688
+    - 0.5789
+    - 0.5889
+    - 0.5989
+    - 0.6089
+    - 0.619
+    - 0.629
+    - 0.639
+    - 0.6491
+    - 0.6591
+    - 0.6691
+    - 0.6791
+    - 0.6892
+    - 0.6992
+    - 0.7092
+    - 0.7192
+    - 0.7293
+    - 0.7393
+    - 0.7493
+    - 0.7594
+    - 0.7694
+    - 0.7794
+    - 0.7894
+    - 0.7995
+    - 0.8095
+    - 0.8195
+    - 0.8295
+    - 0.8396
+    - 0.8496
+    - 0.8596
+    - 0.8696
+    - 0.8797
+    - 0.8897
+    - 0.8997
+    - 0.9098
+    - 0.9198
+    - 0.9298
+    - 0.9398
+    - 0.9499
+    - 0.9599
+    - 0.9699
+    - 0.9799
+    - 0.99
+    - 1.0
+    V:
+    - 2.8032
+    - 3.1964
+    - 3.3366
+    - 3.4238
+    - 3.4879
+    - 3.5385
+    - 3.5795
+    - 3.6139
+    - 3.6422
+    - 3.6624
+    - 3.6712
+    - 3.6751
+    - 3.6776
+    - 3.6795
+    - 3.6809
+    - 3.6825
+    - 3.6849
+    - 3.6908
+    - 3.6968
+    - 3.7013
+    - 3.7053
+    - 3.709
+    - 3.7131
+    - 3.7173
+    - 3.7215
+    - 3.7251
+    - 3.7284
+    - 3.7315
+    - 3.7344
+    - 3.7375
+    - 3.7408
+    - 3.7447
+    - 3.7489
+    - 3.7535
+    - 3.758
+    - 3.7628
+    - 3.7677
+    - 3.7735
+    - 3.7802
+    - 3.7867
+    - 3.7915
+    - 3.7952
+    - 3.7984
+    - 3.8014
+    - 3.8046
+    - 3.8076
+    - 3.8107
+    - 3.814
+    - 3.8174
+    - 3.8207
+    - 3.8242
+    - 3.8279
+    - 3.8317
+    - 3.8356
+    - 3.8396
+    - 3.8438
+    - 3.8481
+    - 3.8525
+    - 3.8571
+    - 3.8618
+    - 3.8667
+    - 3.8717
+    - 3.8769
+    - 3.8823
+    - 3.8878
+    - 3.8935
+    - 3.8996
+    - 3.9059
+    - 3.9127
+    - 3.9198
+    - 3.9271
+    - 3.9353
+    - 3.944
+    - 3.9534
+    - 3.9632
+    - 3.9725
+    - 3.9805
+    - 3.9876
+    - 3.995
+    - 4.0033
+    - 4.0131
+    - 4.0243
+    - 4.0365
+    - 4.0483
+    - 4.0579
+    - 4.0647
+    - 4.0702
+    - 4.0772
+    - 4.0852
+    - 4.0937
+    - 4.1023
+    - 4.1111
+    - 4.12
+    - 4.1288
+    - 4.1378
+    - 4.1467
+    - 4.1557
+    - 4.1648
+    - 4.1741
+    - 4.1835
+    - 4.1933
+    how: 'slow discharge at 0.249 A over 19.0 h, plus its own drop (0.9 mV: 0.249 A x 3.5 mOhm, the fitted model''s
+      steady resistance, rising near empty as the model''s does)'
+valid_for:
+  temperature_C:
+  - -11.9
+  - 39.4
+  soc:
+  - -0.003
+  - 1.004
+  discharge_C:
+  - 0.32
+  - 10.6
+  charge_C:
+  - 0.26
+  - 10.6
+  pulse_s: 44.8
+  note: the tests covered these; outside them the model is extrapolating (beyond the coldest and warmest, by the
+    fitted laws).
+identifiability:
+  correlated_pairs:
+  - values:
+    - I0_25C
+    - gamma
+    correlation: 0.967
+    meaning: 'these trade off: the tests pin a combination'
+  - values:
+    - tau_ct
+    - Rm_25C
+    correlation: -0.967
+    meaning: 'these trade off: the tests pin a combination'
+  - values:
+    - R0_25C
+    - tau_ct
+    correlation: 0.955
+    meaning: 'these trade off: the tests pin a combination'
+  about_the_ranges: '95% ranges counting each pulse and step as one piece of evidence (cluster-robust): they show
+    how far the tests disagree, not a guarantee; a value the tests barely touch is flagged'
+errors:
+  fitted_on:
+    pulses at 20-95% SOC, 25 degC:
+      rmse_mV: 10.28
+      max_mV: 52.56
+      samples: 17417
+      parts: 70
+    pulses below 20% SOC, 25 degC:
+      rmse_mV: 41.29
+      max_mV: 145.55
+      samples: 7458
+      parts: 30
+    steps at 20-95% SOC, 25 degC:
+      rmse_mV: 6.23
+      max_mV: 15.65
+      samples: 3225
+      parts: 7
+    steps below 20% SOC, 25 degC:
+      rmse_mV: 10.76
+      max_mV: 92.65
+      samples: 939
+      parts: 3
+    discharges, 25 degC:
+      rmse_mV: 5.1
+      max_mV: 12.47
+      samples: 2432
+      parts: 1
+    drive cycles fitted on, 25 degC:
+      rmse_mV: 43.21
+      max_mV: 134.75
+      samples: 9900
+      parts: 1
+    pulses at 20-95% SOC, 40 degC:
+      rmse_mV: 3.01
+      max_mV: 28.25
+      samples: 19799
+      parts: 78
+    pulses below 20% SOC, 40 degC:
+      rmse_mV: 8.75
+      max_mV: 37.37
+      samples: 7464
+      parts: 30
+    steps at 20-95% SOC, 40 degC:
+      rmse_mV: 2.5
+      max_mV: 7.28
+      samples: 3684
+      parts: 8
+    steps below 20% SOC, 40 degC:
+      rmse_mV: 2.59
+      max_mV: 4.25
+      samples: 921
+      parts: 2
+    discharges, 40 degC:
+      rmse_mV: 3.84
+      max_mV: 8.53
+      samples: 2432
+      parts: 1
+    drive cycles fitted on, 40 degC:
+      rmse_mV: 1.27
+      max_mV: 6.23
+      samples: 10346
+      parts: 1
+    pulses at 20-95% SOC, 10 degC:
+      rmse_mV: 21.23
+      max_mV: 136.64
+      samples: 23180
+      parts: 96
+    pulses below 20% SOC, 10 degC:
+      rmse_mV: 145.51
+      max_mV: 575.23
+      samples: 8619
+      parts: 36
+    steps at 20-95% SOC, 10 degC:
+      rmse_mV: 11.74
+      max_mV: 23.57
+      samples: 3685
+      parts: 8
+    steps below 20% SOC, 10 degC:
+      rmse_mV: 38.77
+      max_mV: 86.61
+      samples: 951
+      parts: 3
+    discharges, 10 degC:
+      rmse_mV: 10.34
+      max_mV: 30.68
+      samples: 2422
+      parts: 1
+    drive cycles fitted on, 10 degC:
+      rmse_mV: 6.21
+      max_mV: 36.12
+      samples: 10315
+      parts: 1
+    pulses at 20-95% SOC, 0 degC:
+      rmse_mV: 48.49
+      max_mV: 416.52
+      samples: 22625
+      parts: 93
+    pulses below 20% SOC, 0 degC:
+      rmse_mV: 240.38
+      max_mV: 1014.36
+      samples: 8882
+      parts: 38
+    steps at 20-95% SOC, 0 degC:
+      rmse_mV: 14.6
+      max_mV: 27.06
+      samples: 3683
+      parts: 8
+    steps below 20% SOC, 0 degC:
+      rmse_mV: 106.04
+      max_mV: 151.96
+      samples: 920
+      parts: 2
+    discharges, 0 degC:
+      rmse_mV: 15.65
+      max_mV: 44.92
+      samples: 2432
+      parts: 1
+    drive cycles fitted on, 0 degC:
+      rmse_mV: 19.61
+      max_mV: 101.5
+      samples: 10236
+      parts: 1
+    pulses at 20-95% SOC, -10 degC:
+      rmse_mV: 107.91
+      max_mV: 875.37
+      samples: 22278
+      parts: 86
+    pulses below 20% SOC, -10 degC:
+      rmse_mV: 588.96
+      max_mV: 1544.09
+      samples: 6127
+      parts: 25
+    steps at 20-95% SOC, -10 degC:
+      rmse_mV: 114.66
+      max_mV: 309.41
+      samples: 3681
+      parts: 8
+    steps below 20% SOC, -10 degC:
+      rmse_mV: 399.17
+      max_mV: 497.66
+      samples: 461
+      parts: 1
+    discharges, -10 degC:
+      rmse_mV: 31.02
+      max_mV: 66.02
+      samples: 2419
+      parts: 1
+    drive cycles fitted on, -10 degC:
+      rmse_mV: 50.29
+      max_mV: 223.67
+      samples: 10012
+      parts: 1
+  held_out:
+  - file: 40C_1C_discharge_2.csv.gz
+    rmse_mV: 4.45
+    max_mV: 27.62
+    rmse_whole_mV: 64.33
+    cell_C: 38.9
+    soc_start: 1.0
+    anchored: 100.0% at the start, as given
+  - file: 40C_1C_discharge_3.csv.gz
+    rmse_mV: 3.86
+    max_mV: 23.67
+    rmse_whole_mV: 76.93
+    cell_C: 39.0
+    soc_start: 1.0
+    anchored: 100.0% at the start, as given
+  - file: 40C_0p5C_discharge.csv.gz
+    rmse_mV: 11.97
+    max_mV: 123.86
+    rmse_whole_mV: 32.26
+    cell_C: 38.8
+    soc_start: 0.99
+    anchored: 99.2% at the start, as given
+  - file: 40C_2C_discharge.csv.gz
+    rmse_mV: 22.2
+    max_mV: 188.2
+    rmse_whole_mV: 32.37
+    cell_C: 39.2
+    soc_start: 0.96
+    anchored: 96.5% at the start, as given
+  - file: 40C_UDDS.csv.gz
+    rmse_mV: 1.95
+    max_mV: 9.93
+    rmse_whole_mV: 1.95
+    cell_C: 38.6
+    soc_start: 1.0
+    anchored: 100.0% at the start, as given
+  - file: 40C_HWFET.csv.gz
+    rmse_mV: 6.26
+    max_mV: 23.67
+    rmse_whole_mV: 6.26
+    cell_C: 38.7
+    soc_start: 1.0
+    anchored: 100.0% at the start, as given
+  - file: 40C_LA92.csv.gz
+    rmse_mV: 1.35
+    max_mV: 7.22
+    rmse_whole_mV: 1.35
+    cell_C: 38.6
+    soc_start: 1.0
+    anchored: 100.0% at the start, as given
+  - file: 40C_US06.csv.gz
+    rmse_mV: 5.98
+    max_mV: 22.9
+    rmse_whole_mV: 5.98
+    cell_C: 38.7
+    soc_start: 1.0
+    anchored: 100.0% at the start, as given
+  - file: 40C_Mixed2.csv.gz
+    rmse_mV: 2.14
+    max_mV: 9.84
+    rmse_whole_mV: 2.14
+    cell_C: 38.6
+    soc_start: 1.0
+    anchored: 100.0% at the start, as given
+  - file: 40C_Mixed3.csv.gz
+    rmse_mV: 1.88
+    max_mV: 9.94
+    rmse_whole_mV: 1.88
+    cell_C: 38.6
+    soc_start: 1.0
+    anchored: 100.0% at the start, as given
+  - file: 40C_Mixed4.csv.gz
+    rmse_mV: 2.51
+    max_mV: 11.15
+    rmse_whole_mV: 2.51
+    cell_C: 38.7
+    soc_start: 1.0
+    anchored: 100.0% at the start, as given
+  - file: 40C_Mixed5.csv.gz
+    rmse_mV: 2.7
+    max_mV: 12.96
+    rmse_whole_mV: 2.7
+    cell_C: 38.6
+    soc_start: 1.0
+    anchored: 100.0% at the start, as given
+  - file: 40C_Mixed6.csv.gz
+    rmse_mV: 2.56
+    max_mV: 15.59
+    rmse_whole_mV: 2.56
+    cell_C: 38.5
+    soc_start: 1.0
+    anchored: 100.0% at the start, as given
+  - file: 40C_Mixed7.csv.gz
+    rmse_mV: 3.2
+    max_mV: 22.09
+    rmse_whole_mV: 3.2
+    cell_C: 38.6
+    soc_start: 1.0
+    anchored: 100.0% at the start, as given
+  - file: 40C_Mixed8.csv.gz
+    rmse_mV: 3.61
+    max_mV: 17.55
+    rmse_whole_mV: 3.61
+    cell_C: 38.5
+    soc_start: 1.0
+    anchored: 100.0% at the start, as given
+  - file: 25C_1C_discharge_2.csv.gz
+    rmse_mV: 7.3
+    max_mV: 50.5
+    rmse_whole_mV: 34.46
+    cell_C: 25.1
+    soc_start: 1.0
+    anchored: 100.0% at the start, as given
+  - file: 25C_1C_discharge_3.csv.gz
+    rmse_mV: 7.09
+    max_mV: 48.2
+    rmse_whole_mV: 50.34
+    cell_C: 25.0
+    soc_start: 1.0
+    anchored: 100.0% at the start, as given
+  - file: 25C_0p5C_discharge.csv.gz
+    rmse_mV: 5.77
+    max_mV: 50.02
+    rmse_whole_mV: 102.56
+    cell_C: 23.8
+    soc_start: 0.99
+    anchored: 98.7% at the start, as given
+  - file: 25C_2C_discharge.csv.gz
+    rmse_mV: 17.08
+    max_mV: 114.83
+    rmse_whole_mV: 43.24
+    cell_C: 25.1
+    soc_start: 0.96
+    anchored: 96.5% at the start, as given
+  - file: 25C_UDDS.csv.gz
+    rmse_mV: 1.49
+    max_mV: 7.03
+    rmse_whole_mV: 1.49
+    cell_C: 23.9
+    soc_start: 1.0
+    anchored: 100.0% at the start, as given
+  - file: 25C_HWFET.csv.gz
+    rmse_mV: 29.22
+    max_mV: 91.14
+    rmse_whole_mV: 29.22
+    cell_C: 25.1
+    soc_start: 1.0
+    anchored: 100.0% at the start, as given
+  - file: 25C_LA92.csv.gz
+    rmse_mV: 2.05
+    max_mV: 11.47
+    rmse_whole_mV: 2.05
+    cell_C: 24.4
+    soc_start: 1.0
+    anchored: 100.0% at the start, as given
+  - file: 25C_US06.csv.gz
+    rmse_mV: 4.96
+    max_mV: 41.17
+    rmse_whole_mV: 4.96
+    cell_C: 25.4
+    soc_start: 1.0
+    anchored: 100.0% at the start, as given
+  - file: 25C_Mixed2.csv.gz
+    rmse_mV: 2.74
+    max_mV: 15.77
+    rmse_whole_mV: 2.74
+    cell_C: 25.1
+    soc_start: 1.0
+    anchored: 100.0% at the start, as given
+  - file: 25C_Mixed3.csv.gz
+    rmse_mV: 2.75
+    max_mV: 16.3
+    rmse_whole_mV: 2.75
+    cell_C: 23.9
+    soc_start: 1.0
+    anchored: 100.0% at the start, as given
+  - file: 25C_Mixed4.csv.gz
+    rmse_mV: 2.91
+    max_mV: 33.94
+    rmse_whole_mV: 2.91
+    cell_C: 23.4
+    soc_start: 1.0
+    anchored: 100.0% at the start, as given
+  - file: 25C_Mixed5.csv.gz
+    rmse_mV: 3.38
+    max_mV: 36.39
+    rmse_whole_mV: 3.38
+    cell_C: 23.4
+    soc_start: 1.0
+    anchored: 100.0% at the start, as given
+  - file: 25C_Mixed6.csv.gz
+    rmse_mV: 4.19
+    max_mV: 85.23
+    rmse_whole_mV: 4.19
+    cell_C: 23.4
+    soc_start: 1.0
+    anchored: 100.0% at the start, as given
+  - file: 25C_Mixed7.csv.gz
+    rmse_mV: 3.84
+    max_mV: 41.81
+    rmse_whole_mV: 3.84
+    cell_C: 23.4
+    soc_start: 1.0
+    anchored: 100.0% at the start, as given
+  - file: 25C_Mixed8.csv.gz
+    rmse_mV: 3.51
+    max_mV: 22.89
+    rmse_whole_mV: 3.51
+    cell_C: 24.0
+    soc_start: 1.0
+    anchored: 100.0% at the start, as given
+  - file: 10C_1C_discharge_2.csv.gz
+    rmse_mV: 11.48
+    max_mV: 41.45
+    rmse_whole_mV: 32.86
+    cell_C: 10.6
+    soc_start: 1.0
+    anchored: 100.0% at the start, as given
+  - file: 10C_0p5C_discharge.csv.gz
+    rmse_mV: 10.94
+    max_mV: 62.17
+    rmse_whole_mV: 28.69
+    cell_C: 9.8
+    soc_start: 0.99
+    anchored: 98.6% at the start, as given
+  - file: 10C_2C_discharge.csv.gz
+    rmse_mV: 20.64
+    max_mV: 66.38
+    rmse_whole_mV: 36.11
+    cell_C: 11.7
+    soc_start: 0.96
+    anchored: 96.5% at the start, as given
+  - file: 10C_UDDS.csv.gz
+    rmse_mV: 7.19
+    max_mV: 94.02
+    rmse_whole_mV: 7.19
+    cell_C: 9.4
+    soc_start: 1.0
+    anchored: 100.0% at the start, as given
+  - file: 10C_HWFET.csv.gz
+    rmse_mV: 9.96
+    max_mV: 71.55
+    rmse_whole_mV: 9.96
+    cell_C: 9.8
+    soc_start: 1.0
+    anchored: 100.0% at the start, as given
+  - file: 10C_LA92.csv.gz
+    rmse_mV: 5.69
+    max_mV: 43.63
+    rmse_whole_mV: 5.69
+    cell_C: 9.5
+    soc_start: 1.0
+    anchored: 100.0% at the start, as given
+  - file: 10C_US06.csv.gz
+    rmse_mV: 18.3
+    max_mV: 206.01
+    rmse_whole_mV: 19.07
+    cell_C: 10.2
+    soc_start: 1.0
+    anchored: 100.0% at the start, as given
+  - file: 10C_Mixed2.csv.gz
+    rmse_mV: 10.4
+    max_mV: 111.52
+    rmse_whole_mV: 10.4
+    cell_C: 9.5
+    soc_start: 1.0
+    anchored: 100.0% at the start, as given
+  - file: 10C_Mixed3.csv.gz
+    rmse_mV: 9.86
+    max_mV: 91.21
+    rmse_whole_mV: 9.86
+    cell_C: 9.6
+    soc_start: 1.0
+    anchored: 100.0% at the start, as given
+  - file: 10C_Mixed4.csv.gz
+    rmse_mV: 10.46
+    max_mV: 87.7
+    rmse_whole_mV: 10.46
+    cell_C: 9.6
+    soc_start: 1.0
+    anchored: 100.0% at the start, as given
+  - file: 10C_Mixed5.csv.gz
+    rmse_mV: 12.48
+    max_mV: 154.72
+    rmse_whole_mV: 12.65
+    cell_C: 9.7
+    soc_start: 1.0
+    anchored: 100.0% at the start, as given
+  - file: 10C_Mixed6.csv.gz
+    rmse_mV: 13.24
+    max_mV: 203.78
+    rmse_whole_mV: 13.56
+    cell_C: 9.7
+    soc_start: 1.0
+    anchored: 100.0% at the start, as given
+  - file: 10C_Mixed7.csv.gz
+    rmse_mV: 12.17
+    max_mV: 211.75
+    rmse_whole_mV: 12.48
+    cell_C: 9.7
+    soc_start: 1.0
+    anchored: 100.0% at the start, as given
+  - file: 10C_Mixed8.csv.gz
+    rmse_mV: 11.45
+    max_mV: 129.95
+    rmse_whole_mV: 11.45
+    cell_C: 9.6
+    soc_start: 1.0
+    anchored: 100.0% at the start, as given
+  - file: 0C_1C_discharge_2.csv.gz
+    rmse_mV: 22.85
+    max_mV: 180.7
+    rmse_whole_mV: 35.07
+    cell_C: 1.1
+    soc_start: 1.0
+    anchored: 100.0% at the start, as given
+  - file: 0C_0p5C_discharge.csv.gz
+    rmse_mV: 26.47
+    max_mV: 64.21
+    rmse_whole_mV: 55.33
+    cell_C: 0.5
+    soc_start: 1.0
+    anchored: 99.9% at the start, as given
+  - file: 0C_2C_discharge.csv.gz
+    rmse_mV: 34.61
+    max_mV: 136.06
+    rmse_whole_mV: 46.26
+    cell_C: 2.7
+    soc_start: 0.96
+    anchored: 96.5% at the start, as given
+  - file: 0C_UDDS.csv.gz
+    rmse_mV: 13.99
+    max_mV: 177.44
+    rmse_whole_mV: 13.99
+    cell_C: 4.7
+    soc_start: 1.0
+    anchored: 100.0% at the start, as given
+  - file: 0C_HWFET.csv.gz
+    rmse_mV: 14.01
+    max_mV: 83.59
+    rmse_whole_mV: 14.01
+    cell_C: 20.5
+    soc_start: 1.0
+    anchored: 100.0% at the start, as given
+  - file: 0C_LA92.csv.gz
+    rmse_mV: 11.6
+    max_mV: 61.71
+    rmse_whole_mV: 11.6
+    cell_C: 17.2
+    soc_start: 1.0
+    anchored: 100.0% at the start, as given
+  - file: 0C_US06.csv.gz
+    rmse_mV: 18.71
+    max_mV: 69.96
+    rmse_whole_mV: 18.71
+    cell_C: 15.3
+    soc_start: 1.0
+    anchored: 100.0% at the start, as given
+  - file: 0C_Mixed3.csv.gz
+    rmse_mV: 21.15
+    max_mV: 176.89
+    rmse_whole_mV: 21.24
+    cell_C: -0.1
+    soc_start: 1.0
+    anchored: 100.0% at the start, as given
+  - file: 0C_Mixed4.csv.gz
+    rmse_mV: 19.72
+    max_mV: 165.41
+    rmse_whole_mV: 19.77
+    cell_C: -0.1
+    soc_start: 1.0
+    anchored: 100.0% at the start, as given
+  - file: 0C_Mixed5.csv.gz
+    rmse_mV: 21.46
+    max_mV: 227.57
+    rmse_whole_mV: 21.69
+    cell_C: -0.1
+    soc_start: 1.0
+    anchored: 100.0% at the start, as given
+  - file: 0C_Mixed6.csv.gz
+    rmse_mV: 21.42
+    max_mV: 218.71
+    rmse_whole_mV: 22.72
+    cell_C: -0.1
+    soc_start: 1.0
+    anchored: 100.0% at the start, as given
+  - file: 0C_Mixed7.csv.gz
+    rmse_mV: 26.09
+    max_mV: 441.16
+    rmse_whole_mV: 26.85
+    cell_C: -0.1
+    soc_start: 1.0
+    anchored: 100.0% at the start, as given
+  - file: 0C_Mixed8.csv.gz
+    rmse_mV: 23.78
+    max_mV: 418.67
+    rmse_whole_mV: 24.69
+    cell_C: -0.2
+    soc_start: 1.0
+    anchored: 100.0% at the start, as given
+  - file: m10C_1C_discharge_2.csv.gz
+    rmse_mV: 28.91
+    max_mV: 188.32
+    rmse_whole_mV: 51.05
+    cell_C: -7.6
+    soc_start: 1.0
+    anchored: 100.0% at the start, as given
+  - file: m10C_0p5C_discharge.csv.gz
+    rmse_mV: 10.78
+    max_mV: 35.41
+    rmse_whole_mV: 12.49
+    cell_C: -9.3
+    soc_start: 0.98
+    anchored: 98.0% at the start, as given
+  - file: m10C_2C_discharge.csv.gz
+    rmse_mV: 60.28
+    max_mV: 204.47
+    rmse_whole_mV: 92.36
+    cell_C: -8.3
+    soc_start: 0.96
+    anchored: 96.5% at the start, as given
+  - file: m10C_UDDS.csv.gz
+    rmse_mV: 48.81
+    max_mV: 213.3
+    rmse_whole_mV: 48.97
+    cell_C: -9.9
+    soc_start: 1.0
+    anchored: 100.0% at the start, as given
+  - file: m10C_HWFET.csv.gz
+    rmse_mV: 36.65
+    max_mV: 185.37
+    rmse_whole_mV: 37.7
+    cell_C: -9.2
+    soc_start: 1.0
+    anchored: 100.0% at the start, as given
+  - file: m10C_LA92.csv.gz
+    rmse_mV: 53.3
+    max_mV: 305.87
+    rmse_whole_mV: 54.9
+    cell_C: -9.4
+    soc_start: 1.0
+    anchored: 100.0% at the start, as given
+  - file: m10C_US06.csv.gz
+    rmse_mV: 58.18
+    max_mV: 385.06
+    rmse_whole_mV: 62.27
+    cell_C: -8.4
+    soc_start: 1.0
+    anchored: 100.0% at the start, as given
+  - file: m10C_Mixed2.csv.gz
+    rmse_mV: 50.55
+    max_mV: 243.06
+    rmse_whole_mV: 53.5
+    cell_C: -9.4
+    soc_start: 1.0
+    anchored: 100.0% at the start, as given
+  - file: m10C_Mixed3.csv.gz
+    rmse_mV: 53.59
+    max_mV: 281.06
+    rmse_whole_mV: 56.04
+    cell_C: -9.3
+    soc_start: 1.0
+    anchored: 100.0% at the start, as given
+  - file: m10C_Mixed4.csv.gz
+    rmse_mV: 53.02
+    max_mV: 336.3
+    rmse_whole_mV: 55.23
+    cell_C: -9.3
+    soc_start: 1.0
+    anchored: 100.0% at the start, as given
+  - file: m10C_Mixed6.csv.gz
+    rmse_mV: 53.54
+    max_mV: 207.32
+    rmse_whole_mV: 55.2
+    cell_C: -9.3
+    soc_start: 1.0
+    anchored: 100.0% at the start, as given
+  - file: m10C_Mixed7.csv.gz
+    rmse_mV: 52.94
+    max_mV: 188.69
+    rmse_whole_mV: 55.82
+    cell_C: -9.2
+    soc_start: 1.0
+    anchored: 100.0% at the start, as given
+  - file: m10C_Mixed8.csv.gz
+    rmse_mV: 53.55
+    max_mV: 188.07
+    rmse_whole_mV: 56.38
+    cell_C: -9.4
+    soc_start: 1.0
+    anchored: 100.0% at the start, as given
+  - file: m20C_0p5C_discharge.csv.gz
+    rmse_mV: 373.7
+    max_mV: 378.32
+    rmse_whole_mV: 470.66
+    cell_C: -16.8
+    soc_start: 0.82
+    anchored: 81.9% at the start, as given
+  held_out_electrothermal:
+  - file: 40C_1C_discharge_2.csv.gz
+    ambient_C: 37.48
+    V_rmse_mV: 4.600664219034619
+    T_rmse_K: 0.7822728272411911
+    peak_error_K: -1.6240952380963591
+    rise_meas_K: 3.7314851485148566
+  - file: 40C_1C_discharge_3.csv.gz
+    ambient_C: 37.59
+    V_rmse_mV: 4.066504407230014
+    T_rmse_K: 0.7343101126396465
+    peak_error_K: -1.4893275383350044
+    rise_meas_K: 3.6299999999999955
+  - file: 40C_0p5C_discharge.csv.gz
+    ambient_C: 38.49
+    V_rmse_mV: 12.500681235594996
+    T_rmse_K: 0.31272831436359616
+    peak_error_K: -0.6772649294458333
+    rise_meas_K: 1.4699999999999989
+  - file: 40C_2C_discharge.csv.gz
+    ambient_C: 37.54
+    V_rmse_mV: 22.753189216026442
+    T_rmse_K: 0.4778561348806871
+    peak_error_K: -0.5432331409280806
+    rise_meas_K: 5.160000000000004
+  - file: 40C_UDDS.csv.gz
+    ambient_C: 37.65
+    V_rmse_mV: 2.0855509354561845
+    T_rmse_K: 0.7547665945807189
+    peak_error_K: -1.1069398308212683
+    rise_meas_K: 1.3599999999999994
+  - file: 40C_HWFET.csv.gz
+    ambient_C: 37.54
+    V_rmse_mV: 4.130415753689442
+    T_rmse_K: 0.9386647664765863
+    peak_error_K: -1.409789378972313
+    rise_meas_K: 2.0
+  - file: 40C_LA92.csv.gz
+    ambient_C: 37.54
+    V_rmse_mV: 1.4434971480218393
+    T_rmse_K: 0.6659283120954519
+    peak_error_K: -0.9435195295909651
+    rise_meas_K: 1.4699999999999989
+  - file: 40C_US06.csv.gz
+    ambient_C: 37.49
+    V_rmse_mV: 2.8481718090152714
+    T_rmse_K: 0.4996575601657056
+    peak_error_K: -0.8960430283632448
+    rise_meas_K: 2.5799999999999983
+  - file: 40C_Mixed2.csv.gz
+    ambient_C: 37.7
+    V_rmse_mV: 1.7782679476071837
+    T_rmse_K: 0.6218869468561894
+    peak_error_K: -1.4513333351607542
+    rise_meas_K: 2.1599999999999966
+  - file: 40C_Mixed3.csv.gz
+    ambient_C: 37.75
+    V_rmse_mV: 2.027148908868367
+    T_rmse_K: 0.55161135252425
+    peak_error_K: -1.3520356624842975
+    rise_meas_K: 2.0
+  - file: 40C_Mixed4.csv.gz
+    ambient_C: 37.65
+    V_rmse_mV: 1.7147617379751872
+    T_rmse_K: 0.6765667649828897
+    peak_error_K: -1.130465123379615
+    rise_meas_K: 1.7800000000000011
+  - file: 40C_Mixed5.csv.gz
+    ambient_C: 37.54
+    V_rmse_mV: 1.914934152722676
+    T_rmse_K: 0.697479836222526
+    peak_error_K: -1.280801808577941
+    rise_meas_K: 2.0
+  - file: 40C_Mixed6.csv.gz
+    ambient_C: 37.48
+    V_rmse_mV: 2.2530478999352934
+    T_rmse_K: 0.7142072544479628
+    peak_error_K: -1.417256844588394
+    rise_meas_K: 2.270000000000003
+  - file: 40C_Mixed7.csv.gz
+    ambient_C: 37.54
+    V_rmse_mV: 2.825143155111231
+    T_rmse_K: 0.7138858703133275
+    peak_error_K: -1.349088486729329
+    rise_meas_K: 2.210000000000001
+  - file: 40C_Mixed8.csv.gz
+    ambient_C: 37.5
+    V_rmse_mV: 1.6862155315821388
+    T_rmse_K: 0.7218879399732523
+    peak_error_K: -1.5778511781067976
+    rise_meas_K: 2.3599999999999994
+  - file: 25C_1C_discharge_2.csv.gz
+    ambient_C: 23.82
+    V_rmse_mV: 6.46297183673931
+    T_rmse_K: 0.7598663427475413
+    peak_error_K: -1.755308495907439
+    rise_meas_K: 5.41
+  - file: 25C_1C_discharge_3.csv.gz
+    ambient_C: 23.61
+    V_rmse_mV: 6.22224021485286
+    T_rmse_K: 0.7287983260757973
+    peak_error_K: -1.6579771164142194
+    rise_meas_K: 5.41
+  - file: 25C_0p5C_discharge.csv.gz
+    ambient_C: 22.97
+    V_rmse_mV: 6.907196553037712
+    T_rmse_K: 0.7093343533180034
+    peak_error_K: -1.4714163550120603
+    rise_meas_K: 3.3200000000000003
+  - file: 25C_2C_discharge.csv.gz
+    ambient_C: 22.92
+    V_rmse_mV: 15.799549056828598
+    T_rmse_K: 0.5384831915260967
+    peak_error_K: -0.864709765930666
+    rise_meas_K: 8.309999999999999
+  - file: 25C_UDDS.csv.gz
+    ambient_C: 23.56
+    V_rmse_mV: 1.955241485805729
+    T_rmse_K: 0.3200304578660126
+    peak_error_K: -0.8680096584290098
+    rise_meas_K: 1.2600000000000016
+  - file: 25C_HWFET.csv.gz
+    ambient_C: 24.45
+    V_rmse_mV: 22.169450917682813
+    T_rmse_K: 0.6313621817949298
+    peak_error_K: -1.5165783449951817
+    rise_meas_K: 2.4700000000000024
+  - file: 25C_LA92.csv.gz
+    ambient_C: 24.61
+    V_rmse_mV: 2.7053437581499673
+    T_rmse_K: 0.820275732750329
+    peak_error_K: 0.34987418485229327
+    rise_meas_K: 0.5199999999999996
+  - file: 25C_US06.csv.gz
+    ambient_C: 24.5
+    V_rmse_mV: 4.949379143386279
+    T_rmse_K: 0.568479719166945
+    peak_error_K: -0.8637043361036518
+    rise_meas_K: 3.5799999999999983
+  - file: 25C_Mixed2.csv.gz
+    ambient_C: 24.92
+    V_rmse_mV: 3.0897265007400256
+    T_rmse_K: 0.27879306104992607
+    peak_error_K: -0.34700885911558643
+    rise_meas_K: 0.9499999999999993
+  - file: 25C_Mixed3.csv.gz
+    ambient_C: 23.24
+    V_rmse_mV: 3.1803043559545405
+    T_rmse_K: 0.41218060369718007
+    peak_error_K: -0.7739701403018451
+    rise_meas_K: 2.0
+  - file: 25C_Mixed4.csv.gz
+    ambient_C: 23.13
+    V_rmse_mV: 3.5200978841239303
+    T_rmse_K: 0.39728736219002564
+    peak_error_K: -0.5561106584342355
+    rise_meas_K: 1.7900000000000027
+  - file: 25C_Mixed5.csv.gz
+    ambient_C: 23.03
+    V_rmse_mV: 3.955251494646453
+    T_rmse_K: 0.40193656665783756
+    peak_error_K: -0.6309044080089024
+    rise_meas_K: 1.8900000000000006
+  - file: 25C_Mixed6.csv.gz
+    ambient_C: 22.87
+    V_rmse_mV: 4.345092545487143
+    T_rmse_K: 0.36321888322020673
+    peak_error_K: -0.6286457250313227
+    rise_meas_K: 2.3699999999999974
+  - file: 25C_Mixed7.csv.gz
+    ambient_C: 22.98
+    V_rmse_mV: 4.191682592270977
+    T_rmse_K: 0.4366279560851384
+    peak_error_K: -0.7470390272234688
+    rise_meas_K: 2.5700000000000003
+  - file: 25C_Mixed8.csv.gz
+    ambient_C: 22.98
+    V_rmse_mV: 4.431759835283712
+    T_rmse_K: 0.30525557162532574
+    peak_error_K: -0.8914463433041782
+    rise_meas_K: 2.3599999999999994
+  - file: 10C_1C_discharge_2.csv.gz
+    ambient_C: 10.02
+    V_rmse_mV: 24.06032543675053
+    T_rmse_K: 3.0954610573101133
+    peak_error_K: 4.065063223463612
+    rise_meas_K: 3.6500000000000004
+  - file: 10C_0p5C_discharge.csv.gz
+    ambient_C: 9.31
+    V_rmse_mV: 14.62934729064516
+    T_rmse_K: 1.0592970557282033
+    peak_error_K: 2.1066003809173495
+    rise_meas_K: 2.1500000000000004
+  - file: 10C_2C_discharge.csv.gz
+    ambient_C: 10.42
+    V_rmse_mV: 32.471781583832794
+    T_rmse_K: 4.03085895752113
+    peak_error_K: 6.288001451172619
+    rise_meas_K: 6.299999999999999
+  - file: 10C_UDDS.csv.gz
+    ambient_C: 10.36
+    V_rmse_mV: 6.580675397491417
+    T_rmse_K: 1.5436437992584364
+    peak_error_K: 1.1807044107079854
+    rise_meas_K: 0.05000000000000071
+  - file: 10C_HWFET.csv.gz
+    ambient_C: 10.42
+    V_rmse_mV: 10.322695102317898
+    T_rmse_K: 1.853980621591804
+    peak_error_K: 2.506055314575274
+    rise_meas_K: 0.09999999999999964
+  - file: 10C_LA92.csv.gz
+    ambient_C: 10.32
+    V_rmse_mV: 7.826348316155012
+    T_rmse_K: 2.02136010168228
+    peak_error_K: 1.7270310808798417
+    rise_meas_K: -0.009999999999999787
+  - file: 10C_US06.csv.gz
+    ambient_C: 10.41
+    V_rmse_mV: 21.287809714934657
+    T_rmse_K: 3.3573100812976207
+    peak_error_K: 4.480733375897417
+    rise_meas_K: 1.3699999999999992
+  - file: 10C_Mixed2.csv.gz
+    ambient_C: 10.36
+    V_rmse_mV: 10.362502439777996
+    T_rmse_K: 2.2548350000460395
+    peak_error_K: 2.044887677504276
+    rise_meas_K: 0.5800000000000001
+  - file: 10C_Mixed3.csv.gz
+    ambient_C: 10.17
+    V_rmse_mV: 10.983266323781232
+    T_rmse_K: 1.9931031479068824
+    peak_error_K: 2.142150976008173
+    rise_meas_K: 0.4499999999999993
+  - file: 10C_Mixed4.csv.gz
+    ambient_C: 10.52
+    V_rmse_mV: 11.647107285219025
+    T_rmse_K: 2.2824586798680158
+    peak_error_K: 2.857224201316935
+    rise_meas_K: -0.10999999999999943
+  - file: 10C_Mixed5.csv.gz
+    ambient_C: 10.36
+    V_rmse_mV: 11.057890174881617
+    T_rmse_K: 2.16087353145684
+    peak_error_K: 2.2342024698803424
+    rise_meas_K: 0.47000000000000064
+  - file: 10C_Mixed6.csv.gz
+    ambient_C: 10.53
+    V_rmse_mV: 12.568938389084535
+    T_rmse_K: 2.309965837033195
+    peak_error_K: 2.8944802799137683
+    rise_meas_K: 0.20000000000000107
+  - file: 10C_Mixed7.csv.gz
+    ambient_C: 10.53
+    V_rmse_mV: 13.218495647211304
+    T_rmse_K: 2.2801837651430836
+    peak_error_K: 2.964251508040036
+    rise_meas_K: 0.7200000000000006
+  - file: 10C_Mixed8.csv.gz
+    ambient_C: 10.51
+    V_rmse_mV: 12.009064470959292
+    T_rmse_K: 2.3503680740413557
+    peak_error_K: 2.6284292275319316
+    rise_meas_K: 0.5299999999999994
+  - file: 0C_1C_discharge_2.csv.gz
+    ambient_C: 0.16
+    V_rmse_mV: 50.634664117283506
+    T_rmse_K: 4.730435620748711
+    peak_error_K: 6.478188995504315
+    rise_meas_K: 4.82
+  - file: 0C_0p5C_discharge.csv.gz
+    ambient_C: -0.48
+    V_rmse_mV: 37.356261730781256
+    T_rmse_K: 1.7071720792308782
+    peak_error_K: 3.336800139678069
+    rise_meas_K: 3.55
+  - file: 0C_2C_discharge.csv.gz
+    ambient_C: -0.32
+    V_rmse_mV: 55.11062380808545
+    T_rmse_K: 6.034854399398109
+    peak_error_K: 9.60144079456531
+    rise_meas_K: 8.8
+  - file: 0C_UDDS.csv.gz
+    ambient_C: -0.85
+    V_rmse_mV: 19.31208322007743
+    T_rmse_K: 14.724740375524155
+    peak_error_K: -22.469068873327398
+    rise_meas_K: 24.8
+  - file: 0C_HWFET.csv.gz
+    ambient_C: -0.58
+    V_rmse_mV: 41.21630789532016
+    T_rmse_K: 16.355077910596005
+    peak_error_K: -20.46790089255933
+    rise_meas_K: 24.959999999999997
+  - file: 0C_LA92.csv.gz
+    ambient_C: 0.21
+    V_rmse_mV: 18.539766780954135
+    T_rmse_K: 14.85747406223883
+    peak_error_K: -20.864428679660374
+    rise_meas_K: 23.74
+  - file: 0C_US06.csv.gz
+    ambient_C: 0.64
+    V_rmse_mV: 43.83797161658526
+    T_rmse_K: 11.867902471180695
+    peak_error_K: -16.10938343825087
+    rise_meas_K: 24.37
+  - file: 0C_Mixed3.csv.gz
+    ambient_C: 0.53
+    V_rmse_mV: 26.94322102722512
+    T_rmse_K: 3.013380790212738
+    peak_error_K: 3.276595556355121
+    rise_meas_K: 0.53
+  - file: 0C_Mixed4.csv.gz
+    ambient_C: 0.74
+    V_rmse_mV: 27.485774960750156
+    T_rmse_K: 2.982774498961408
+    peak_error_K: 4.271655700268299
+    rise_meas_K: 0.32000000000000006
+  - file: 0C_Mixed5.csv.gz
+    ambient_C: 0.58
+    V_rmse_mV: 26.47812064144743
+    T_rmse_K: 3.1358871425252506
+    peak_error_K: 3.694835193051649
+    rise_meas_K: 0.9
+  - file: 0C_Mixed6.csv.gz
+    ambient_C: 0.74
+    V_rmse_mV: 25.9520328183826
+    T_rmse_K: 3.001353390823076
+    peak_error_K: 4.3569585126184505
+    rise_meas_K: 0.20999999999999996
+  - file: 0C_Mixed7.csv.gz
+    ambient_C: 0.64
+    V_rmse_mV: 29.207328685604406
+    T_rmse_K: 3.0533730362591713
+    peak_error_K: 3.9704912029967203
+    rise_meas_K: 0.20999999999999996
+  - file: 0C_Mixed8.csv.gz
+    ambient_C: 0.75
+    V_rmse_mV: 25.6299344764893
+    T_rmse_K: 3.0095001818640403
+    peak_error_K: 4.343551968780252
+    rise_meas_K: 1.9
+  - file: m10C_1C_discharge_2.csv.gz
+    ambient_C: -9.33
+    V_rmse_mV: 117.8607102430973
+    T_rmse_K: 6.824005021534618
+    peak_error_K: 8.158861058850231
+    rise_meas_K: 5.611658905704307
+  - file: m10C_0p5C_discharge.csv.gz
+    ambient_C: -10.18
+    V_rmse_mV: 75.21828821280836
+    T_rmse_K: 4.546008218465644
+    peak_error_K: 6.953087270514032
+    rise_meas_K: 3.3999999999999995
+  - file: m10C_2C_discharge.csv.gz
+    ambient_C: -12.88
+    V_rmse_mV: 133.37511239596867
+    T_rmse_K: 9.448558892776648
+    peak_error_K: 12.922259204155994
+    rise_meas_K: 11.3
+  - file: m10C_UDDS.csv.gz
+    ambient_C: -12.14
+    V_rmse_mV: 49.55447858050958
+    T_rmse_K: 1.854489003206716
+    peak_error_K: 2.7294351641524432
+    rise_meas_K: 3.0200000000000014
+  - file: m10C_HWFET.csv.gz
+    ambient_C: -9.0
+    V_rmse_mV: 74.18185111046552
+    T_rmse_K: 4.762141765636908
+    peak_error_K: 6.109034911425742
+    rise_meas_K: 1.37
+  - file: m10C_LA92.csv.gz
+    ambient_C: -8.8
+    V_rmse_mV: 62.30314683565726
+    T_rmse_K: 5.461883061788217
+    peak_error_K: 6.49312554948664
+    rise_meas_K: 1.0600000000000005
+  - file: m10C_US06.csv.gz
+    ambient_C: -8.95
+    V_rmse_mV: 97.61039110022169
+    T_rmse_K: 7.013295205304124
+    peak_error_K: 8.27565768332941
+    rise_meas_K: 3.969999999999999
+  - file: m10C_Mixed2.csv.gz
+    ambient_C: -9.01
+    V_rmse_mV: 67.47286432374902
+    T_rmse_K: 5.3201854297293005
+    peak_error_K: 6.0312563108575565
+    rise_meas_K: 2.12
+  - file: m10C_Mixed3.csv.gz
+    ambient_C: -8.96
+    V_rmse_mV: 69.4314219226723
+    T_rmse_K: 5.5658037548042705
+    peak_error_K: 5.9325301868926275
+    rise_meas_K: 2.3900000000000006
+  - file: m10C_Mixed4.csv.gz
+    ambient_C: -9.06
+    V_rmse_mV: 65.36572951756962
+    T_rmse_K: 5.2261262363414716
+    peak_error_K: 5.951633868198492
+    rise_meas_K: 2.49
+  - file: m10C_Mixed6.csv.gz
+    ambient_C: -8.96
+    V_rmse_mV: 71.41657173751682
+    T_rmse_K: 5.3507957991566295
+    peak_error_K: 6.011490444100309
+    rise_meas_K: 1.8600000000000012
+  - file: m10C_Mixed7.csv.gz
+    ambient_C: -9.06
+    V_rmse_mV: 74.5527232686968
+    T_rmse_K: 5.397614980932556
+    peak_error_K: 6.057984060579376
+    rise_meas_K: 1.4300000000000006
+  - file: m10C_Mixed8.csv.gz
+    ambient_C: -8.85
+    V_rmse_mV: 70.98259181556588
+    T_rmse_K: 5.196634229720938
+    peak_error_K: 6.001932763120035
+    rise_meas_K: 1.0099999999999998
+  - file: m20C_0p5C_discharge.csv.gz
+    ambient_C: -20.61
+    V_rmse_mV: .nan
+    T_rmse_K: 3.0844421075964568
+    peak_error_K: 5.489947154390274
+    rise_meas_K: 5.24
+state_of_charge_anchors:
+  pulses at 25 degC: 95.1% from the voltage at the end of the settled 60-minute rest at 2.55 h
+  steps at 25 degC: 95.1% from the voltage at the end of the settled 60-minute rest at 2.55 h
+  discharge 1 at 25 degC: 100.0% at the start, as given
+  cycle 1 at 25 degC: 100.0% at the start, as given
+  pulses at 40 degC: 95.0% from the voltage at the end of the settled 60-minute rest at 2.43 h
+  steps at 40 degC: 95.0% from the voltage at the end of the settled 60-minute rest at 2.43 h
+  discharge 1 at 40 degC: 100.0% at the start, as given
+  cycle 1 at 40 degC: 100.0% at the start, as given
+  pulses at 10 degC: 100.0% from the voltage at the end of the settled 131-minute rest at 2.20 h
+  steps at 10 degC: 100.0% from the voltage at the end of the settled 131-minute rest at 2.20 h
+  discharge 1 at 10 degC: 100.0% at the start, as given
+  cycle 1 at 10 degC: 100.0% at the start, as given
+  pulses at 0 degC: 100.0% from the voltage at the end of the settled 284-minute rest at 4.74 h
+  steps at 0 degC: 100.0% from the voltage at the end of the settled 284-minute rest at 4.74 h
+  discharge 1 at 0 degC: 100.0% at the start, as given
+  cycle 1 at 0 degC: 100.0% at the start, as given
+  pulses at -10 degC: 96.9% from the voltage at the end of the settled 235-minute rest at 3.93 h
+  steps at -10 degC: 96.9% from the voltage at the end of the settled 235-minute rest at 3.93 h
+  discharge 1 at -10 degC: 100.0% at the start, as given
+  cycle 1 at -10 degC: 100.0% at the start, as given
+data_warnings:
+- 'Each test is replayed at the cell''s volume-average temperature: the logged surface plus 0.10 K per watt of the
+  model''s heat, settling over 14 s (from the cell''s size and radial conductivity), as studies run it.'
+- 'excess polarisation (v0.6.17) fitted on 14 long tests and slow charges to the cut-off: 2.2 -> 1.4 mV RMS on them'
+- 'the slow charge and discharge differ by about 19 mV beyond their drops (hysteresis): the curve follows the discharge,
+  as the library''s does'
+- the middle branch's time constant (tau_m) set by the long tests at 38, 9, -0, -10 degC, where they fit better
+  that way and the pulses still fit (elsewhere by the pulses)
+- 'the split between the branches is not pinned by these tests at 24 degC (Rm_25C, tau_m, tau_d); 9 degC (gamma,
+  Rm_25C); -10 degC (I0_25C, tau_ct, Rm_25C, tau_d): those values sit at the edge of their ranges. The voltage and
+  the 10 s DC resistance are fitted; take the branch values one by one with care (a pulse test pins them)'
+- '04-17-19_02.24 773_C20DisCh_25degC_Turnigy_Graphene.mat: 2 rows with a repeated time were dropped'
+- '04-15-19_17.42 773_HPPC_25degC_Turnigy_Graphene.mat: 286 rows with a repeated time were dropped'
+- '04-15-19_17.42 773_HPPC_25degC_Turnigy_Graphene.mat: the charge counter and the logged current disagree by +58%
+  over the logged parts; the counter is used only across gaps and steps'
+- '04-15-19_17.42 773_HPPC_25degC_Turnigy_Graphene.mat: 49 gaps in the record (longest 5 min 37 s at 14 h 23 min):
+  no current is logged across them'
+- '04-15-19_17.42 773_HPPC_25degC_Turnigy_Graphene.mat: the tester''s charge counter shows 3.842 Ah moved during
+  49 of those gaps, current the record does not log: it is counted, as unlogged parts'
+- '04-15-19_17.42 773_HPPC_25degC_Turnigy_Graphene.mat: 286 rows with a repeated time were dropped'
+- '04-15-19_17.42 773_HPPC_25degC_Turnigy_Graphene.mat: the charge counter and the logged current disagree by +58%
+  over the logged parts; the counter is used only across gaps and steps'
+- '04-15-19_17.42 773_HPPC_25degC_Turnigy_Graphene.mat: 49 gaps in the record (longest 5 min 37 s at 14 h 23 min):
+  no current is logged across them'
+- '04-15-19_17.42 773_HPPC_25degC_Turnigy_Graphene.mat: the tester''s charge counter shows 3.842 Ah moved during
+  49 of those gaps, current the record does not log: it is counted, as unlogged parts'
+- '04-03-19_17.28 761_HPPC_40degC_Turnigy_Graphene.mat: 316 rows with a repeated time were dropped'
+- '04-03-19_17.28 761_HPPC_40degC_Turnigy_Graphene.mat: the charge counter and the logged current disagree by +29%
+  over the logged parts; the counter is used only across gaps and steps'
+- '04-03-19_17.28 761_HPPC_40degC_Turnigy_Graphene.mat: 48 gaps in the record (longest 5 min 04 s at 8 h 50 min):
+  no current is logged across them'
+- '04-03-19_17.28 761_HPPC_40degC_Turnigy_Graphene.mat: the tester''s charge counter shows 8.431 Ah moved during
+  48 of those gaps, current the record does not log: it is counted, as unlogged parts'
+- '04-03-19_17.28 761_HPPC_40degC_Turnigy_Graphene.mat: 316 rows with a repeated time were dropped'
+- '04-03-19_17.28 761_HPPC_40degC_Turnigy_Graphene.mat: the charge counter and the logged current disagree by +29%
+  over the logged parts; the counter is used only across gaps and steps'
+- '04-03-19_17.28 761_HPPC_40degC_Turnigy_Graphene.mat: 48 gaps in the record (longest 5 min 04 s at 8 h 50 min):
+  no current is logged across them'
+- '04-03-19_17.28 761_HPPC_40degC_Turnigy_Graphene.mat: the tester''s charge counter shows 8.431 Ah moved during
+  48 of those gaps, current the record does not log: it is counted, as unlogged parts'
+- '05-17-19_17.50 800_HPPC_10degC_Turnigy_Graphene.mat: 300 rows with a repeated time were dropped'
+- '05-17-19_17.50 800_HPPC_10degC_Turnigy_Graphene.mat: the charge counter and the logged current disagree by +67%
+  over the logged parts; the counter is used only across gaps and steps'
+- '05-17-19_17.50 800_HPPC_10degC_Turnigy_Graphene.mat: 46 gaps in the record (longest 2 min 15 s at 12 h 30 min):
+  no current is logged across them'
+- '05-17-19_17.50 800_HPPC_10degC_Turnigy_Graphene.mat: the tester''s charge counter shows 2.828 Ah moved during
+  46 of those gaps, current the record does not log: it is counted, as unlogged parts'
+- '05-17-19_17.50 800_HPPC_10degC_Turnigy_Graphene.mat: 300 rows with a repeated time were dropped'
+- '05-17-19_17.50 800_HPPC_10degC_Turnigy_Graphene.mat: the charge counter and the logged current disagree by +67%
+  over the logged parts; the counter is used only across gaps and steps'
+- '05-17-19_17.50 800_HPPC_10degC_Turnigy_Graphene.mat: 46 gaps in the record (longest 2 min 15 s at 12 h 30 min):
+  no current is logged across them'
+- '05-17-19_17.50 800_HPPC_10degC_Turnigy_Graphene.mat: the tester''s charge counter shows 2.828 Ah moved during
+  46 of those gaps, current the record does not log: it is counted, as unlogged parts'
+- '05-28-19_19.07 815_HPPC_0degC_Turnigy_Graphene.mat: 271 rows with a repeated time were dropped'
+- '05-28-19_19.07 815_HPPC_0degC_Turnigy_Graphene.mat: 10 gaps in the record (longest 1 min 07 s at 30 h 18 min):
+  no current is logged across them'
+- '05-28-19_19.07 815_HPPC_0degC_Turnigy_Graphene.mat: the tester''s charge counter shows 4.880 Ah moved during
+  10 of those gaps, current the record does not log: it is counted, as unlogged parts'
+- '05-28-19_19.07 815_HPPC_0degC_Turnigy_Graphene.mat: 271 rows with a repeated time were dropped'
+- '05-28-19_19.07 815_HPPC_0degC_Turnigy_Graphene.mat: 10 gaps in the record (longest 1 min 07 s at 30 h 18 min):
+  no current is logged across them'
+- '05-28-19_19.07 815_HPPC_0degC_Turnigy_Graphene.mat: the tester''s charge counter shows 4.880 Ah moved during
+  10 of those gaps, current the record does not log: it is counted, as unlogged parts'
+- '06-14-19_17.43 848_HPPC_-10degC_Turnigy_Graphene.mat: 250 rows with a repeated time were dropped'
+- '06-14-19_17.43 848_HPPC_-10degC_Turnigy_Graphene.mat: the charge counter and the logged current disagree by +45%
+  over the logged parts; the counter is used only across gaps and steps'
+- '06-14-19_17.43 848_HPPC_-10degC_Turnigy_Graphene.mat: 50 gaps in the record (longest 26 min 49 s at 30 h 03 min):
+  no current is logged across them'
+- '06-14-19_17.43 848_HPPC_-10degC_Turnigy_Graphene.mat: the tester''s charge counter shows 6.591 Ah moved during
+  49 of those gaps, current the record does not log: it is counted, as unlogged parts'
+- '06-14-19_17.43 848_HPPC_-10degC_Turnigy_Graphene.mat: 250 rows with a repeated time were dropped'
+- '06-14-19_17.43 848_HPPC_-10degC_Turnigy_Graphene.mat: the charge counter and the logged current disagree by +45%
+  over the logged parts; the counter is used only across gaps and steps'
+- '06-14-19_17.43 848_HPPC_-10degC_Turnigy_Graphene.mat: 50 gaps in the record (longest 26 min 49 s at 30 h 03 min):
+  no current is logged across them'
+- '06-14-19_17.43 848_HPPC_-10degC_Turnigy_Graphene.mat: the tester''s charge counter shows 6.591 Ah moved during
+  49 of those gaps, current the record does not log: it is counted, as unlogged parts'
+- '25C_0p5C_discharge.csv.gz: could not tell the current''s sign from the voltage (the voltage agreed one way at
+  only 2 of 3 checks: 1 current starting, 1 current stopping, 1 steady current); taken as + = discharge'
+- 'm10C_LA92.csv.gz: could not tell the current''s sign from the voltage (the voltage agreed one way at only 794
+  of 1032 checks: 515 current starting, 517 current stopping); taken as + = discharge'
+provenance:
+  packtherm: 0.6.21
+  fitted_at: '2026-11-30T23:05:05+00:00'
+  settings:
+    pulse window: 5 s before each pulse to 40 s after
+    kinetics fitted on: pulses at 20%-95% SOC, then the near-empty rise on all
+    temperature behaviour: Arrhenius laws fitted jointly over tests at -10, 0, 10, 25, 40 degC, each replayed at
+      its measured cell temperature; the time constants, gamma and soc_b do not change with temperature, as in PackTherm's
+      model
+    uncertainty: '95% ranges counting each pulse and step as one piece of evidence (cluster-robust): they show how
+      far the tests disagree, not a guarantee; a value the tests barely touch is flagged'
+    test rig: '2.0 W/(m2 K), calibrated on 25C_1C_discharge_1.csv.gz, 25C_Mixed1.csv.gz with the heat from their
+      measured voltage (1.03 K RMS there); h at the edge of 2 to 200 W/(m2 K): check the tests'
+  inputs:
+  - role: slow
+    file: 04-17-19_02.24 773_C20DisCh_25degC_Turnigy_Graphene.mat
+    sha256: 562ccbe96bc8ba486f87e4aa552859f14038e6f32b848029ecc378499118630f
+    samples: 2422
+    duration_h: 40.34
+    conversions:
+    - 'current sign flipped to + = discharge (the voltage agreed at 5 of 5 checks: 1 current starting, 2 current
+      stopping, 2 steady current)'
+  - role: slow
+    file: 04-05-19_06.00 761_C20DisCh_40degC_Turnigy_Graphene.mat
+    sha256: dadfd3d4d77760d8873cc4de37e69cd942b4676a34dcefd1693ce261671625cb
+    samples: 2444
+    duration_h: 40.69
+    conversions:
+    - 'current sign flipped to + = discharge (the voltage agreed at 5 of 5 checks: 1 current starting, 2 current
+      stopping, 2 steady current)'
+  - role: slow
+    file: 05-19-19_00.46 800_C20DisCh_10degC_Turnigy_Graphene.mat
+    sha256: 46a5e5c6f1860b99ce3e585ec36f6b92077f85320346dc61a6861f203f6d5b90
+    samples: 2408
+    duration_h: 40.09
+    conversions:
+    - 'current sign flipped to + = discharge (the voltage agreed at 4 of 4 checks: 1 current starting, 2 current
+      stopping, 1 steady current)'
+  - role: slow
+    file: 05-31-19_14.29 820_C20DisCh_0degC_Turnigy_Graphene.mat
+    sha256: 03e84d23c8b0f76c69a2094f03c08953f5226b0934a836c8d3d346c88ab6896c
+    samples: 2378
+    duration_h: 39.59
+    conversions:
+    - 'current sign flipped to + = discharge (the voltage agreed at 4 of 4 checks: 1 current starting, 2 current
+      stopping, 1 steady current)'
+  - role: slow
+    file: 06-16-19_00.30 848_C20DisCh_-10degC_Turnigy_Graphene.mat
+    sha256: af7164895482c4b52be169c3962438de94e7b770b2848ce98b4a10e00dd25f57
+    samples: 2325
+    duration_h: 38.72
+    conversions:
+    - 'current sign flipped to + = discharge (the voltage agreed at 4 of 4 checks: 1 current starting, 2 current
+      stopping, 1 steady current)'
+  - role: pulses
+    file: 04-15-19_17.42 773_HPPC_25degC_Turnigy_Graphene.mat
+    sha256: 76fe540364dcad0b495e26ea393b34a040aef3666fd8204edcd32a2cc45060f3
+    samples: 51278
+    duration_h: 32.69
+    conversions:
+    - current sign flipped to + = discharge (voltage rose with the current at 95% of 249 jumps)
+  - role: pulses
+    file: 04-03-19_17.28 761_HPPC_40degC_Turnigy_Graphene.mat
+    sha256: 4c5ab5c2864e640f66006d9969fe5b858f46bf98040a01bde4e6aee1ea4025ed
+    samples: 51459
+    duration_h: 36.51
+    conversions:
+    - current sign flipped to + = discharge (voltage rose with the current at 98% of 245 jumps)
+  - role: pulses
+    file: 05-17-19_17.50 800_HPPC_10degC_Turnigy_Graphene.mat
+    sha256: 662437cdbb6d692cd65e21863e002698a5a1083e64425e05efb2e4810562ed74
+    samples: 50576
+    duration_h: 30.92
+    conversions:
+    - current sign flipped to + = discharge (voltage rose with the current at 98% of 285 jumps)
+  - role: pulses
+    file: 05-28-19_19.07 815_HPPC_0degC_Turnigy_Graphene.mat
+    sha256: bdac065ae31b960a12a986c17ab2893bfb740453ba021db4ce3c3c5827ad9fb8
+    samples: 52634
+    duration_h: 60.31
+    conversions:
+    - current sign flipped to + = discharge (voltage rose with the current at 97% of 291 jumps)
+  - role: pulses
+    file: 06-14-19_17.43 848_HPPC_-10degC_Turnigy_Graphene.mat
+    sha256: 0a001331f8caff5c1562ce0e34c04169e0e254761d386def458e80dfe5568788
+    samples: 46099
+    duration_h: 30.76
+    conversions:
+    - current sign flipped to + = discharge (voltage rose with the current at 96% of 271 jumps)
+  - role: steps
+    file: 04-15-19_17.42 773_HPPC_25degC_Turnigy_Graphene.mat
+    sha256: 76fe540364dcad0b495e26ea393b34a040aef3666fd8204edcd32a2cc45060f3
+    samples: 51278
+    duration_h: 32.69
+    conversions:
+    - current sign flipped to + = discharge (voltage rose with the current at 95% of 249 jumps)
+  - role: steps
+    file: 04-03-19_17.28 761_HPPC_40degC_Turnigy_Graphene.mat
+    sha256: 4c5ab5c2864e640f66006d9969fe5b858f46bf98040a01bde4e6aee1ea4025ed
+    samples: 51459
+    duration_h: 36.51
+    conversions:
+    - current sign flipped to + = discharge (voltage rose with the current at 98% of 245 jumps)
+  - role: steps
+    file: 05-17-19_17.50 800_HPPC_10degC_Turnigy_Graphene.mat
+    sha256: 662437cdbb6d692cd65e21863e002698a5a1083e64425e05efb2e4810562ed74
+    samples: 50576
+    duration_h: 30.92
+    conversions:
+    - current sign flipped to + = discharge (voltage rose with the current at 98% of 285 jumps)
+  - role: steps
+    file: 05-28-19_19.07 815_HPPC_0degC_Turnigy_Graphene.mat
+    sha256: bdac065ae31b960a12a986c17ab2893bfb740453ba021db4ce3c3c5827ad9fb8
+    samples: 52634
+    duration_h: 60.31
+    conversions:
+    - current sign flipped to + = discharge (voltage rose with the current at 97% of 291 jumps)
+  - role: steps
+    file: 06-14-19_17.43 848_HPPC_-10degC_Turnigy_Graphene.mat
+    sha256: 0a001331f8caff5c1562ce0e34c04169e0e254761d386def458e80dfe5568788
+    samples: 46099
+    duration_h: 30.76
+    conversions:
+    - current sign flipped to + = discharge (voltage rose with the current at 96% of 271 jumps)
+  - role: discharges
+    file: 25C_1C_discharge_1.csv.gz
+    sha256: 138a8eb783bc4539b99b8e3dcb32772e4c514a6024d07ae7db2d4a8cbeec7e1c
+  - role: discharges
+    file: 40C_1C_discharge_1.csv.gz
+    sha256: e27e41a47046da7d0278026dbb75e1a04c4dc63520fa5f0e9d957b2eda00ea72
+  - role: discharges
+    file: 10C_1C_discharge_1.csv.gz
+    sha256: d186b0dfa9b2c721860c0a9f2b00c026a4e86e3a2cfb4516352a0f29df3c404f
+  - role: discharges
+    file: 0C_1C_discharge_1.csv.gz
+    sha256: db144d4b8e21cb21ff438e27d9b3893296cc3075c609a64a758a7e42064d3758
+  - role: discharges
+    file: m10C_1C_discharge_1.csv.gz
+    sha256: 81f97007a65ce8b21ae42198fbb67ead47fb4d3fe650e9ef661e60f9977e1a4f
+  - role: cycles
+    file: 25C_Mixed1.csv.gz
+    sha256: 247fca17bbff8c221977b058b551ba0250bacfdf7ab3353e792ee0a7a706aed6
+  - role: cycles
+    file: 40C_Mixed1.csv.gz
+    sha256: ede1fecc4cd786c6315b014be1fa51a6d079cceba6e76e0d99340cd72ec78d64
+  - role: cycles
+    file: 10C_Mixed1.csv.gz
+    sha256: 4ee9902bb9d39e000462a214e4b375d73eaa54ed180c34c1e56d8aae43e8ebed
+  - role: cycles
+    file: 0C_Mixed1.csv.gz
+    sha256: b203da8d846c302a52b30812ca63c66cd35679b0dcd13ccc6ac541198f0ce340
+  - role: cycles
+    file: m10C_Mixed1.csv.gz
+    sha256: 508ea59100c4d40445ce89c7c00d7c76ffccea35f468aeba17faaa4bd0cfa353
+  - role: checks
+    file: 40C_1C_discharge_2.csv.gz
+    sha256: d8f06744ba251264622f3258006ce947334d819e64c29a757f0671233dc19487
+    samples: 4040
+    duration_h: 1.122
+  - role: checks
+    file: 40C_1C_discharge_3.csv.gz
+    sha256: 1c88f8303a752d42df58c8a6cbd55b4475bca7151675e1b1357b1842d128f5b5
+    samples: 4043
+    duration_h: 1.123
+  - role: checks
+    file: 40C_0p5C_discharge.csv.gz
+    sha256: 200b1045cc9f1180cb8522305363cadfad82b761e5754dfcae8c8a4241b0bb0a
+    samples: 6804
+    duration_h: 1.89
+  - role: checks
+    file: 40C_2C_discharge.csv.gz
+    sha256: d182bea4483c45e736680cd6056e307a300de30ae1ceb7e036adbe8afeac8c2a
+    samples: 1649
+    duration_h: 0.4578
+  - role: checks
+    file: 40C_UDDS.csv.gz
+    sha256: 05ba7cd3c9abb4300572e68e90e43d32175b50cd4b572de713e045c49b627d2d
+    samples: 29569
+    duration_h: 8.213
+  - role: checks
+    file: 40C_HWFET.csv.gz
+    sha256: 0b71d00b5185a25253d9c3c9f520dd085b428f11d47b917d7c04511962bb8678
+    samples: 9940
+    duration_h: 2.761
+  - role: checks
+    file: 40C_LA92.csv.gz
+    sha256: a696c9133b31314dcfa102e8d5a1f7a64cdc7c4ad7a511b21c1bc6cd75d714a1
+    samples: 14976
+    duration_h: 4.16
+  - role: checks
+    file: 40C_US06.csv.gz
+    sha256: b136783b0b27adf05635d4224dcc4f571a3725c892f033ff38261a25de607037
+    samples: 7443
+    duration_h: 2.067
+  - role: checks
+    file: 40C_Mixed2.csv.gz
+    sha256: 551b93451fba1caf292c10da9070648a821138e230fa175fd67d0b6386d3941b
+    samples: 15866
+    duration_h: 4.407
+  - role: checks
+    file: 40C_Mixed3.csv.gz
+    sha256: c4b4f15b6b4fe356ce572ad681c403bc4f5568bff255b591d56eded905514bcb
+    samples: 14071
+    duration_h: 3.908
+  - role: checks
+    file: 40C_Mixed4.csv.gz
+    sha256: d5542c6ca5eb46d995b32bcd30eab65ed4115c72fb7e7d3ee346834800c69f26
+    samples: 15119
+    duration_h: 4.199
+  - role: checks
+    file: 40C_Mixed5.csv.gz
+    sha256: 404fe3d0888b0e8e4c670da9cf938288947fa3d805625d384ce9b7a807d09d78
+    samples: 15109
+    duration_h: 4.197
+  - role: checks
+    file: 40C_Mixed6.csv.gz
+    sha256: 95b98d05e93ebaa361350852e2c358e5731d67a57a30624def3005111124d77f
+    samples: 14371
+    duration_h: 3.992
+  - role: checks
+    file: 40C_Mixed7.csv.gz
+    sha256: 6a6a9563b6af3e1c559d8d79ee5436ba6d253002a72cbd7b6b7bf4c5d1ac8de2
+    samples: 13762
+    duration_h: 3.822
+  - role: checks
+    file: 40C_Mixed8.csv.gz
+    sha256: cdff6cf7c890390f32b81b2c70c511fc740316e77bcf7a4097d7bffbdf09b449
+    samples: 15736
+    duration_h: 4.371
+  - role: checks
+    file: 25C_1C_discharge_2.csv.gz
+    sha256: 1b0982599a16fdab765c445a0f66756dc026628d7c69f8be8f9e5ad7ba5f62c4
+    samples: 4031
+    duration_h: 1.119
+  - role: checks
+    file: 25C_1C_discharge_3.csv.gz
+    sha256: cd05ddade872458cf1d977e1773cf316c1540ea17bec842eee9a6145a9769fc1
+    samples: 4035
+    duration_h: 1.121
+  - role: checks
+    file: 25C_0p5C_discharge.csv.gz
+    sha256: ca5172af300d3a0bda741b3f7a13151c1570e7e3e5fd418c8b2b2e2e23c2f20c
+    samples: 7617
+    duration_h: 2.116
+  - role: checks
+    file: 25C_2C_discharge.csv.gz
+    sha256: dd17aff80ffb7f72111545174fa75d7807723cfafeb8e74728b386fbfe7faa5a
+    samples: 1624
+    duration_h: 0.4508
+  - role: checks
+    file: 25C_UDDS.csv.gz
+    sha256: dacf3c555acf6aa90ca925d1959f490880400a240ba91c89201114c67e53d446
+    samples: 24036
+    duration_h: 6.676
+  - role: checks
+    file: 25C_HWFET.csv.gz
+    sha256: e444c89260b19376a336c0c5150d12faebaff37603745417a35bf80ea9d11b40
+    samples: 9841
+    duration_h: 2.733
+  - role: checks
+    file: 25C_LA92.csv.gz
+    sha256: ad82786db8a87e25710794ccbd9bf86daf70099e0af0b9dcd0d4781ea8aa84bc
+    samples: 14977
+    duration_h: 4.16
+  - role: checks
+    file: 25C_US06.csv.gz
+    sha256: 1e267467ee38787d1a5ce775c03d2fbda4642cd3358be2da21abce5690cbedfb
+    samples: 7402
+    duration_h: 2.056
+  - role: checks
+    file: 25C_Mixed2.csv.gz
+    sha256: 505eec5e983aaa9d371288a8e23c13d5e0ecc8a7d915f11e80fd5b19898122f0
+    samples: 5322
+    duration_h: 1.478
+  - role: checks
+    file: 25C_Mixed3.csv.gz
+    sha256: 05fe661dd03509782eb69a17962bf220b9697af41fcd56a4b59e9578db86f001
+    samples: 14021
+    duration_h: 3.894
+  - role: checks
+    file: 25C_Mixed4.csv.gz
+    sha256: 52bf9b17084b413023c10c9ff76034d29c445962398ba97959be45c397422215
+    samples: 15097
+    duration_h: 4.193
+  - role: checks
+    file: 25C_Mixed5.csv.gz
+    sha256: c8ed68942a052bec214aa04c0aa15b4f0e0eaf650601be81fb8c8d7323fa67e4
+    samples: 15010
+    duration_h: 4.169
+  - role: checks
+    file: 25C_Mixed6.csv.gz
+    sha256: 0816500a9e15807780e12f8c0caa455c349eab66db4257c9b57c435a244e090b
+    samples: 14333
+    duration_h: 3.981
+  - role: checks
+    file: 25C_Mixed7.csv.gz
+    sha256: 82d27f5e699b644b5cd62b20db458eeb62c7b32f16acc5dfe1337d8c104ce691
+    samples: 13737
+    duration_h: 3.816
+  - role: checks
+    file: 25C_Mixed8.csv.gz
+    sha256: 5aa98f69f12d218528711805bad9206db93903baf23e90919bf9afca8711a384
+    samples: 15659
+    duration_h: 4.349
+  - role: checks
+    file: 10C_1C_discharge_2.csv.gz
+    sha256: 0d969e466dfb7f680bb186801e11e131f269a510e698f399f63836183a6015da
+    samples: 3941
+    duration_h: 1.094
+  - role: checks
+    file: 10C_0p5C_discharge.csv.gz
+    sha256: efc91fc82620b03ee1665e676002a80149e79b0ee69bc40272cdf388ca3f17ee
+    samples: 6584
+    duration_h: 1.829
+  - role: checks
+    file: 10C_2C_discharge.csv.gz
+    sha256: 75315b112fd05441d5ff9e217a2fca12669708e28958ec1c5e331b1c58df06c1
+    samples: 1576
+    duration_h: 0.4375
+  - role: checks
+    file: 10C_UDDS.csv.gz
+    sha256: 0ed1b9d6e78d655ecf1fbe35a10303f36d58451f90fa7b521ef74bf01d94d786
+    samples: 28103
+    duration_h: 7.806
+  - role: checks
+    file: 10C_HWFET.csv.gz
+    sha256: 29569e5f250d4167fb537dd35f3f769d35ebb8e5ce85117cc1f04f0160808c77
+    samples: 9467
+    duration_h: 2.629
+  - role: checks
+    file: 10C_LA92.csv.gz
+    sha256: 38b55f282941a85f73633308e965a10690c79ad878e176b1e02f5de7bdc61c86
+    samples: 14977
+    duration_h: 4.16
+  - role: checks
+    file: 10C_US06.csv.gz
+    sha256: 856671d93c7027c634afa4f2fdb916ce40f2079b811eda2244f8294922312df0
+    samples: 7013
+    duration_h: 1.948
+  - role: checks
+    file: 10C_Mixed2.csv.gz
+    sha256: 3c0d0029081d7e1c99902154b0459b5cbdd6e9e294b0a13d4cd181bfc40ae7a7
+    samples: 15222
+    duration_h: 4.228
+  - role: checks
+    file: 10C_Mixed3.csv.gz
+    sha256: e35cea63949a1fca44191df81e88f7ed307d5932d275234697fe1d08a919791b
+    samples: 13682
+    duration_h: 3.8
+  - role: checks
+    file: 10C_Mixed4.csv.gz
+    sha256: c7860e5ae653c6b6b276c6bdc1303f1b853c553392578d11685c551036bd45be
+    samples: 14057
+    duration_h: 3.904
+  - role: checks
+    file: 10C_Mixed5.csv.gz
+    sha256: cbd975332a930fadb90a035a64f3c31d4cf2df55167930763f2f8b523475a338
+    samples: 14330
+    duration_h: 3.98
+  - role: checks
+    file: 10C_Mixed6.csv.gz
+    sha256: 9b3cbc4c270b7e5a02e75852e713a3f5a410a52f05765255e7c5f3d155de00f7
+    samples: 14081
+    duration_h: 3.911
+  - role: checks
+    file: 10C_Mixed7.csv.gz
+    sha256: 8cfffbd0fa2a5c976383b0f2e9f13b9e6c4cbdd25538c85ee41414ae71f35f55
+    samples: 13307
+    duration_h: 3.696
+  - role: checks
+    file: 10C_Mixed8.csv.gz
+    sha256: acda96c986c04c70bfb91620de5a55f1fd8afb7090060d4078619a70a2374aff
+    samples: 14918
+    duration_h: 4.144
+  - role: checks
+    file: 0C_1C_discharge_2.csv.gz
+    sha256: ccbd77a8bee9d2a46dbc12a6d03db8d1dc3cc7cc54c4b923dace63237dc4451f
+    samples: 3781
+    duration_h: 1.05
+  - role: checks
+    file: 0C_0p5C_discharge.csv.gz
+    sha256: 85956fa8196f53fd904a3e53a0f5e344e7669bed3726e93532e5b08fd5925862
+    samples: 6369
+    duration_h: 1.769
+  - role: checks
+    file: 0C_2C_discharge.csv.gz
+    sha256: 6ad75ebb6f0f85d9ea61a82c6b7d687228bad4f41d51563cd34c47f97284e326
+    samples: 1506
+    duration_h: 0.4181
+  - role: checks
+    file: 0C_UDDS.csv.gz
+    sha256: 9ef8c2803a9d9496a868b13f2e906d08fa93d0c2a663b977285f45ce2fc786a8
+    samples: 26715
+    duration_h: 7.421
+  - role: checks
+    file: 0C_HWFET.csv.gz
+    sha256: a8f7b4aa24cec9ec946c3476c61e23d6976cc07b22aa79bb048307ba15d7cbe6
+    samples: 9232
+    duration_h: 2.564
+  - role: checks
+    file: 0C_LA92.csv.gz
+    sha256: 21d80619dac33c89208d62a2f210ba7c12b5f31bd4143e3df63f1e9912ceaa8c
+    samples: 14976
+    duration_h: 4.16
+  - role: checks
+    file: 0C_US06.csv.gz
+    sha256: fb0bbc399940998a1056b7f0b627cf77b502faa8f64e997ff28c997e977e4225
+    samples: 6846
+    duration_h: 1.901
+  - role: checks
+    file: 0C_Mixed3.csv.gz
+    sha256: 15ac282b9eb38fabfe80369f7a6a285a4828223ff023094c5385bb874767292b
+    samples: 13077
+    duration_h: 3.632
+  - role: checks
+    file: 0C_Mixed4.csv.gz
+    sha256: e2e0909aac6d7144d2f4d079291a26ba50331fec73407565adb863419abbc1d4
+    samples: 13070
+    duration_h: 3.63
+  - role: checks
+    file: 0C_Mixed5.csv.gz
+    sha256: 4e080311a95931f81bd87e4e269a157874fc7d814b89f6ba10a479cdadfa9de3
+    samples: 13213
+    duration_h: 3.67
+  - role: checks
+    file: 0C_Mixed6.csv.gz
+    sha256: a9109add72068227424ecbdd3fadb69fd4aa1a60af9cc56981c6478c0851a87b
+    samples: 13034
+    duration_h: 3.62
+  - role: checks
+    file: 0C_Mixed7.csv.gz
+    sha256: 1a1a3e49f0d7dac259ecd7984f3cf4813fc17ce201fe86b599a1991f696027ab
+    samples: 12961
+    duration_h: 3.6
+  - role: checks
+    file: 0C_Mixed8.csv.gz
+    sha256: a353f83789da0345a69056e0cddd48c067ebb584521f4275484b5ca0b20fe929
+    samples: 13109
+    duration_h: 3.641
+  - role: checks
+    file: m10C_1C_discharge_2.csv.gz
+    sha256: 30855ee4ed77bad8859d7bd1ce08baa13220410177155b804493e7e5a6103ce4
+    samples: 3436
+    duration_h: 0.9542
+  - role: checks
+    file: m10C_0p5C_discharge.csv.gz
+    sha256: 156ff2d1b35f6d0f910589257e20bff4bc3327b9e495fe4ae0287233070cb507
+    samples: 5790
+    duration_h: 1.608
+  - role: checks
+    file: m10C_2C_discharge.csv.gz
+    sha256: 066597747149cf51422ed4ae019db17cfc7f797f57990f85e2f074a5bbd2fda3
+    samples: 1350
+    duration_h: 0.3747
+  - role: checks
+    file: m10C_UDDS.csv.gz
+    sha256: fe27c158608cd5ef7094b05303f6083d7c3c8878dc1617d7f9e68b17695eb378
+    samples: 24001
+    duration_h: 6.667
+  - role: checks
+    file: m10C_HWFET.csv.gz
+    sha256: 37b331efa632249599aec2943d51de1564155ca61c7577262053f4db3e972b50
+    samples: 8116
+    duration_h: 2.254
+  - role: checks
+    file: m10C_LA92.csv.gz
+    sha256: 22bb174122b746bfdad6f8236c9cdfb6fadc7d7e72802abd8deaedd648ae3692
+    samples: 14635
+    duration_h: 4.065
+  - role: checks
+    file: m10C_US06.csv.gz
+    sha256: 277f923e7ddd959fa9318b2179034cbae9614e699542623f9be7d80ce12aafae
+    samples: 5822
+    duration_h: 1.617
+  - role: checks
+    file: m10C_Mixed2.csv.gz
+    sha256: fe39e1253bd544799113d30241bb712edde847037efaa2ba2e079ca0c34b927b
+    samples: 11945
+    duration_h: 3.318
+  - role: checks
+    file: m10C_Mixed3.csv.gz
+    sha256: a1d869b17018035969079f5e0fe4ffc2d075821e7817cbdee4eebdcde65d78dc
+    samples: 10511
+    duration_h: 2.919
+  - role: checks
+    file: m10C_Mixed4.csv.gz
+    sha256: 08df08b8c68d59e9f4f689a30c726ab040730a09169e70426a36ec7e43ae6d5d
+    samples: 11544
+    duration_h: 3.206
+  - role: checks
+    file: m10C_Mixed6.csv.gz
+    sha256: 3c2520d09d9628822f3aaf1fae3fdf71656e35c24a7307626e2d86e9eba18140
+    samples: 11524
+    duration_h: 3.201
+  - role: checks
+    file: m10C_Mixed7.csv.gz
+    sha256: f23a617e90449953e4ddec5c7fb27d61bedbec738b740a11786d6e2255bbd894
+    samples: 11021
+    duration_h: 3.061
+  - role: checks
+    file: m10C_Mixed8.csv.gz
+    sha256: 158ae20c5bb39cd3eb5493c9064005fe86df8d9ab15ea7803e8c92b7068a4eec
+    samples: 12230
+    duration_h: 3.397
+  - role: checks
+    file: m20C_0p5C_discharge.csv.gz
+    sha256: d708a0d2195d015bfc468bfa2fad2e25769b627bb4ef7f140185a93706c86d7d
+    samples: 3329
+    duration_h: 0.9244
+  dataset:
+    citation: P. Kollmeyer, Turnigy Graphene 5000mAh 65C Li-ion Battery Data, Mendeley Data v1 (2020), doi:10.17632/4fx8cjprxm.1
+    licence: CC BY 4.0

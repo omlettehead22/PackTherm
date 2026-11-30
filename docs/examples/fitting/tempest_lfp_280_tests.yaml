@@ -43,5 +43,7 @@ chamber_calibration:  # the rig: h from the 25 degC pulse test (fitted to)
 checks:
   # The 20 degC C/10 charge, held out: its hysteresis is predicted from the temperatures either side.
   - {file: "../../../validation/data/tempest_lfp_280/T20_C10_charge.csv.gz", start_soc: end, ambient_C: 20.0}
-excess_polarisation: true
+# v0.7.0: no excess branch. Fitted between rounds it went to its bounds (20 ohm at 400 kJ/mol), about 270
+# times stronger at 15 degC than at 25, and the fit broke below 20 % charge at 15 and 20 degC (errors of volts).
+excess_polarisation: false
 output: tempest_lfp_280_fitted.yaml
