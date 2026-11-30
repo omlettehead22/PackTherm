@@ -114,3 +114,27 @@ def test_m50_heat_check_claims():
     lo, hi = (m.ratio_circuit.min() - 1) * 100, (m.ratio_circuit.max() - 1) * 100
     assert f"within −{abs(lo):.0f} % to +{hi:.0f} %" in README
     assert f"up to {(m.ratio_lumped.max() - 1) * 100:.0f} % high" in README
+
+
+def test_pcm_page_tables_match_the_pcm_studies():
+    """docs/PCM.md (v0.6.21): every row of its study tables against the committed results."""
+    text = (ROOT / "docs" / "PCM.md").read_text(encoding="utf-8")
+    checked = 0
+    for section in re.split(r"^## ", text, flags=re.MULTILINE)[1:]:
+        m = re.search(r"\(examples/pcm/(module_m50_\S+_results\.json)\)", section)
+        if not m:
+            continue
+        rows = {r["design"]: r for r in json.loads((EX / "pcm" / m.group(1)).read_text(encoding="utf-8"))["designs"]}
+        for line in section.splitlines():
+            cells = [c.strip() for c in line.strip("|").split("|")]
+            if not line.startswith("| ") or cells[0] not in rows:
+                continue
+            r = rows[cells[0]]
+            assert _num(cells[1]) == pytest.approx(r["T_peak_C"], abs=0.051), cells[0]
+            if r["filler"] != "none":
+                assert _num(cells[2]) == pytest.approx(abs(r["pcm_dT_peak_K"]), abs=0.051), cells[0]
+                assert _num(cells[3]) == pytest.approx(100 * r["pcm_peak_liquid_fraction"], abs=0.51), cells[0]
+            assert _num(cells[-3]) == pytest.approx(r["mass_overhead_pct"], abs=0.051), cells[0]
+            assert cells[-1].startswith("yes") == bool(r["feasible"]), cells[0]
+            checked += 1
+    assert checked >= 40

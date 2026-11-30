@@ -56,6 +56,7 @@ How PackTherm grew from an MSc thesis model to a module design tool. Results on 
 | **v0.6.19** | NMC cold: three causes tested on the data; fits replayed at the volume-average temperature (the 30T's checks now agree with its studies); the HG2's minutes-scale cold loss, fitted between rounds (cold checks 16–23 % closer). Panasonic held back (today's code refits it worse at −10 °C than its v0.6.5 fit); short of the bar, shipped by choice |
 | **v0.6.19.1** | An opt-in branch for minutes (Rk, τ_k 120–1,000 s). Refitted with it, the NMC cells and the Panasonic left it at its floor in the cold; warm it helped, 0 and 40 °C slightly worse, so no shipped cell uses it. Time constants on a trend with temperature tried and not shipped |
 | **v0.6.20** | A brief for every section of the site, with "Learn more" for the engineering |
+| **v0.6.21** | PCM as its own section, each PCM design against the same cooling with air, re-freezing between peaks, and four PCM studies: more flow beats RT42 on a 35 °C road trip; RT31 suits 25 °C; RT42-EG replaces a chiller on a 30 °C climb (0.14 against 1.30 % of the energy moved); OM35 is still 21 % melted at the next peak |
 | **v0.6.13** | Battery life from NREL's BLAST-Lite ageing models: capacity left after 8 years of the duty once a day, parked at the ambient between; road trip at 35 °C 46–52 % sealed, 55–57 % for the cooled designs that pass |
 
 ## v0.3.1: single-cell design advisor

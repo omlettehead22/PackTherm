@@ -1,0 +1,16 @@
+# How much PCM, and which melting point? LG M50 pack on a 25 degC road trip with a
+# rapid charge, on a low-flow cold plate. Every PCM in the library is tried in 1, 2
+# and 4 mm gaps between the cans, against air in the same gaps. No chiller.
+packtherm_study: 1
+name: PCM sizing, 25 degC road trip
+cell: M50
+ambient_C: 25
+duty:
+  type: roadtrip
+  speed_kmh: 130
+design_space:
+  topologies: [bottom]
+  coolant_flows_g_s: [0.02]
+  chiller_C: []
+  fillers: [none, RT28HC, RT31, OM35, RT42, OM35-EG]
+  gaps_mm: [1, 2, 4]

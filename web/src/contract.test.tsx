@@ -29,6 +29,9 @@ describe("results files", () => {
   });
 });
 
+/** The "Every design" table (the PCM section, v0.6.21, has a table too). */
+const designTable = () => within(screen.getByRole("region", { name: "Every design" })).getByRole("table");
+
 describe("the results screen", () => {
   const show = (r: ResultsDoc) =>
     render(
@@ -46,7 +49,7 @@ describe("the results screen", () => {
     expect(screen.getByText(r.summary.duty, { exact: false })).toBeTruthy();
     const cards = within(screen.getByRole("region", { name: "Recommended designs" })).getAllByRole("article");
     expect(cards).toHaveLength(new Set(r.picks.map((p) => p.design)).size);
-    const table = screen.getByRole("table");
+    const table = designTable();
     expect(within(table).getAllByRole("row")).toHaveLength(r.designs.length + 1);
     expect(pickNumbers(r.designs, r.picks).size).toBe(cards.length);
     // v0.6.20: the results' sections are briefed too
@@ -59,13 +62,13 @@ describe("the results screen", () => {
     show(r);
     const user = userEvent.setup();
     await user.click(screen.getByRole("button", { name: /^Peak/ }));
-    const peaks = within(screen.getByRole("table"))
+    const peaks = within(designTable())
       .getAllByRole("row")
       .slice(1)
       .map((row) => Number(within(row).getAllByRole("cell")[0].textContent));
     expect(peaks).toEqual([...peaks].sort((a, b) => a - b));
     await user.click(screen.getByRole("radio", { name: /Meet the limits/ }));
-    expect(within(screen.getByRole("table")).getAllByRole("row")).toHaveLength(r.summary.feasible + 1);
+    expect(within(designTable()).getAllByRole("row")).toHaveLength(r.summary.feasible + 1);
   });
 
   it("labels fast-mode and user-defined-cell results", () => {
@@ -80,7 +83,17 @@ describe("the results screen", () => {
   it("says so when no design meets the limits", () => {
     const r = structuredClone(examples[2]);
     r.picks = [];
+    r.summary = { ...r.summary, feasible: 0, on_front: 0 };
     show(r);
     expect(screen.getByText(/No design meets the limits/)).toBeTruthy();
+  });
+
+  it("says when designs meet the limits but none survives the worst-case resistance (v0.6.21)", () => {
+    const r = structuredClone(examples[2]);
+    r.picks = [];
+    r.summary = { ...r.summary, feasible: 2, on_front: 0 };
+    show(r);
+    expect(screen.getByText(/2 designs meet the limits, but none still does/)).toBeTruthy();
+    expect(screen.queryByText(/No design meets the limits/)).toBeNull();
   });
 });

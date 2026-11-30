@@ -1,0 +1,17 @@
+# Does the PCM freeze again between peaks? LG M50 pack at 30 degC: three 10 min
+# peaks at 1C with 20 min rests between them. pcm_melted_at_restart in the results
+# says how much PCM was still melted when each next peak began. No chiller.
+packtherm_study: 1
+name: PCM between repeated peaks, 30 degC
+cell: M50
+ambient_C: 30
+duty:
+  type: segments
+  name: three peaks 1C
+  steps: [[600, 1.0], [1200, 0], [600, 1.0], [1200, 0], [600, 1.0]]
+  soc0: 0.95
+design_space:
+  topologies: [none, bottom]
+  # coolant_flows_g_s: the default, 0.02 and 0.05 g/s
+  chiller_C: []
+  fillers: [none, OM35, RT42, OM35-EG, RT42-EG]

@@ -1,0 +1,17 @@
+# Can PCM handle a peak without a chiller? LG M50 pack at 30 degC: a 30 min hard
+# climb at 1C (half the pack, about 60 kW), then a rest. Sealed modules, and a cold plate at two
+# flows with and without a 15 degC chiller, each with air or one of four PCMs in the gaps.
+packtherm_study: 1
+name: PCM instead of a chiller, 30 degC climb
+cell: M50
+ambient_C: 30
+duty:
+  type: segments
+  name: climb 1C 30 min
+  steps: [[1800, 1.0]]
+  soc0: 0.95
+design_space:
+  topologies: [none, bottom]
+  # coolant_flows_g_s: the default, 0.02 and 0.05 g/s
+  # chiller_C: the default, 15 degC (each design also runs without it)
+  fillers: [none, OM35, RT42, OM35-EG, RT42-EG]

@@ -7,6 +7,7 @@ import { fileStem, toYaml } from "../study";
 import { studyLink } from "../share";
 import type { Design, Pick, Results as ResultsDoc } from "../types";
 import { designsCsv, download, downloadBlob } from "./download";
+import { PcmResults } from "./PcmResults";
 import { SectionBrief } from "./SectionBrief";
 
 /** Where the results came from, which decides how they are downloaded and shared. */
@@ -85,10 +86,21 @@ export function Results({ source, results, onEdit, onNew }: Props) {
         </>
       ) : (
         <section className="notice notice--critical" role="status">
-          <p>
-            <strong>No design meets the limits.</strong> See the notes below for the closest one, and try more cooling,
-            a filler, or looser limits.
-          </p>
+          {s.feasible > 0 ? (
+            <p>
+              <strong>
+                {s.feasible} design{s.feasible === 1 ? " meets" : "s meet"} the limits, but none still does with the
+                cells' resistance at its worst case,
+              </strong>{" "}
+              so there is no pick. They are the filled points below. Try more cooling, a smaller worst-case resistance margin
+              (Advanced options), or looser limits.
+            </p>
+          ) : (
+            <p>
+              <strong>No design meets the limits.</strong> See the notes below for the closest one, and try more
+              cooling, a filler, or looser limits.
+            </p>
+          )}
         </section>
       )}
 
@@ -104,6 +116,8 @@ export function Results({ source, results, onEdit, onNew }: Props) {
           setActive={setActive}
         />
       </section>
+
+      <PcmResults designs={results.designs} ambientC={typeof results.study.ambient_C === "number" ? results.study.ambient_C : 25} />
 
       <DesignTable designs={results.designs} picks={results.picks} active={active} setActive={setActive} />
 

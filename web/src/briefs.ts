@@ -47,7 +47,15 @@ export const BRIEFS = {
     line: "Choose the cooling options to compare. PackTherm simulates every combination and checks each against your limits.",
     more: [
       "Cooling: none (sealed), forced air past the cells, a cold plate under them, or a ribbon tube wrapped along their sides with coolant inside. Flows are per cell. A chiller can cool the coolant below ambient, at the cost of its electricity.",
-      "Fillers sit between the cans. Air is light but insulates. Phase-change material (PCM) melts at a set temperature and soaks up heat while it does, flattening short peaks, at the cost of mass; versions with expanded graphite (-EG) carry heat much better. Gaps and packing set how far apart the cells sit.",
+      "Packing sets how the cells are laid out: hex packs them tighter than square. What fills the gaps between the cans, and how wide they are, is set in the next section.",
+    ],
+  },
+  pcm: {
+    line: "Choose what fills the gaps between the cans: air, or a phase-change material (PCM) that melts and soaks up heat.",
+    more: [
+      "A PCM is a wax that melts over a narrow range of temperatures. While it melts it takes in heat without getting hotter, so a short peak (a fast charge, a hill climb) is flattened. Once it has all melted it stops helping, and it has to freeze again, giving its heat back, before the next peak.",
+      "Pick a melting point a few degrees above where the cells sit between peaks, and below your peak limit. Wider gaps hold more PCM (more heat soaked up) but add mass. Plain wax conducts heat poorly; the -EG versions, with expanded graphite, carry heat about 20 times better but store about 14 % less.",
+      "Each PCM design is compared in the results with the same cooling without it, so you can see what the PCM adds.",
     ],
   },
   advanced: {
@@ -80,6 +88,13 @@ export const BRIEFS = {
     line: "Every design with its numbers. Sort by any column, or choose a row to find it on the chart.",
     more: [
       "Peak is the hottest any cell gets; in-cell spread is the largest difference inside a cell; cell to cell, between the hottest and coolest cells at the same moment; ready again, the time to recover. A design that fails says which limit it missed.",
+    ],
+  },
+  pcm_results: {
+    line: "What the phase-change material adds: each PCM design against the same cooling with air in the gaps.",
+    more: [
+      "Each row compares a PCM design with its twin: the same cooling, flow, chiller and gap, with air instead of PCM. So the difference is the PCM itself: how much lower the peak is, how much of the PCM melted, how much longer the pack takes to be ready again (the PCM has to freeze again), and the mass it adds.",
+      "If a PCM never melts, its melting point is too high for this duty. If it melts right through, it ran out before the peak ended: more of it (a wider gap) or a higher melting point would hold out longer. Air cooling flows through the gaps, so it has no PCM twin.",
     ],
   },
   notes: {

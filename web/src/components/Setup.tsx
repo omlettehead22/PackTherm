@@ -8,6 +8,7 @@ import { CHOICE_LABELS } from "../labels";
 import { formFromStudy, studyFromForm, toYaml, fileStem, type FormState, type Values } from "../study";
 import type { Json, LibraryCell, Limits, Schema, Study, StudyCheck } from "../types";
 import { CellPicker } from "./CellPicker";
+import { PcmSection } from "./PcmSection";
 import { SectionBrief } from "./SectionBrief";
 import { download } from "./download";
 import { Field } from "./Fields";
@@ -46,8 +47,12 @@ export function Setup({ schema, limits, checks, cells, form, setForm, onRun, onO
   ].filter((k) => dutyKeys.includes(k));
   const ds = form.design_space;
   const topologies = (ds.topologies as string[]) ?? [];
+  // Fillers and gaps have their own section (v0.6.21).
+  const PCM_KEYS = ["fillers", "gaps_mm"];
   const showDesign = (k: string) =>
-    k === "air_flows_g_s"
+    PCM_KEYS.includes(k)
+      ? false
+      : k === "air_flows_g_s"
       ? topologies.includes("air")
       : k === "coolant_flows_g_s" || k === "chiller_C"
         ? topologies.includes("bottom") || topologies.includes("ribbon")
@@ -218,6 +223,14 @@ export function Setup({ schema, limits, checks, cells, form, setForm, onRun, onO
             ))}
         </div>
       </section>
+
+      <PcmSection
+        headingId={`${id}-pcm`}
+        fillers={schema.design_space.fillers}
+        gaps={schema.design_space.gaps_mm}
+        values={ds}
+        onChange={(k, v) => setIn("design_space", k, v)}
+      />
 
       <details className="card">
         <summary>

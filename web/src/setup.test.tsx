@@ -1,4 +1,4 @@
-import { act, render, screen, waitFor } from "@testing-library/react";
+import { act, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { App } from "./App";
@@ -104,13 +104,31 @@ describe("the setup screen", () => {
   it("briefs every section in a plain line, with the engineering under Learn more (v0.6.20)", async () => {
     render(<App />);
     await screen.findByText(/designs in fast mode/);
-    for (const id of ["examples", "study", "cell", "duty", "limits", "designs", "advanced"] as const) {
+    for (const id of ["examples", "study", "cell", "duty", "limits", "designs", "pcm", "advanced"] as const) {
       const line = screen.getByText(BRIEFS[id].line);
       const more = line.parentElement!.querySelector("details.brief__more")!;
       expect(more.querySelector("summary")!.textContent).toBe("Learn more");
       expect(more.hasAttribute("open")).toBe(false); // folded: the plain line comes first
       expect(more.querySelectorAll("p").length).toBe(BRIEFS[id].more.length);
     }
+  });
+});
+
+describe("the phase-change material section (v0.6.21)", () => {
+  it("lists the materials with their sources, and holds the filler and gap fields", async () => {
+    render(<App />);
+    await screen.findByText(/designs in fast mode/);
+    const section = screen.getByRole("heading", { name: "Phase-change material" }).closest("section")!;
+    const table = within(section).getByRole("table", { name: /materials PackTherm can put between the cans/ });
+    const rows = within(table).getAllByRole("row").slice(1);
+    expect(rows.map((r) => within(r).getByRole("rowheader").textContent)).toEqual(["RT28HC", "RT31", "OM35", "RT42"]);
+    expect(within(rows[0]).getByText("244 kJ/kg")).toBeTruthy();
+    expect(within(rows[0]).getByText(/Rolka/)).toBeTruthy();
+    expect(within(section).getByText(/stores 14 % less heat/)).toBeTruthy();
+    expect(within(section).getByText("Fillers between the cans")).toBeTruthy();
+    expect(within(section).getByText("Gaps between cans")).toBeTruthy();
+    const designs = screen.getByRole("heading", { name: "Designs to compare" }).closest("section")!;
+    expect(within(designs).queryByText("Fillers between the cans")).toBeNull();
   });
 });
 

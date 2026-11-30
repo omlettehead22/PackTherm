@@ -258,6 +258,7 @@ def evaluate_module_design(study: ModuleStudy, d: ModuleDesign, R0: float | None
 
     # Recovery: as in the single-cell advisor, on the outlet cell.
     active = np.flatnonzero(a["I_abs_A"] > 0)
+    melted_at_restart = pcm_melted_at_restart(a["t"], a["I_abs_A"], res.t, res.pcm_fraction)
     t_stop = float(a["t"][active[-1]] + study.time_step) if active.size else 0.0
     after = res.t >= t_stop - 1e-9
     T_limit = req.T_limit(study.cell, duty.is_charge)
@@ -370,6 +371,7 @@ def evaluate_module_design(study: ModuleStudy, d: ModuleDesign, R0: float | None
         "dT_cell_C": dT,
         "coolant_out_max_C": coolant_max,
         "pcm_peak_liquid_fraction": float(res.pcm_fraction.max()),
+        "pcm_melted_at_restart": melted_at_restart if d.filler else np.nan,
         "heat_kJ": res.E_generated / 1e3,
         "throughput_Wh": throughput_Wh,
         "pump_mW_per_cell": 1e3 * r.pump_W_per_cell,
@@ -474,6 +476,65 @@ class ModuleStudyResult(StudyResult):
         return out
 
 
+REST_MIN_S = 60.0  # a pause in the current this long counts as a rest between peaks
+
+
+def pcm_melted_at_restart(t_load, I_abs, t, fraction) -> float:
+    """The most PCM still melted when the current starts again after a rest (v0.6.21).
+
+    0: the PCM froze again during every rest; 1: it was still fully melted. NaN
+    when the duty has no rest of REST_MIN_S or more before more current.
+    """
+    t_load, I_abs = np.asarray(t_load, float), np.asarray(I_abs, float)
+    on = I_abs > 0
+    starts = []
+    last_on = None
+    for k in np.flatnonzero(on):
+        if last_on is not None and t_load[k] - t_load[last_on] >= REST_MIN_S:
+            starts.append(t_load[k])
+        last_on = k
+    if not starts:
+        return float("nan")
+    return float(np.max(np.interp(starts, t, fraction)))
+
+
+PCM_TWIN_KEYS = ("topology", "chilled", "flow_g_s_per_cell", "inlet_C", "gap_mm")
+
+
+def pcm_effect(table: pd.DataFrame) -> pd.DataFrame:
+    """Compare each PCM design with the same cooling and gap filled with air (v0.6.21).
+
+    Adds pcm_twin (the air design's name, "" when the study has none) and the
+    PCM design minus its twin: pcm_dT_peak_K (negative: the PCM keeps the cells
+    cooler), pcm_dmass_g, pcm_drecovery_min and pcm_daux_pct. Air designs get
+    NaN. The twin has the same cooling, flow, chiller and gap, so the
+    difference is what the PCM itself does.
+    """
+    t = table.copy()
+    t["pcm_twin"] = ""
+    for c in ("pcm_dT_peak_K", "pcm_dmass_g", "pcm_drecovery_min", "pcm_daux_pct"):
+        t[c] = np.nan
+    if t.empty or "filler" not in t:
+        return t
+    air = t[t.filler == "none"]
+
+    def key(r):
+        return tuple("nan" if isinstance(r[k], float) and np.isnan(r[k]) else r[k] for k in PCM_TWIN_KEYS)
+
+    twins = {key(r): i for i, r in air.iterrows()}
+    for i, r in t[t.filler != "none"].iterrows():
+        j = twins.get(key(r))
+        if j is None:
+            continue
+        a = t.loc[j]
+        t.at[i, "pcm_twin"] = a.design
+        t.at[i, "pcm_dT_peak_K"] = r.T_peak_C - a.T_peak_C
+        t.at[i, "pcm_dmass_g"] = r.mass_overhead_g - a.mass_overhead_g
+        t.at[i, "pcm_drecovery_min"] = r.recovery_min - a.recovery_min
+        t.at[i, "pcm_daux_pct"] = r.aux_energy_pct - a.aux_energy_pct
+    return t
+
+
 def run_module_study(
     study: ModuleStudy, workers: int | None = None, robustness: bool = True, progress=None
 ) -> ModuleStudyResult:
@@ -508,7 +569,7 @@ def module_study_result(study: ModuleStudy, rows: list[dict], recheck, robustnes
     run_module_study and the in-browser engine (packtherm.browser), which runs
     the designs elsewhere and passes their rows in.
     """
-    table = pd.DataFrame(rows)
+    table = pcm_effect(pd.DataFrame(rows))
     picks = select_front(table, recheck, robustness and study.R0_worst > study.cell.R0_25C)
     return ModuleStudyResult(study, table, picks)
 

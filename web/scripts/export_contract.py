@@ -9,6 +9,8 @@ src/generated/cells.json    the example cell files in docs/examples, offered as
                             starting points for your own cell
 src/generated/library.json  the cell library (GET /cells), so the public site's
                             form shows before the in-browser engine has loaded
+src/generated/pcm.json      the phase-change materials (packtherm.materials), shown
+                            in the setup's PCM section
 
 tests/test_web.py fails if these are out of date, so the app cannot drift from
 the study format.
@@ -26,6 +28,11 @@ PRESETS = [  # (file, label), in the order the app shows them
     ("m50_roadtrip_35c.yaml", "Hot motorway road trip"),
     ("m50_discharge_1.5c_25c.yaml", "1.5C discharge"),
     ("m50_wltc3_35c.yaml", "WLTC city driving"),
+    # v0.6.21: the PCM studies (docs/PCM.md)
+    ("pcm/m50_pcm_vs_cooling_35c.yaml", "PCM or more cooling?"),
+    ("pcm/m50_pcm_sizing_25c.yaml", "How much PCM, which melting point?"),
+    ("pcm/m50_pcm_no_chiller_30c.yaml", "PCM instead of a chiller?"),
+    ("pcm/m50_pcm_repeated_peaks_30c.yaml", "PCM between repeated peaks"),
 ]
 CELLS = [
     ("user_cell_mj1.yaml", "LG MJ1 (NMC 18650)"),
@@ -38,6 +45,7 @@ def contract() -> dict[str, str]:
     import yaml
 
     from packtherm.cells import library_summary
+    from packtherm.materials import pcm_summary
     from packtherm.study import schema
 
     presets = []
@@ -54,6 +62,7 @@ def contract() -> dict[str, str]:
         "presets.json": dump(presets),
         "cells.json": dump(cells),
         "library.json": dump(library_summary()),
+        "pcm.json": dump(pcm_summary()),
     }
 
 
