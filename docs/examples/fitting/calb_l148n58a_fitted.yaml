@@ -1195,57 +1195,57 @@ errors:
   held_out_electrothermal:
   - file: T10_HPPC_C3.csv.gz
     ambient_C: 10.4
-    V_rmse_mV: 10.852687667365034
-    T_rmse_K: 0.26810367408817803
-    peak_error_K: -0.10103260924290147
+    V_rmse_mV: 11.784462699236135
+    T_rmse_K: 0.1902934873854587
+    peak_error_K: -0.04511633287034478
     rise_meas_K: 3.5551192176347115
   - file: T10_UDDS.csv.gz
     ambient_C: 10.65
-    V_rmse_mV: 9.063543401338976
-    T_rmse_K: 0.4403984836409076
-    peak_error_K: -0.0685724613771086
+    V_rmse_mV: 9.139209095302421
+    T_rmse_K: 0.4061577222387919
+    peak_error_K: -0.03569590872300665
     rise_meas_K: 0.6399999999999988
   - file: T10_US06.csv.gz
     ambient_C: 10.63
-    V_rmse_mV: 15.843711143592637
-    T_rmse_K: 0.5638286479223017
-    peak_error_K: -0.9681424615701673
+    V_rmse_mV: 15.792242439583053
+    T_rmse_K: 0.4381304699386362
+    peak_error_K: -0.2819113181075892
     rise_meas_K: 2.399685929648294
   - file: T25_HPPC_C3.csv.gz
     ambient_C: 25.29
-    V_rmse_mV: 9.59425073409388
-    T_rmse_K: 0.2623634866824609
-    peak_error_K: -1.117067205608059
+    V_rmse_mV: 9.982176868862487
+    T_rmse_K: 0.21190544116253768
+    peak_error_K: -0.342195743764357
     rise_meas_K: 4.442662650601633
   - file: T25_UDDS.csv.gz
     ambient_C: 25.21
-    V_rmse_mV: 6.307034370763765
-    T_rmse_K: 0.2668962411969098
-    peak_error_K: -0.5672286582597472
+    V_rmse_mV: 6.346917170479733
+    T_rmse_K: 0.2587815554582575
+    peak_error_K: -0.5120865609933922
     rise_meas_K: 0.8499999999999979
   - file: T25_US06.csv.gz
     ambient_C: 25.09
-    V_rmse_mV: 20.349220747076227
-    T_rmse_K: 0.3644648490239684
-    peak_error_K: 0.7542433303030585
+    V_rmse_mV: 16.581158854802975
+    T_rmse_K: 0.37268058340680266
+    peak_error_K: 0.999125801295822
     rise_meas_K: 1.8900000000000006
   - file: T40_HPPC_C3.csv.gz
     ambient_C: 39.77
-    V_rmse_mV: 8.095504147294474
-    T_rmse_K: 0.23426194845863554
-    peak_error_K: -1.0531416972622267
+    V_rmse_mV: 8.352560764627402
+    T_rmse_K: 0.18023586843768125
+    peak_error_K: 0.18725690169144826
     rise_meas_K: 2.4823545373359224
   - file: T40_UDDS.csv.gz
     ambient_C: 39.75
-    V_rmse_mV: 2.2671707494609574
-    T_rmse_K: 0.33127314066142916
-    peak_error_K: -0.304015679942502
+    V_rmse_mV: 2.284146617616297
+    T_rmse_K: 0.3138881001425698
+    peak_error_K: -0.2374317509949222
     rise_meas_K: 0.509999999999998
   - file: T40_US06.csv.gz
     ambient_C: 39.56
-    V_rmse_mV: 12.08528155931519
-    T_rmse_K: 0.5400410680891735
-    peak_error_K: -1.2027363325099287
+    V_rmse_mV: 12.246539155003232
+    T_rmse_K: 0.3808820484092683
+    peak_error_K: -0.44045123803682884
     rise_meas_K: 1.769999999999996
 state_of_charge_anchors:
   pulses at 25 degC: 89.3% from the voltage at the end of the settled 60-minute rest at 1.44 h
@@ -1270,8 +1270,8 @@ data_warnings:
 - 'T25_HPPC_C3.csv.gz: 60 rows with a repeated time were dropped'
 - 'T40_HPPC_C3.csv.gz: 2767 rows with a repeated time were dropped'
 provenance:
-  packtherm: 0.6.21
-  fitted_at: '2026-11-30T23:37:35+00:00'
+  packtherm: 0.7.1
+  fitted_at: '2026-12-01T21:27:19+00:00'
   settings:
     pulse window: 5 s before each pulse to 40 s after
     kinetics fitted on: pulses at 20%-95% SOC, then the near-empty rise on all
@@ -1279,8 +1279,8 @@ provenance:
       cell temperature; the time constants, gamma and soc_b do not change with temperature, as in PackTherm's model
     uncertainty: '95% ranges counting each pulse and step as one piece of evidence (cluster-robust): they show how
       far the tests disagree, not a guarantee; a value the tests barely touch is flagged'
-    test rig: '39.1 W/(m2 K), fixture 301 J/K (the cell: 780 J/K), calibrated on T25_WLTP.csv.gz, T25_HPPC_1C.csv.gz
-      with the heat from their measured voltage (0.26 K RMS there)'
+    test rig: '42.0 W/(m2 K), fixture 430 J/K (the cell: 780 J/K), calibrated on T25_WLTP.csv.gz, T25_HPPC_1C.csv.gz
+      with the heat from their measured voltage (0.22 K RMS there)'
   inputs:
   - role: slow
     file: T25_C20_discharge.csv.gz

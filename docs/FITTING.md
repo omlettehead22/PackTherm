@@ -552,7 +552,7 @@ The checks are the tests never fitted to, predicted from their current alone, as
 | LG INR18650-HG2 | −20 to 40 °C | 74 | 59.7 mV (v0.6.4, blind) | 34.7 mV | 93% | blind in v0.6.4; fixed with it in view (v0.6.5); the cold branch (v0.6.19) with its errors known |
 | A123 ANR26650M1B (LFP) | −15 to 45 °C | 4 | 76.5 mV (v0.6.6, blind) | 18.6 mV* | 100% | blind in v0.6.6; hysteresis (v0.6.7) and the cold (v0.6.17) with its errors known; no pulse tests |
 | CALB L148N58A (prismatic) | 10 to 40 °C | 9 | 10.3 mV (v0.7.0) | 10.3 mV | 100% | 10 °C refitted without its steps, with its checks in view |
-| Turnigy Graphene 5000mAh (pouch) | −20 to 40 °C | 67 | 10.9 mV (v0.7.0) | 10.9 mV | 45% | first fit; the cold checks known before release |
+| Turnigy Graphene 5000mAh (pouch) | −20 to 40 °C | 67 | 10.9 mV (v0.7.0) | 10.9 mV | 43% | first fit; the cold checks known before release; reversible heat added in v0.7.2 (45% without) |
 | 280 Ah LFP (prismatic) | 15 to 35 °C | 1 | 25.2 mV (v0.7.0) | 25.2 mV | 100% | one check, no drive cycles |
 
 \* Not the same four checks: v0.6.7 fits on the 25 °C charge and holds out the 15 °C one. The cold branch (v0.6.17) was found by studying the two −12 °C checks, so they are no longer blind. Its median says less than the others'.

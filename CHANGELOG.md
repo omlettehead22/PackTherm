@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.7.2
+
+Reversible (entropic) heat for the flat NMC cells. Details in [docs/FLAT_CELLS.md](docs/FLAT_CELLS.md#reversible-heat-v072).
+
+- **Changed: the CALB and Turnigy give out and take in reversible heat** (I·T·dU/dT), with the NMC811/graphite curve the LG M50 uses [O'Regan 2022]. Before, they had none. ASSUMPTION: the M50's electrode windows; for the Turnigy, a stand-in (its cathode isn't stated).
+- **Refitted to recompute their checks** (the circuits are unchanged): the CALB's temperature checks all within 1 K, median 0.33 → 0.31 K, peaks within 1.0 K (were up to 1.2 K low); the Turnigy's median 1.85 → 1.32 K, its 25 and 40 °C peaks unbiased (−0.9 and −1.4 K → −0.1 and 0.0 K), 43 % within 1 K (from 45 %: three 40 °C checks now at 1.02–1.11 K).
+- **The CALB stack example:** cooled designs peak 0.2–0.5 K warmer; the same designs pass and the same three are picked.
+- **Not changed:** the cans whose datasets have no dU/dT (NCR18650PF, 30T, HG2) still leave it out.
+
 ## 0.7.1
 
 Stacks of flat cells, and four ways to cool them. Cylindrical results are unchanged. Details in [docs/FLAT_CELLS.md](docs/FLAT_CELLS.md#stacks-and-how-they-are-cooled-v071).

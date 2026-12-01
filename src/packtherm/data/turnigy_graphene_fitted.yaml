@@ -2344,405 +2344,405 @@ errors:
   held_out_electrothermal:
   - file: 40C_1C_discharge_2.csv.gz
     ambient_C: 37.48
-    V_rmse_mV: 4.600664219034619
-    T_rmse_K: 0.7822728272411911
-    peak_error_K: -1.6240952380963591
+    V_rmse_mV: 4.731252280077792
+    T_rmse_K: 1.0553728503195463
+    peak_error_K: -0.00687512528510581
     rise_meas_K: 3.7314851485148566
   - file: 40C_1C_discharge_3.csv.gz
     ambient_C: 37.59
-    V_rmse_mV: 4.066504407230014
-    T_rmse_K: 0.7343101126396465
-    peak_error_K: -1.4893275383350044
+    V_rmse_mV: 4.221655697076244
+    T_rmse_K: 1.0168716106588556
+    peak_error_K: 0.11625366878271848
     rise_meas_K: 3.6299999999999955
   - file: 40C_0p5C_discharge.csv.gz
     ambient_C: 38.49
-    V_rmse_mV: 12.500681235594996
-    T_rmse_K: 0.31272831436359616
-    peak_error_K: -0.6772649294458333
+    V_rmse_mV: 12.155096921004798
+    T_rmse_K: 0.4992096129179907
+    peak_error_K: 1.0672819766655053
     rise_meas_K: 1.4699999999999989
   - file: 40C_2C_discharge.csv.gz
     ambient_C: 37.54
-    V_rmse_mV: 22.753189216026442
-    T_rmse_K: 0.4778561348806871
-    peak_error_K: -0.5432331409280806
+    V_rmse_mV: 22.64366079300218
+    T_rmse_K: 0.6352131429191784
+    peak_error_K: 1.012868789314311
     rise_meas_K: 5.160000000000004
   - file: 40C_UDDS.csv.gz
     ambient_C: 37.65
-    V_rmse_mV: 2.0855509354561845
-    T_rmse_K: 0.7547665945807189
-    peak_error_K: -1.1069398308212683
+    V_rmse_mV: 2.075818423278184
+    T_rmse_K: 0.8264249578402134
+    peak_error_K: -0.27488274016833003
     rise_meas_K: 1.3599999999999994
   - file: 40C_HWFET.csv.gz
     ambient_C: 37.54
-    V_rmse_mV: 4.130415753689442
-    T_rmse_K: 0.9386647664765863
-    peak_error_K: -1.409789378972313
+    V_rmse_mV: 3.983529826900603
+    T_rmse_K: 1.1110077777943899
+    peak_error_K: -0.03203051872933571
     rise_meas_K: 2.0
   - file: 40C_LA92.csv.gz
     ambient_C: 37.54
-    V_rmse_mV: 1.4434971480218393
-    T_rmse_K: 0.6659283120954519
-    peak_error_K: -0.9435195295909651
+    V_rmse_mV: 1.4115952783639618
+    T_rmse_K: 0.9515119471407263
+    peak_error_K: -0.9901207350834014
     rise_meas_K: 1.4699999999999989
   - file: 40C_US06.csv.gz
     ambient_C: 37.49
-    V_rmse_mV: 2.8481718090152714
-    T_rmse_K: 0.4996575601657056
-    peak_error_K: -0.8960430283632448
+    V_rmse_mV: 2.850499702615438
+    T_rmse_K: 0.8863888713527992
+    peak_error_K: 0.21088827067995197
     rise_meas_K: 2.5799999999999983
   - file: 40C_Mixed2.csv.gz
     ambient_C: 37.7
-    V_rmse_mV: 1.7782679476071837
-    T_rmse_K: 0.6218869468561894
-    peak_error_K: -1.4513333351607542
+    V_rmse_mV: 1.7973018139070753
+    T_rmse_K: 0.795617862882486
+    peak_error_K: -0.5947113732120073
     rise_meas_K: 2.1599999999999966
   - file: 40C_Mixed3.csv.gz
     ambient_C: 37.75
-    V_rmse_mV: 2.027148908868367
-    T_rmse_K: 0.55161135252425
-    peak_error_K: -1.3520356624842975
+    V_rmse_mV: 2.0767749179351385
+    T_rmse_K: 0.7560187818115969
+    peak_error_K: -0.093764099128407
     rise_meas_K: 2.0
   - file: 40C_Mixed4.csv.gz
     ambient_C: 37.65
-    V_rmse_mV: 1.7147617379751872
-    T_rmse_K: 0.6765667649828897
-    peak_error_K: -1.130465123379615
+    V_rmse_mV: 1.6767149278144182
+    T_rmse_K: 0.8649340857238745
+    peak_error_K: -0.14704715363057375
     rise_meas_K: 1.7800000000000011
   - file: 40C_Mixed5.csv.gz
     ambient_C: 37.54
-    V_rmse_mV: 1.914934152722676
-    T_rmse_K: 0.697479836222526
-    peak_error_K: -1.280801808577941
+    V_rmse_mV: 1.9576732257045415
+    T_rmse_K: 0.895898063209613
+    peak_error_K: -0.3362812152121606
     rise_meas_K: 2.0
   - file: 40C_Mixed6.csv.gz
     ambient_C: 37.48
-    V_rmse_mV: 2.2530478999352934
-    T_rmse_K: 0.7142072544479628
-    peak_error_K: -1.417256844588394
+    V_rmse_mV: 2.2020676823224443
+    T_rmse_K: 0.9202370963096107
+    peak_error_K: -0.03725460345145848
     rise_meas_K: 2.270000000000003
   - file: 40C_Mixed7.csv.gz
     ambient_C: 37.54
-    V_rmse_mV: 2.825143155111231
-    T_rmse_K: 0.7138858703133275
-    peak_error_K: -1.349088486729329
+    V_rmse_mV: 2.905780194632523
+    T_rmse_K: 0.9206557734740226
+    peak_error_K: 0.0017630454018444652
     rise_meas_K: 2.210000000000001
   - file: 40C_Mixed8.csv.gz
     ambient_C: 37.5
-    V_rmse_mV: 1.6862155315821388
-    T_rmse_K: 0.7218879399732523
-    peak_error_K: -1.5778511781067976
+    V_rmse_mV: 1.6467490052256901
+    T_rmse_K: 0.9004328476606168
+    peak_error_K: -0.6957620246342202
     rise_meas_K: 2.3599999999999994
   - file: 25C_1C_discharge_2.csv.gz
     ambient_C: 23.82
-    V_rmse_mV: 6.46297183673931
-    T_rmse_K: 0.7598663427475413
-    peak_error_K: -1.755308495907439
+    V_rmse_mV: 6.945061876949208
+    T_rmse_K: 0.8076340996440067
+    peak_error_K: -0.4795525520049573
     rise_meas_K: 5.41
   - file: 25C_1C_discharge_3.csv.gz
     ambient_C: 23.61
-    V_rmse_mV: 6.22224021485286
-    T_rmse_K: 0.7287983260757973
-    peak_error_K: -1.6579771164142194
+    V_rmse_mV: 6.5385711683077865
+    T_rmse_K: 0.7970835112459916
+    peak_error_K: -0.4049764111515124
     rise_meas_K: 5.41
   - file: 25C_0p5C_discharge.csv.gz
     ambient_C: 22.97
-    V_rmse_mV: 6.907196553037712
-    T_rmse_K: 0.7093343533180034
-    peak_error_K: -1.4714163550120603
+    V_rmse_mV: 6.014215689018815
+    T_rmse_K: 0.6482762387329049
+    peak_error_K: -0.11652162096115859
     rise_meas_K: 3.3200000000000003
   - file: 25C_2C_discharge.csv.gz
     ambient_C: 22.92
-    V_rmse_mV: 15.799549056828598
-    T_rmse_K: 0.5384831915260967
-    peak_error_K: -0.864709765930666
+    V_rmse_mV: 16.476864269312433
+    T_rmse_K: 0.5082882224052353
+    peak_error_K: 0.2735083715962965
     rise_meas_K: 8.309999999999999
   - file: 25C_UDDS.csv.gz
     ambient_C: 23.56
-    V_rmse_mV: 1.955241485805729
-    T_rmse_K: 0.3200304578660126
-    peak_error_K: -0.8680096584290098
+    V_rmse_mV: 1.9290834100404866
+    T_rmse_K: 0.33970585204913323
+    peak_error_K: -0.8322734519613917
     rise_meas_K: 1.2600000000000016
   - file: 25C_HWFET.csv.gz
     ambient_C: 24.45
-    V_rmse_mV: 22.169450917682813
-    T_rmse_K: 0.6313621817949298
-    peak_error_K: -1.5165783449951817
+    V_rmse_mV: 22.145669257652674
+    T_rmse_K: 0.7237255469300075
+    peak_error_K: -0.7528723750288435
     rise_meas_K: 2.4700000000000024
   - file: 25C_LA92.csv.gz
     ambient_C: 24.61
-    V_rmse_mV: 2.7053437581499673
-    T_rmse_K: 0.820275732750329
-    peak_error_K: 0.34987418485229327
+    V_rmse_mV: 2.7002898606847667
+    T_rmse_K: 0.5087894238249495
+    peak_error_K: 0.16255755160596763
     rise_meas_K: 0.5199999999999996
   - file: 25C_US06.csv.gz
     ambient_C: 24.5
-    V_rmse_mV: 4.949379143386279
-    T_rmse_K: 0.568479719166945
-    peak_error_K: -0.8637043361036518
+    V_rmse_mV: 4.973409219557065
+    T_rmse_K: 0.5659493650482261
+    peak_error_K: -0.1731573795659216
     rise_meas_K: 3.5799999999999983
   - file: 25C_Mixed2.csv.gz
     ambient_C: 24.92
-    V_rmse_mV: 3.0897265007400256
-    T_rmse_K: 0.27879306104992607
-    peak_error_K: -0.34700885911558643
+    V_rmse_mV: 3.0482741841622465
+    T_rmse_K: 0.3742748809121344
+    peak_error_K: -0.8653477229652786
     rise_meas_K: 0.9499999999999993
   - file: 25C_Mixed3.csv.gz
     ambient_C: 23.24
-    V_rmse_mV: 3.1803043559545405
-    T_rmse_K: 0.41218060369718007
-    peak_error_K: -0.7739701403018451
+    V_rmse_mV: 3.2019992163412807
+    T_rmse_K: 0.3518228530120943
+    peak_error_K: 0.17431423154728165
     rise_meas_K: 2.0
   - file: 25C_Mixed4.csv.gz
     ambient_C: 23.13
-    V_rmse_mV: 3.5200978841239303
-    T_rmse_K: 0.39728736219002564
-    peak_error_K: -0.5561106584342355
+    V_rmse_mV: 3.4608650625086645
+    T_rmse_K: 0.32531526093050595
+    peak_error_K: -0.03361350774012806
     rise_meas_K: 1.7900000000000027
   - file: 25C_Mixed5.csv.gz
     ambient_C: 23.03
-    V_rmse_mV: 3.955251494646453
-    T_rmse_K: 0.40193656665783756
-    peak_error_K: -0.6309044080089024
+    V_rmse_mV: 3.8973312205956367
+    T_rmse_K: 0.40279959090051115
+    peak_error_K: 0.08803044949929983
     rise_meas_K: 1.8900000000000006
   - file: 25C_Mixed6.csv.gz
     ambient_C: 22.87
-    V_rmse_mV: 4.345092545487143
-    T_rmse_K: 0.36321888322020673
-    peak_error_K: -0.6286457250313227
+    V_rmse_mV: 4.345927494529047
+    T_rmse_K: 0.3597108178974439
+    peak_error_K: 0.36387504681881566
     rise_meas_K: 2.3699999999999974
   - file: 25C_Mixed7.csv.gz
     ambient_C: 22.98
-    V_rmse_mV: 4.191682592270977
-    T_rmse_K: 0.4366279560851384
-    peak_error_K: -0.7470390272234688
+    V_rmse_mV: 4.130759887441002
+    T_rmse_K: 0.32989578942125763
+    peak_error_K: 0.2689616714076912
     rise_meas_K: 2.5700000000000003
   - file: 25C_Mixed8.csv.gz
     ambient_C: 22.98
-    V_rmse_mV: 4.431759835283712
-    T_rmse_K: 0.30525557162532574
-    peak_error_K: -0.8914463433041782
+    V_rmse_mV: 4.447975400208894
+    T_rmse_K: 0.5648895451197056
+    peak_error_K: -0.48335935362049653
     rise_meas_K: 2.3599999999999994
   - file: 10C_1C_discharge_2.csv.gz
     ambient_C: 10.02
-    V_rmse_mV: 24.06032543675053
-    T_rmse_K: 3.0954610573101133
-    peak_error_K: 4.065063223463612
+    V_rmse_mV: 21.72142346447746
+    T_rmse_K: 2.77095890303787
+    peak_error_K: 4.671863943641329
     rise_meas_K: 3.6500000000000004
   - file: 10C_0p5C_discharge.csv.gz
     ambient_C: 9.31
-    V_rmse_mV: 14.62934729064516
-    T_rmse_K: 1.0592970557282033
-    peak_error_K: 2.1066003809173495
+    V_rmse_mV: 15.143329672962944
+    T_rmse_K: 0.9087152712912205
+    peak_error_K: 2.884757715803211
     rise_meas_K: 2.1500000000000004
   - file: 10C_2C_discharge.csv.gz
     ambient_C: 10.42
-    V_rmse_mV: 32.471781583832794
-    T_rmse_K: 4.03085895752113
-    peak_error_K: 6.288001451172619
+    V_rmse_mV: 28.143625767366924
+    T_rmse_K: 3.4605032815172057
+    peak_error_K: 6.912422926126766
     rise_meas_K: 6.299999999999999
   - file: 10C_UDDS.csv.gz
     ambient_C: 10.36
-    V_rmse_mV: 6.580675397491417
-    T_rmse_K: 1.5436437992584364
-    peak_error_K: 1.1807044107079854
+    V_rmse_mV: 6.477750594112575
+    T_rmse_K: 1.3189493098770304
+    peak_error_K: 1.5570461092267145
     rise_meas_K: 0.05000000000000071
   - file: 10C_HWFET.csv.gz
     ambient_C: 10.42
-    V_rmse_mV: 10.322695102317898
-    T_rmse_K: 1.853980621591804
-    peak_error_K: 2.506055314575274
+    V_rmse_mV: 10.263037684870438
+    T_rmse_K: 1.5378415244735162
+    peak_error_K: 2.986539509740208
     rise_meas_K: 0.09999999999999964
   - file: 10C_LA92.csv.gz
     ambient_C: 10.32
-    V_rmse_mV: 7.826348316155012
-    T_rmse_K: 2.02136010168228
-    peak_error_K: 1.7270310808798417
+    V_rmse_mV: 7.416131358222874
+    T_rmse_K: 1.477710161012163
+    peak_error_K: 1.2527853079028564
     rise_meas_K: -0.009999999999999787
   - file: 10C_US06.csv.gz
     ambient_C: 10.41
-    V_rmse_mV: 21.287809714934657
-    T_rmse_K: 3.3573100812976207
-    peak_error_K: 4.480733375897417
+    V_rmse_mV: 19.793185956506452
+    T_rmse_K: 2.6189430185326175
+    peak_error_K: 4.416834777344635
     rise_meas_K: 1.3699999999999992
   - file: 10C_Mixed2.csv.gz
     ambient_C: 10.36
-    V_rmse_mV: 10.362502439777996
-    T_rmse_K: 2.2548350000460395
-    peak_error_K: 2.044887677504276
+    V_rmse_mV: 10.02558728409146
+    T_rmse_K: 1.7908167115254077
+    peak_error_K: 1.7521880217396397
     rise_meas_K: 0.5800000000000001
   - file: 10C_Mixed3.csv.gz
     ambient_C: 10.17
-    V_rmse_mV: 10.983266323781232
-    T_rmse_K: 1.9931031479068824
-    peak_error_K: 2.142150976008173
+    V_rmse_mV: 10.67309362042537
+    T_rmse_K: 1.4968994151090103
+    peak_error_K: 2.4146363632474444
     rise_meas_K: 0.4499999999999993
   - file: 10C_Mixed4.csv.gz
     ambient_C: 10.52
-    V_rmse_mV: 11.647107285219025
-    T_rmse_K: 2.2824586798680158
-    peak_error_K: 2.857224201316935
+    V_rmse_mV: 11.315311368824252
+    T_rmse_K: 1.8245307532412827
+    peak_error_K: 3.0476447811595584
     rise_meas_K: -0.10999999999999943
   - file: 10C_Mixed5.csv.gz
     ambient_C: 10.36
-    V_rmse_mV: 11.057890174881617
-    T_rmse_K: 2.16087353145684
-    peak_error_K: 2.2342024698803424
+    V_rmse_mV: 10.651160770079198
+    T_rmse_K: 1.6900282564240223
+    peak_error_K: 2.3118631583530895
     rise_meas_K: 0.47000000000000064
   - file: 10C_Mixed6.csv.gz
     ambient_C: 10.53
-    V_rmse_mV: 12.568938389084535
-    T_rmse_K: 2.309965837033195
-    peak_error_K: 2.8944802799137683
+    V_rmse_mV: 12.283015987725586
+    T_rmse_K: 1.8238900368232616
+    peak_error_K: 3.1218426910895296
     rise_meas_K: 0.20000000000000107
   - file: 10C_Mixed7.csv.gz
     ambient_C: 10.53
-    V_rmse_mV: 13.218495647211304
-    T_rmse_K: 2.2801837651430836
-    peak_error_K: 2.964251508040036
+    V_rmse_mV: 12.830421081878901
+    T_rmse_K: 1.7931340043428383
+    peak_error_K: 3.339150407823979
     rise_meas_K: 0.7200000000000006
   - file: 10C_Mixed8.csv.gz
     ambient_C: 10.51
-    V_rmse_mV: 12.009064470959292
-    T_rmse_K: 2.3503680740413557
-    peak_error_K: 2.6284292275319316
+    V_rmse_mV: 11.610575512342288
+    T_rmse_K: 1.9135006312094638
+    peak_error_K: 2.5577568811363207
     rise_meas_K: 0.5299999999999994
   - file: 0C_1C_discharge_2.csv.gz
     ambient_C: 0.16
-    V_rmse_mV: 50.634664117283506
-    T_rmse_K: 4.730435620748711
-    peak_error_K: 6.478188995504315
+    V_rmse_mV: 42.84332573806253
+    T_rmse_K: 3.910251725107271
+    peak_error_K: 6.205484642518758
     rise_meas_K: 4.82
   - file: 0C_0p5C_discharge.csv.gz
     ambient_C: -0.48
-    V_rmse_mV: 37.356261730781256
-    T_rmse_K: 1.7071720792308782
-    peak_error_K: 3.336800139678069
+    V_rmse_mV: 32.899113950828806
+    T_rmse_K: 1.1929490029029042
+    peak_error_K: 3.387258815178534
     rise_meas_K: 3.55
   - file: 0C_2C_discharge.csv.gz
     ambient_C: -0.32
-    V_rmse_mV: 55.11062380808545
-    T_rmse_K: 6.034854399398109
-    peak_error_K: 9.60144079456531
+    V_rmse_mV: 45.65290907105084
+    T_rmse_K: 5.154146247586034
+    peak_error_K: 9.417154281720759
     rise_meas_K: 8.8
   - file: 0C_Mixed3.csv.gz
     ambient_C: 0.53
-    V_rmse_mV: 26.94322102722512
-    T_rmse_K: 3.013380790212738
-    peak_error_K: 3.276595556355121
+    V_rmse_mV: 24.480442759930824
+    T_rmse_K: 2.1853239455333826
+    peak_error_K: 2.436663680539882
     rise_meas_K: 0.53
   - file: 0C_Mixed4.csv.gz
     ambient_C: 0.74
-    V_rmse_mV: 27.485774960750156
-    T_rmse_K: 2.982774498961408
-    peak_error_K: 4.271655700268299
+    V_rmse_mV: 24.86611037363717
+    T_rmse_K: 2.2441675062614075
+    peak_error_K: 3.6912671042515535
     rise_meas_K: 0.32000000000000006
   - file: 0C_Mixed5.csv.gz
     ambient_C: 0.58
-    V_rmse_mV: 26.47812064144743
-    T_rmse_K: 3.1358871425252506
-    peak_error_K: 3.694835193051649
+    V_rmse_mV: 24.41883660181398
+    T_rmse_K: 2.3320967580849294
+    peak_error_K: 3.0258364294966964
     rise_meas_K: 0.9
   - file: 0C_Mixed6.csv.gz
     ambient_C: 0.74
-    V_rmse_mV: 25.9520328183826
-    T_rmse_K: 3.001353390823076
-    peak_error_K: 4.3569585126184505
+    V_rmse_mV: 23.595953642148405
+    T_rmse_K: 2.2461820317847145
+    peak_error_K: 3.8136058607302514
     rise_meas_K: 0.20999999999999996
   - file: 0C_Mixed7.csv.gz
     ambient_C: 0.64
-    V_rmse_mV: 29.207328685604406
-    T_rmse_K: 3.0533730362591713
-    peak_error_K: 3.9704912029967203
+    V_rmse_mV: 27.166051737000338
+    T_rmse_K: 2.2528084518102545
+    peak_error_K: 3.269196461551496
     rise_meas_K: 0.20999999999999996
   - file: 0C_Mixed8.csv.gz
     ambient_C: 0.75
-    V_rmse_mV: 25.6299344764893
-    T_rmse_K: 3.0095001818640403
-    peak_error_K: 4.343551968780252
+    V_rmse_mV: 23.780163447728423
+    T_rmse_K: 2.292418860078287
+    peak_error_K: 4.020741095263167
     rise_meas_K: 1.9
   - file: m10C_1C_discharge_2.csv.gz
     ambient_C: -9.33
-    V_rmse_mV: 117.8607102430973
-    T_rmse_K: 6.824005021534618
-    peak_error_K: 8.158861058850231
+    V_rmse_mV: 103.88717213501317
+    T_rmse_K: 5.506617497876542
+    peak_error_K: 6.800248939315861
     rise_meas_K: 5.611658905704307
   - file: m10C_0p5C_discharge.csv.gz
     ambient_C: -10.18
-    V_rmse_mV: 75.21828821280836
-    T_rmse_K: 4.546008218465644
-    peak_error_K: 6.953087270514032
+    V_rmse_mV: 57.249207846821356
+    T_rmse_K: 3.465411294412837
+    peak_error_K: 5.957770670322957
     rise_meas_K: 3.3999999999999995
   - file: m10C_2C_discharge.csv.gz
     ambient_C: -12.88
-    V_rmse_mV: 133.37511239596867
-    T_rmse_K: 9.448558892776648
-    peak_error_K: 12.922259204155994
+    V_rmse_mV: 121.22707440770345
+    T_rmse_K: 8.24366141865968
+    peak_error_K: 11.51166108738501
     rise_meas_K: 11.3
   - file: m10C_UDDS.csv.gz
     ambient_C: -12.14
-    V_rmse_mV: 49.55447858050958
-    T_rmse_K: 1.854489003206716
-    peak_error_K: 2.7294351641524432
+    V_rmse_mV: 52.33104831755318
+    T_rmse_K: 0.5632829015961164
+    peak_error_K: 1.283145271185612
     rise_meas_K: 3.0200000000000014
   - file: m10C_HWFET.csv.gz
     ambient_C: -9.0
-    V_rmse_mV: 74.18185111046552
-    T_rmse_K: 4.762141765636908
-    peak_error_K: 6.109034911425742
+    V_rmse_mV: 62.26038761392053
+    T_rmse_K: 3.6931448744408315
+    peak_error_K: 5.040134341794787
     rise_meas_K: 1.37
   - file: m10C_LA92.csv.gz
     ambient_C: -8.8
-    V_rmse_mV: 62.30314683565726
-    T_rmse_K: 5.461883061788217
-    peak_error_K: 6.49312554948664
+    V_rmse_mV: 55.88564368684748
+    T_rmse_K: 4.181316641130137
+    peak_error_K: 5.330652833914476
     rise_meas_K: 1.0600000000000005
   - file: m10C_US06.csv.gz
     ambient_C: -8.95
-    V_rmse_mV: 97.61039110022169
-    T_rmse_K: 7.013295205304124
-    peak_error_K: 8.27565768332941
+    V_rmse_mV: 86.80107562040816
+    T_rmse_K: 5.565797242809777
+    peak_error_K: 6.691054739468694
     rise_meas_K: 3.969999999999999
   - file: m10C_Mixed2.csv.gz
     ambient_C: -9.01
-    V_rmse_mV: 67.47286432374902
-    T_rmse_K: 5.3201854297293005
-    peak_error_K: 6.0312563108575565
+    V_rmse_mV: 59.470473803172126
+    T_rmse_K: 4.039784010102099
+    peak_error_K: 4.930750685645548
     rise_meas_K: 2.12
   - file: m10C_Mixed3.csv.gz
     ambient_C: -8.96
-    V_rmse_mV: 69.4314219226723
-    T_rmse_K: 5.5658037548042705
-    peak_error_K: 5.9325301868926275
+    V_rmse_mV: 62.115200685011985
+    T_rmse_K: 4.245283336076141
+    peak_error_K: 4.853671652764099
     rise_meas_K: 2.3900000000000006
   - file: m10C_Mixed4.csv.gz
     ambient_C: -9.06
-    V_rmse_mV: 65.36572951756962
-    T_rmse_K: 5.2261262363414716
-    peak_error_K: 5.951633868198492
+    V_rmse_mV: 58.4264097415925
+    T_rmse_K: 3.9501951009919467
+    peak_error_K: 4.865926877080149
     rise_meas_K: 2.49
   - file: m10C_Mixed6.csv.gz
     ambient_C: -8.96
-    V_rmse_mV: 71.41657173751682
-    T_rmse_K: 5.3507957991566295
-    peak_error_K: 6.011490444100309
+    V_rmse_mV: 63.73188403936969
+    T_rmse_K: 4.0237835964239395
+    peak_error_K: 4.854044799828079
     rise_meas_K: 1.8600000000000012
   - file: m10C_Mixed7.csv.gz
     ambient_C: -9.06
-    V_rmse_mV: 74.5527232686968
-    T_rmse_K: 5.397614980932556
-    peak_error_K: 6.057984060579376
+    V_rmse_mV: 66.8872292274259
+    T_rmse_K: 4.061688514107088
+    peak_error_K: 4.702590409313989
     rise_meas_K: 1.4300000000000006
   - file: m10C_Mixed8.csv.gz
     ambient_C: -8.85
-    V_rmse_mV: 70.98259181556588
-    T_rmse_K: 5.196634229720938
-    peak_error_K: 6.001932763120035
+    V_rmse_mV: 63.46318139586494
+    T_rmse_K: 3.9405465066818417
+    peak_error_K: 4.716222643722258
     rise_meas_K: 1.0099999999999998
   - file: m20C_0p5C_discharge.csv.gz
     ambient_C: -20.61
     V_rmse_mV: .nan
-    T_rmse_K: 3.0844421075964568
-    peak_error_K: 5.489947154390274
+    T_rmse_K: 1.8446730581385664
+    peak_error_K: 3.5084524390626886
     rise_meas_K: 5.24
 state_of_charge_anchors:
   pulses at 25 degC: 95.1% from the voltage at the end of the settled 60-minute rest at 2.55 h
@@ -2848,8 +2848,8 @@ data_warnings:
 - 'm10C_LA92.csv.gz: could not tell the current''s sign from the voltage (the voltage agreed one way at only 794
   of 1032 checks: 515 current starting, 517 current stopping); taken as + = discharge'
 provenance:
-  packtherm: 0.6.21
-  fitted_at: '2026-12-01T00:12:11+00:00'
+  packtherm: 0.7.1
+  fitted_at: '2026-12-01T21:53:32+00:00'
   settings:
     pulse window: 5 s before each pulse to 40 s after
     kinetics fitted on: pulses at 20%-95% SOC, then the near-empty rise on all
@@ -2858,8 +2858,8 @@ provenance:
       model
     uncertainty: '95% ranges counting each pulse and step as one piece of evidence (cluster-robust): they show how
       far the tests disagree, not a guarantee; a value the tests barely touch is flagged'
-    test rig: '2.0 W/(m2 K), calibrated on 25C_1C_discharge_1.csv.gz, 25C_Mixed1.csv.gz with the heat from their
-      measured voltage (1.03 K RMS there); h at the edge of 2 to 200 W/(m2 K): check the tests'
+    test rig: 3.6 W/(m2 K), calibrated on 25C_1C_discharge_1.csv.gz, 25C_Mixed1.csv.gz with the heat from their
+      measured voltage (0.93 K RMS there)
   inputs:
   - role: slow
     file: 04-17-19_02.24 773_C20DisCh_25degC_Turnigy_Graphene.mat
