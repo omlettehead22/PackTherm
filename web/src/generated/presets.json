@@ -192,5 +192,26 @@
     ]
    }
   }
+ },
+ {
+  "label": "Prismatic cells in a stack",
+  "file": "flat/calb_roadtrip_35c.yaml",
+  "study": {
+   "packtherm_study": 1,
+   "name": "CALB stack, 35 degC road trip",
+   "cell": "CALB",
+   "ambient_C": 35,
+   "duty": {
+    "type": "roadtrip",
+    "speed_kmh": 130
+   },
+   "design_space": {
+    "fillers": [
+     "none",
+     "RT42",
+     "FOAM"
+    ]
+   }
+  }
  }
 ]

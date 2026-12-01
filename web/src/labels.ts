@@ -166,6 +166,8 @@ export const CHOICE_LABELS: Record<string, string> = {
   air: "Forced air",
   bottom: "Cold plate (bottom)",
   ribbon: "Side ribbon",
+  fins: "Fin plates between cells",
+  FOAM: "Foam pad (no PCM)",
   hex: "Hexagonal",
   square: "Square",
   event: "During the event only",
@@ -183,6 +185,7 @@ export const TOPOLOGY_LABELS: Record<string, string> = {
   air: "Forced air",
   bottom: "Cold plate (bottom)",
   ribbon: "Side ribbon",
+  fins: "Fin plates between cells",
 };
 
 export const label = (path: string): Label => LABELS[path] ?? { label: path.split(".").pop() ?? path };

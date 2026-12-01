@@ -47,15 +47,17 @@ export const BRIEFS = {
     line: "Choose the cooling options to compare. PackTherm simulates every combination and checks each against your limits.",
     more: [
       "Cooling: none (sealed), forced air past the cells, a cold plate under them, or a ribbon tube wrapped along their sides with coolant inside. Flows are per cell. A chiller can cool the coolant below ambient, at the cost of its electricity.",
-      "Packing sets how the cells are laid out: hex packs them tighter than square. What fills the gaps between the cans, and how wide they are, is set in the next section.",
+      "Flat cells (pouch and prismatic) stand face to face in a stack. They can't take a ribbon; instead, fin plates can sit between them: thin aluminium sheets bonded to the cells' faces that carry heat down to a cold plate. Forced air runs through the gaps between their faces.",
+      "Packing sets how cans are laid out: hex packs them tighter than square. What fills the gaps between the cells, and how wide they are, is set in the next section.",
     ],
   },
   pcm: {
-    line: "Choose what fills the gaps between the cans: air, or a phase-change material (PCM) that melts and soaks up heat.",
+    line: "Choose what fills the gaps between the cells: air, a foam pad, or a phase-change material (PCM) that melts and soaks up heat.",
     more: [
       "A PCM is a wax that melts over a narrow range of temperatures. While it melts it takes in heat without getting hotter, so a short peak (a fast charge, a hill climb) is flattened. Once it has all melted it stops helping, and it has to freeze again, giving its heat back, before the next peak.",
       "Pick a melting point a few degrees above where the cells sit between peaks, and below your peak limit. Wider gaps hold more PCM (more heat soaked up) but add mass. Plain wax conducts heat poorly; the -EG versions, with expanded graphite, carry heat about 20 times better but store about 14 % less.",
       "Each PCM design is compared in the results with the same cooling without it, so you can see what the PCM adds.",
+      "A foam pad (between flat cells, to take up their swelling) stores little heat and conducts poorly: it nearly cuts each cell off from its neighbours.",
     ],
   },
   advanced: {

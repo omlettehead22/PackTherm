@@ -9,7 +9,8 @@ Design variables
 ----------------
 * topology: ``none`` (sealed module, no cooling), ``air`` (forced air between
   the cans), ``bottom`` (cold plate under the cells), ``ribbon`` (serpentine
-  tube along the cans)
+  tube along the cans); for flat cells (v0.7.1) ``fins`` (aluminium plates in
+  the gaps between them, on a cold plate) instead of ``ribbon``
 * flow per cell (air or coolant): sets h, the coolant temperature rise along
   the channel and the fan/pump power, all from :mod:`packtherm.module`
 * coolant inlet: ambient (radiator) or a chiller set-point below ambient
@@ -64,6 +65,7 @@ from .module import (
     BottomPlate,
     Chiller,
     Coolant,
+    FinPlates,
     Interface,
     Layout,
     Module,
@@ -77,8 +79,9 @@ from .module import (
 )
 from .params import KELVIN, Params
 
-TOPOLOGIES = ("none", "air", "bottom", "ribbon")
-KIND = {"none": "natural", "air": "air", "bottom": "liquid", "ribbon": "liquid"}
+TOPOLOGIES = ("none", "air", "bottom", "ribbon", "fins")
+KIND = {"none": "natural", "air": "air", "bottom": "liquid", "ribbon": "liquid", "fins": "liquid"}
+CAN_ONLY, FLAT_ONLY = {"ribbon"}, {"fins"}  # v0.7.1
 
 
 @dataclass(frozen=True)
@@ -113,7 +116,7 @@ class ModuleStudy:
     cell: Cell
     duty: DutyCycle
     requirements: Requirements = field(default_factory=Requirements)
-    topologies: tuple[str, ...] = TOPOLOGIES
+    topologies: tuple[str, ...] | None = None  # None: every layout the cell's shape takes (v0.7.1)
     air_flows_g_s: tuple[float, ...] = (0.15, 0.3, 0.6)
     coolant_flows_g_s: tuple[float, ...] = (0.02, 0.05)
     # Chiller set-points; only those below ambient are used. Empty = no chiller.
@@ -146,10 +149,22 @@ class ModuleStudy:
     capacity_min_pct: float | None = None  # a design keeping less fails ("ages"); None: report only
     mode: str = "normal"  # numerical resolution: "normal" or "fast" (RESOLUTIONS)
     dt: float | None = None  # thermal step [s]; None = the mode's
+    fins: FinPlates = field(default_factory=FinPlates)  # v0.7.1: its fin_mm and k_fin (coolant, plate set per design)
+    remarks: tuple[str, ...] = ()  # v0.7.1: notes the study file's reading adds to the results
 
     def __post_init__(self) -> None:
         if self.mode not in RESOLUTIONS:
             raise ValueError(f"Unknown mode {self.mode!r}; choose from {', '.join(RESOLUTIONS)}")
+        other = CAN_ONLY if self.cell.is_flat else FLAT_ONLY
+        if self.topologies is None:
+            object.__setattr__(self, "topologies", tuple(t for t in TOPOLOGIES if t not in other))
+        wrong = other & set(self.topologies)
+        if wrong:
+            kind = "flat (pouch or prismatic)" if self.cell.is_flat else "cylindrical"
+            raise ValueError(f"{', '.join(sorted(wrong))}: not for a {kind} cell such as {self.cell.name}")
+
+    def fin_gap_mm(self) -> float:
+        return replace(self.fins, tim=self.tim).min_gap_mm
 
     @property
     def resolution(self) -> Resolution:
@@ -174,6 +189,10 @@ class ModuleStudy:
                 elif topo == "air":
                     # Air needs open gaps: no filler.
                     out += [ModuleDesign("air", q, None, None, gap) for q in self.air_flows_g_s]
+                elif topo == "fins":
+                    # The plates fill the gaps: no filler; the gap widens to fit a plate and its bonds.
+                    g = max(gap, self.fin_gap_mm())
+                    out += [ModuleDesign("fins", q, t, None, g) for q in self.coolant_flows_g_s for t in inlets]
                 elif topo in ("bottom", "ribbon"):
                     # The ribbon needs room between the cans: widen the gap to fit it.
                     g = max(gap, ribbon_gap) if topo == "ribbon" else gap
@@ -192,6 +211,8 @@ class ModuleStudy:
         gap = d.gap_mm
         if d.topology == "ribbon":
             gap = max(gap, SideRibbon(tim=self.tim, tube=self.ribbon).min_gap_mm)
+        elif d.topology == "fins":
+            gap = max(gap, self.fin_gap_mm())
         layout = Layout(self.packing, gap)
         if d.topology == "none":
             cooling = None
@@ -202,6 +223,8 @@ class ModuleStudy:
             coolant = replace(self.coolant, flow_g_s_per_cell=d.flow_g_s, inlet_C=d.inlet_C, chiller_until_s=until)
             if d.topology == "bottom":
                 cooling = BottomPlate(coolant=coolant, tim=self.tim, plate=self.plate)
+            elif d.topology == "fins":
+                cooling = replace(self.fins, coolant=coolant, tim=self.tim, plate=self.plate)
             else:
                 cooling = SideRibbon(
                     coolant=coolant, tim=self.tim, contact_fraction=self.contact_fraction, tube=self.ribbon
@@ -277,7 +300,7 @@ def evaluate_module_design(study: ModuleStudy, d: ModuleDesign, R0: float | None
     m_fill = module_mass_per_cell_kg(cell, module)
     m_over = m_hw + m_fill
     pitch_area = module.layout.area_per_cell(cell)
-    vol_over_pct = 100.0 * (pitch_area / (math.pi * cell.radius**2) - 1.0)
+    vol_over_pct = 100.0 * (pitch_area / cell.base_area - 1.0)
 
     T_interior = r.T_peak_C
     dT = r.dT_cell_max
@@ -439,11 +462,12 @@ class ModuleStudyResult(StudyResult):
 
     def notes(self) -> list[str]:
         t = self.table
-        out = []
+        out = [f"NOTE: {r}" for r in self.study.remarks]
         pulled = t.chilled & (t.topology == "bottom") & t.fail_reason.fillna("").str.contains("uneven")
         if pulled.any():
+            across = "thickness" if self.study.cell.is_flat else "radius"
             out.append(
-                "NOTE: bottom plates are solved in 2D (radius x height). A chiller pulling a hot-soaked pack down "
+                f"NOTE: bottom plates are solved in 2D ({across} x height). A chiller pulling a hot-soaked pack down "
                 "through its base opens large top-to-bottom gradients while it does so."
             )
         cell, duty = self.study.cell, self.study.duty

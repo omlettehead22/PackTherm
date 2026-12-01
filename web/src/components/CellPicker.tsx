@@ -83,7 +83,8 @@ export function CellPicker({ schema, cells, form, update, checkCell }: Props) {
           </div>
           {lib && (
             <p className="muted">
-              {lib.format}, {lib.capacity_Ah} Ah, {lib.V_nominal} V, {lib.mass_g.toFixed(1)} g, DC resistance{" "}
+              {lib.format}
+              {lib.size_mm ? ` (${lib.size_mm} mm)` : ""}, {lib.capacity_Ah} Ah, {lib.V_nominal} V, {lib.mass_g.toFixed(1)} g, DC resistance{" "}
               {lib.DCIR_25C_mOhm.toFixed(0)} mΩ. Model: {lib.model}.
               {lib.group === "comparison" &&
                 " For comparison only: an earlier or simpler model of a library cell (a lumped one has no voltage limits, so no cut-off or charge taper). Design with the cell above it."}

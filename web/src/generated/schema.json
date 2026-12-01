@@ -256,7 +256,8 @@
      "none",
      "air",
      "bottom",
-     "ribbon"
+     "ribbon",
+     "fins"
     ]
    }
   },
@@ -329,7 +330,8 @@
      "RT28HC-EG",
      "RT31-EG",
      "OM35-EG",
-     "RT42-EG"
+     "RT42-EG",
+     "FOAM"
     ]
    }
   },
@@ -705,6 +707,30 @@
    },
    "A123": {
     "name": "A123 ANR26650M1B",
+    "model": "circuit (fitted)"
+   },
+   "CALB-LUMPED": {
+    "name": "CALB L148N58A (lumped DCIR)",
+    "model": "lumped DCIR"
+   },
+   "CALB": {
+    "name": "CALB L148N58A",
+    "model": "circuit (fitted)"
+   },
+   "TURNIGY-LUMPED": {
+    "name": "Turnigy Graphene 5000mAh 65C (lumped DCIR)",
+    "model": "lumped DCIR"
+   },
+   "TURNIGY": {
+    "name": "Turnigy Graphene 5000mAh 65C",
+    "model": "circuit (fitted)"
+   },
+   "LFP280-LUMPED": {
+    "name": "280 Ah LFP prismatic (TEMPEST, lumped DCIR)",
+    "model": "lumped DCIR"
+   },
+   "LFP280": {
+    "name": "280 Ah LFP prismatic (TEMPEST)",
     "model": "circuit (fitted)"
    }
   },

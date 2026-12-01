@@ -194,7 +194,7 @@ def test_cli_pcm_grade(capsys):
     with pytest.raises(SystemExit) as e:  # a clean CLI error, not a traceback
         main(["cell", "M50", "--pcm-grade", "nope"])
     assert e.value.code == 2
-    assert "Unknown PCM 'nope'" in capsys.readouterr().err
+    assert "Unknown filler 'nope'" in capsys.readouterr().err  # v0.7.1: PCMs and the foam pad
 
 
 def test_temperature_limits_judged_per_phase():

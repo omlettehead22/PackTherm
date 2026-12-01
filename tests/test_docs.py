@@ -138,3 +138,22 @@ def test_pcm_page_tables_match_the_pcm_studies():
             assert cells[-1].startswith("yes") == bool(r["feasible"]), cells[0]
             checked += 1
     assert checked >= 40
+
+
+def test_flat_cell_example_matches_its_study():
+    """docs/FLAT_CELLS.md (v0.7.1): the CALB stack table against the committed results."""
+    text = (ROOT / "docs" / "FLAT_CELLS.md").read_text(encoding="utf-8")
+    m = re.search(r"\(examples/flat/(module_calb_\S+_results\.json)\)", text)
+    rows = {r["design"]: r for r in json.loads((EX / "flat" / m.group(1)).read_text(encoding="utf-8"))["designs"]}
+    checked = 0
+    for line in text.splitlines():
+        cells = [c.strip() for c in line.strip("|").split("|")]
+        if not line.startswith("| ") or cells[0] not in rows:
+            continue
+        r = rows[cells[0]]
+        assert _num(cells[1]) == pytest.approx(r["T_peak_C"], abs=0.051), cells[0]
+        assert _num(cells[2]) == pytest.approx(r["dT_cell_C"], abs=0.051), cells[0]
+        assert _num(cells[4]) == pytest.approx(r["mass_overhead_pct"], abs=0.051), cells[0]
+        assert cells[-1].startswith("yes") == bool(r["feasible"]), cells[0]
+        checked += 1
+    assert checked == len(rows)

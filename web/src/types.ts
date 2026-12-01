@@ -67,6 +67,8 @@ export interface LibraryCell {
   V_nominal: number;
   DCIR_25C_mOhm: number;
   mass_g: number;
+  shape?: string; // v0.7.1: "can" or "flat"
+  size_mm?: string; // v0.7.1: "diameter x height", or "width x thickness x height"
 }
 
 export interface CellCheck {

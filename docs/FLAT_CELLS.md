@@ -29,13 +29,59 @@ Three open datasets, all CC BY 4.0, fitted with the same method as the cans ([FI
 
 The excess-polarisation branch (v0.6.17, for losses in the cold near empty) went to its bounds on all three. On the CALB and the 280 Ah cell it made the fit worse, so they are fitted without it; on the Turnigy it does no harm and stays, as on the other NMC cells ([BACKLOG.md](BACKLOG.md), item 7).
 
-## Stacks (v0.7.1)
+## Stacks and how they are cooled (v0.7.1)
 
-In v0.7.0 a flat cell runs alone (`packtherm cell CALB ...`); module studies refuse it. Stacks of flat cells, and the ways of cooling them, come in v0.7.1.
+Flat cells stand face to face in a stack, a gap apart. A cell's share of the module is its thickness plus one gap, by its width; the edge cell is the one at the end of the stack, with one face to the module's end wall. Four ways of cooling them:
+
+- **A cold plate under the stack** (`bottom`): the plate touches each cell's base, and the heat runs down the cell's height to it, along the layers. Solved in 2D (thickness × height). The plate, its channels and the coolant are as for cans, with the cell's footprint in place of a can's.
+- **Fin plates between the cells** (`fins`): an aluminium plate in each gap, bonded to the faces of the cells either side, standing on the cold plate. The gap is modelled as one layer of plate and bonds: across it in series (about 4 W/m·K), down it to the plate in parallel (about 100 W/m·K). ASSUMPTIONS: 1 mm plates of 6063 aluminium (200 W/m·K), bonded over the whole face; the gap widens to fit the plate and its bond lines (2 mm).
+- **Air through the gaps** (`air`): each gap is a flat duct, the cell's width wide and its height long. Its h and pressure drop come from the same correlations as the coolant channels (laminar, with the entry region, or Gnielinski), with dry air's properties. The fan also pays for the pack's ducting, as for cans.
+- **Something in the gaps:** a PCM (as for cans), or a **foam pad** (`FOAM`), the compression pad pouch modules use to take up the cells' swelling. ASSUMPTION: microcellular polyurethane, 0.3 g/cm³ and 0.05 W/m·K: it nearly cuts each cell off from its neighbours.
+
+A flat cell can't take a side ribbon (it is for cans), and a can can't take fins.
+
+**Flows for big cells.** The reference flows for the coolant loop and the air ducting were set for a 60 kWh pack of LG M50s, about 3,300 cells. A 58 Ah prismatic cell holds about 11 times an M50's energy, so a pack has about 300 of them, each needing 11 times the flow for the same pack flow. For flat cells the references scale with the cell's energy against an M50's, and a study left at its default flows scales them the same way; the results' notes say to what. (The cans keep per-cell references: for an HG2 or 30T pack that understates the pump's work a little, noted in [BACKLOG.md](BACKLOG.md), item 9.)
+
+## Example: the CALB in a stack on the hot road trip
+
+[`calb_roadtrip_35c.yaml`](examples/flat/calb_roadtrip_35c.yaml): the README's road trip (130 km/h from 90 % to 10 %, then a 1C charge to 80 %) at 35 °C, in a 95s4p pack of CALB cells, 2 mm gaps. Every default way of cooling a flat cell, with nothing, RT42 or a foam pad in the gaps, at the default flows (scaled to the cell: 10.8 times an M50's energy). Limits: 45 °C, 5 K across a cell, ready again within 3 hours ([results](examples/flat/module_calb_roadtrip_130kmh_35c_results.json), [trade-off](examples/flat/module_calb_roadtrip_130kmh_35c_tradeoff.png)).
+
+| Design | Peak | Across the cell | Ready again | Mass added | Fan, pump, chiller | Passes |
+|---|---|---|---|---|---|---|
+| sealed (no cooling), no filler | 54.3 °C | 0.2 K | not within 3 h | 0.0 % | 0.00 % | no (hot, slow) |
+| sealed (no cooling), RT42 | 49.2 °C | 0.5 K | not within 3 h | 2.9 % | 0.00 % | no (hot, slow) |
+| sealed (no cooling), FOAM | 54.0 °C | 0.2 K | not within 3 h | 1.0 % | 0.00 % | no (hot, slow) |
+| air 1.6 g/s, no filler | 40.7 °C | 0.8 K | 26 min | 1.4 % | 0.43 % | yes |
+| air 3.2 g/s, no filler | 39.2 °C | 0.9 K | 15 min | 1.4 % | 2.42 % | yes |
+| air 6.5 g/s, no filler | 38.3 °C | 0.9 K | 9 min | 1.4 % | 17.30 % | yes |
+| bottom 0.22 g/s, no filler | 44.3 °C | 1.9 K | 72 min | 5.7 % | 0.05 % | yes, but not at worst-case resistance (46.4 °C) |
+| bottom 0.22 g/s, RT42 | 42.1 °C | 1.6 K | 97 min | 8.6 % | 0.05 % | yes |
+| bottom 0.22 g/s, FOAM | 44.2 °C | 1.9 K | 73 min | 6.7 % | 0.05 % | yes, but not at worst-case resistance (46.4 °C) |
+| bottom 0.22 g/s, chiller 15 °C, no filler | 35.0 °C | 3.8 K | 0 min | 7.1 % | 1.20 % | yes |
+| bottom 0.22 g/s, chiller 15 °C, RT42 | 35.0 °C | 3.9 K | 0 min | 10.0 % | 1.22 % | yes |
+| bottom 0.22 g/s, chiller 15 °C, FOAM | 35.0 °C | 3.8 K | 0 min | 8.1 % | 1.20 % | yes |
+| bottom 0.54 g/s, no filler | 42.4 °C | 2.3 K | 42 min | 5.7 % | 0.11 % | yes |
+| bottom 0.54 g/s, RT42 | 41.1 °C | 2.0 K | 56 min | 8.6 % | 0.12 % | yes |
+| bottom 0.54 g/s, FOAM | 42.4 °C | 2.3 K | 42 min | 6.7 % | 0.11 % | yes |
+| bottom 0.54 g/s, chiller 15 °C, no filler | 35.0 °C | 5.6 K | 0 min | 7.1 % | 1.39 % | no (uneven) |
+| bottom 0.54 g/s, chiller 15 °C, RT42 | 35.0 °C | 5.7 K | 0 min | 10.0 % | 1.41 % | no (uneven) |
+| bottom 0.54 g/s, chiller 15 °C, FOAM | 35.0 °C | 5.6 K | 0 min | 8.1 % | 1.39 % | no (uneven) |
+| fins 0.22 g/s, no filler | 43.7 °C | 1.6 K | 72 min | 13.7 % | 0.05 % | yes, but not at worst-case resistance (45.8 °C) |
+| fins 0.22 g/s, chiller 15 °C, no filler | 35.0 °C | 3.4 K | 0 min | 15.1 % | 1.24 % | yes |
+| fins 0.54 g/s, no filler | 41.8 °C | 1.9 K | 40 min | 13.7 % | 0.11 % | yes |
+| fins 0.54 g/s, chiller 15 °C, no filler | 35.0 °C | 5.2 K | 0 min | 15.1 % | 1.44 % | no (uneven) |
+
+- **The picks:** lightest, air at 1.6 g/s per cell (40.7 °C, 1.4 % mass); lowest energy, the cold plate at 0.22 g/s with RT42 (42.1 °C); balanced, the plate at 0.54 g/s with nothing in the gaps (42.4 °C, 5.7 % mass). All three pass at worst-case resistance.
+- **Air does well on a flat cell.** Each gap is a duct the cell's full face wide, so air reaches about 80 W/m²K over both faces, and the heat crosses only 13 mm of cell: 0.8 K across it, against 2.3 K on a plate, where the heat has to run 106 mm down to the base. The fan is the catch: the third default flow (6.5 g/s) costs 17 % of the energy the cells move.
+- **Fin plates don't pay on this cell.** At 0.54 g/s they take 0.6 K off the plate's peak for 8 points more mass: a 26.7 mm cell already reaches its base well along its layers. They should matter more for thicker cells and for faster charges.
+- **The foam pad changes almost nothing** (within 0.1 K of empty gaps): a still 2 mm air gap insulates nearly as well. It is there to take up swelling, and the study shows it costs 1 point of mass and no heat.
+- **A chiller at 15 °C** pulls the hot-soaked pack down, but at 0.54 g/s it opens more than 5 K from the cell's top to its base, which fails the limit; at 0.22 g/s it passes. None is picked: they weigh more and use more energy than air.
+- **ASSUMPTION:** the battery life column uses the M50's ageing model as a stand-in (no model for this cell). WARNING (from the results): the 1C charge is beyond the fitted cell's tested 0.71C, and the sealed designs pass 43 °C, its warmest test.
 
 ## Limits
 
 - The cells' sizes for the Turnigy and the 280 Ah LFP are derived or stood in, not measured (above); a flat cell's conductivities are the NMC811 jelly-roll's (or LFP's) as for the cans, and its aluminium can is not modelled apart.
 - No tab heating and no cooling through the tabs, which matter more for pouch cells than for cans.
-- The swelling of pouch cells is not modelled.
+- The fin plate is one effective layer: its own spread along the width, and the bonds' contact, are not resolved.
+- The swelling of pouch cells, and the pressure the foam pads hold them at, are not modelled.
 - User-defined cells are still cans only.

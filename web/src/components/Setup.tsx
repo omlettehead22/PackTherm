@@ -32,7 +32,19 @@ export function Setup({ schema, limits, checks, cells, form, setForm, onRun, onO
   const update = (part: Partial<FormState>) => setForm({ ...form, ...part });
   const setIn = (section: "duty" | "requirements" | "design_space" | "options", k: string, v: Json) =>
     update({ [section]: { ...form[section], [k]: v } } as Partial<FormState>);
-  const study = studyFromForm(form, schema);
+  // v0.7.1: a flat cell (pouch, prismatic) takes fin plates, not side ribbons, and the reverse for cans.
+  const flat = form.cellSource === "library" && cells[form.libraryCell]?.shape === "flat";
+  const notFor = flat ? "ribbon" : "fins";
+  const dsTopologies = (form.design_space.topologies as string[]) ?? [];
+  const defaultTopologies = schema.design_space.topologies.default as string[];
+  const topologiesUntouched = JSON.stringify(dsTopologies) === JSON.stringify(defaultTopologies);
+  // Untouched, they stay the default: the server fits it to a flat cell (fins for the ribbon).
+  const study = studyFromForm(
+    topologiesUntouched || !dsTopologies.includes(notFor)
+      ? form
+      : { ...form, design_space: { ...form.design_space, topologies: dsTopologies.filter((t) => t !== notFor) } },
+    schema,
+  );
   const check = useServerCheck<Study, StudyCheck>(study, checks.checkStudy);
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<ApiError | null>(null);
@@ -46,16 +58,19 @@ export function Setup({ schema, limits, checks, cells, form, setForm, onRun, onO
     "rest_h",
   ].filter((k) => dutyKeys.includes(k));
   const ds = form.design_space;
-  const topologies = (ds.topologies as string[]) ?? [];
+  const topologies =
+    flat && topologiesUntouched
+      ? defaultTopologies.map((t) => (t === "ribbon" ? "fins" : t))
+      : dsTopologies.filter((t) => t !== notFor);
   // Fillers and gaps have their own section (v0.6.21).
   const PCM_KEYS = ["fillers", "gaps_mm"];
   const showDesign = (k: string) =>
-    PCM_KEYS.includes(k)
+    PCM_KEYS.includes(k) || (flat && k === "packing") // flat cells stack face to face: no packing to choose
       ? false
       : k === "air_flows_g_s"
       ? topologies.includes("air")
       : k === "coolant_flows_g_s" || k === "chiller_C"
-        ? topologies.includes("bottom") || topologies.includes("ribbon")
+        ? topologies.includes("bottom") || topologies.includes("ribbon") || topologies.includes("fins")
         : true;
 
   const ready = check.state === "ok" && check.value.within_limits;
@@ -212,16 +227,35 @@ export function Setup({ schema, limits, checks, cells, form, setForm, onRun, onO
         <div className="grid">
           {Object.entries(schema.design_space)
             .filter(([k]) => showDesign(k))
-            .map(([k, r]) => (
-              <Field
-                key={k}
-                path={`design_space.${k}`}
-                rule={r}
-                value={ds[k] ?? null}
-                onChange={(v) => setIn("design_space", k, v)}
-              />
-            ))}
+            .map(([k, r]) =>
+              k === "topologies" ? (
+                <Field
+                  key={k}
+                  path="design_space.topologies"
+                  rule={{
+                    ...r,
+                    items: r.items && { ...r.items, choices: (r.items.choices ?? []).filter((c) => c !== notFor) },
+                  }}
+                  value={topologies}
+                  onChange={(v) => setIn("design_space", k, v)}
+                />
+              ) : (
+                <Field
+                  key={k}
+                  path={`design_space.${k}`}
+                  rule={r}
+                  value={ds[k] ?? null}
+                  onChange={(v) => setIn("design_space", k, v)}
+                />
+              ),
+            )}
         </div>
+        {flat && (
+          <p className="field__help">
+            This is a flat cell, much bigger than a can: flows left at their defaults are scaled to its size, and
+            the results' notes say to what.
+          </p>
+        )}
       </section>
 
       <PcmSection

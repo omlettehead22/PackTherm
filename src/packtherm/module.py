@@ -49,16 +49,21 @@ boundary exchanges heat with ambient instead of with a neighbour.
 from __future__ import annotations
 
 import math
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from typing import ClassVar
 
 import numpy as np
 
 from .cells import Cell, params_for_cell
 from .electrothermal import CurrentProfile, ElectroThermalLoad
-from .materials import get_pcm
+from .materials import get_pcm, inert_layer
 from .model import CELL, PCM_REGION, SimulationResult, Sink, simulate
-from .params import KELVIN, Params
+from .params import KELVIN, PCM, Params
+
+# v0.7.1, fin plates: 6063 aluminium, and the gap filler of the interface (Interface.rho).
+RHO_ALUMINIUM = 2700.0  # kg/m^3
+CP_ALUMINIUM = 900.0  # J/(kg K)
+CP_INTERFACE = 1000.0  # J/(kg K), ASSUMPTION: silicone gap filler (about 0.9-1.2 kJ/kg K)
 
 # ---------------------------------------------------------------------------
 # Geometry
@@ -67,8 +72,15 @@ from .params import KELVIN, Params
 
 @dataclass(frozen=True)
 class Layout:
+    """How the cells are laid out.
+
+    Cans: in a hex or square array, ``gap_mm`` apart surface to surface. Flat cells
+    (v0.7.1): in a stack, face to face, ``gap_mm`` apart (``packing`` is not used);
+    a cell's share is its thickness plus one gap, by its width.
+    """
+
     packing: str = "hex"  # "hex" | "square"
-    gap_mm: float = 2.0  # surface-to-surface gap between neighbouring cans
+    gap_mm: float = 2.0  # surface-to-surface gap between neighbouring cells
 
     def __post_init__(self) -> None:
         if self.packing not in ("hex", "square"):
@@ -77,13 +89,20 @@ class Layout:
             raise ValueError("gap_mm must be >= 0")
 
     def pitch(self, cell: Cell) -> float:
+        if cell.is_flat:
+            return cell.thickness + self.gap_mm * 1e-3
         return cell.diameter + self.gap_mm * 1e-3
 
     def area_per_cell(self, cell: Cell) -> float:
         p = self.pitch(cell)
+        if cell.is_flat:
+            return p * cell.width
         return p * p if self.packing == "square" else math.sqrt(3) / 2 * p * p
 
     def unit_radius(self, cell: Cell) -> float:
+        """The outer edge of a cell's share: a circle of its area, or half a flat cell's pitch."""
+        if cell.is_flat:
+            return self.pitch(cell) / 2
         return math.sqrt(self.area_per_cell(cell) / math.pi)
 
     def cells_per_m2(self, cell: Cell) -> float:
@@ -396,7 +415,7 @@ class BottomPlate:
         h = self.flow(cell, layout, T_C).h_wall
         eta = fin_efficiency(h, g.channel_sheet_mm * 1e-3, p.height_m + 0.5 * p.width_m)
         per_length = p.count * (p.width_m + eta * (2.0 * p.height_m + p.width_m))
-        return self.coolant.h_scale * h * per_length * layout.pitch(cell) / (math.pi * cell.radius**2)
+        return self.coolant.h_scale * h * per_length * layout.pitch(cell) / cell.base_area
 
     def pump_power_W_per_cell(self, cell: Cell, layout: Layout, T_C: float = 25.0) -> float:
         return self.coolant.pump_power_W_per_cell(self.flow(cell, layout, T_C).dp_Pa)
@@ -454,6 +473,55 @@ class SideRibbon:
         return self.tube.thickness_mm + 2.0 * self.tim.bond_line_mm
 
 
+@dataclass(frozen=True)
+class FinPlates(BottomPlate):
+    """Aluminium plates between flat cells, standing on a cold plate (v0.7.1).
+
+    One plate sits in each gap of the stack, bonded to the faces of the cells on
+    both sides, and carries their heat down to the cold plate under the stack,
+    which cools the cells' bases as well. Common in pouch modules. The gap holds
+    the plate and a bond line on each side; it is modelled as one layer of their
+    composite: across it the plate and bonds in series, along it (down to the
+    plate) in parallel. ASSUMPTIONS: 1 mm plates of 6063 aluminium (200 W/m K);
+    a cell's faces bonded over their whole area.
+    """
+
+    fin_mm: float = 1.0
+    k_fin: float = 200.0  # W/(m K)
+    name: str = "fins"
+
+    @property
+    def min_gap_mm(self) -> float:
+        return self.fin_mm + 2.0 * self.tim.bond_line_mm
+
+    def gap_material(self, gap_mm: float) -> PCM:
+        """The gap as one layer: plate and bonds, with no phase change."""
+        fin, tim = self.fin_mm, gap_mm - self.fin_mm  # tim: both bond lines (any extra gap is bond too)
+        k_across = gap_mm / (fin / self.k_fin + tim / self.tim.k)
+        k_along = (fin * self.k_fin + tim * self.tim.k) / gap_mm
+        rho = (fin * RHO_ALUMINIUM + tim * self.tim.rho) / gap_mm
+        cp = (fin * RHO_ALUMINIUM * CP_ALUMINIUM + tim * self.tim.rho * CP_INTERFACE) / (gap_mm * rho)
+        return inert_layer(rho=rho, cp=cp, k=k_across, k_along=k_along)
+
+
+def flat_air_flow(cell: Cell, air: AirFlow, T_C: float = 25.0):
+    """Air through the gap between two flat cells (v0.7.1): a flat duct the cell's width wide and the
+    gap deep, along the cell's height. Its h and pressure drop by the same correlations as the coolant
+    channels (packtherm.channels), with dry air's properties; the flow is per cell (per gap)."""
+    from .channels import Passage, channel_flow
+
+    gap = (air.gap_mm if air.gap_mm is not None else air.gap_ref_mm) * 1e-3
+    return channel_flow(Passage(cell.width, gap, 1.0, cell.height), air.mdot, dry_air(T_C))
+
+
+def dry_air(T_C: float):
+    """Dry air at about 1 atm: rho by the ideal gas law; k and mu linear fits to tables, 0-60 degC."""
+    from .channels import Fluid
+
+    T = T_C + KELVIN
+    return Fluid(rho=101325.0 / (287.05 * T), cp=1005.0, k=0.0241 + 7.3e-5 * T_C, mu=1.72e-5 + 4.8e-8 * T_C)
+
+
 Cooling = AirFlow | BottomPlate | SideRibbon | None
 
 
@@ -484,6 +552,13 @@ class Module:
     wall: Wall = field(default_factory=Wall)  # used for edge cells only
 
     def __post_init__(self) -> None:
+        if isinstance(self.cooling, FinPlates) and self.filler is not None:
+            raise ValueError("Fin plates fill the gaps between the cells: use no filler (filler=None).")
+        if isinstance(self.cooling, FinPlates) and self.layout.gap_mm < self.cooling.min_gap_mm - 1e-9:
+            raise ValueError(
+                f"Fin plates need at least {self.cooling.min_gap_mm:g} mm between cells "
+                f"(layout has {self.layout.gap_mm:g} mm)."
+            )
         if isinstance(self.cooling, AirFlow) and self.cooling.gap_mm != self.layout.gap_mm:
             from dataclasses import replace as _replace
 
@@ -520,6 +595,15 @@ def module_params(
     """Model parameters for one cell's share of the module (radial spacing ``dr_mm``)."""
     base = base or Params()
     dr = dr_mm * 1e-3
+    if isinstance(module.cooling, FinPlates):
+        return params_for_cell(
+            cell,
+            pcm_thickness=module.layout.unit_radius(cell) - cell.radius,
+            case_thickness=0.0,
+            base=base.with_(pcm=module.cooling.gap_material(module.layout.gap_mm)),
+            dr_target=dr,
+            exact_volumes=exact_volumes,
+        )
     if module.filler is None:
         P = params_for_cell(
             cell, pcm_thickness=0.0, case_thickness=0.0, base=base, dr_target=dr, exact_volumes=exact_volumes
@@ -596,10 +680,35 @@ class ModuleResult:
     def pump_W_per_cell(self) -> float:
         c = self.module.cooling
         if isinstance(c, (BottomPlate, SideRibbon)):
+            if self.cell.is_flat:  # the loop's reference flow is per M50-sized cell (pack_flow_scale)
+                c = replace(c, coolant=replace(c.coolant, flow_ref_g_s=c.coolant.flow_ref_g_s * pack_flow_scale(self.cell)))
             return c.pump_power_W_per_cell(self.cell, self.module.layout, c.coolant.property_T_C(self.T_ambient))
         if isinstance(c, AirFlow):
+            if self.cell.is_flat:
+                return air_fan_W_per_cell(self.cell, c, self.T_ambient - KELVIN)
             return c.pump_power_W_per_cell
         return 0.0
+
+
+# v0.7.1: the reference flows (Coolant.flow_ref_g_s, AirFlow.flow_ref_g_s) are per M50-sized cell: a 60 kWh
+# pack of LG M50s (5 Ah, 3.63 V) is about 3,300 cells. A pack of bigger cells has fewer, each carrying more of
+# the flow, so for flat cells (much bigger) the references scale with the cell's energy: the loop and the
+# ducting see the same pack flow. (Cans keep the per-cell references of v0.6.12, for every can size.)
+REF_CELL_WH = 5.0 * 3.63
+
+
+def pack_flow_scale(cell: Cell) -> float:
+    """How many M50s of energy one cell holds: the factor on the per-cell reference flows (flat cells only)."""
+    return cell.capacity_Ah * cell.V_nominal / REF_CELL_WH if cell.is_flat else 1.0
+
+
+def air_fan_W_per_cell(cell: Cell, air: AirFlow, T_C: float = 25.0) -> float:
+    """Fan power for a flat cell's gap (v0.7.1): the duct's pressure drop plus the pack's ducting
+    (``dp_ref_Pa`` at the reference pack flow, growing as flow^1.8 as for cans), times the volume flow,
+    over the fan's efficiency."""
+    ducting = air.dp_ref_Pa * (air.flow_g_s_per_cell / (air.flow_ref_g_s * pack_flow_scale(cell))) ** air.DP_EXP
+    dp = flat_air_flow(cell, air, T_C).dp_Pa + ducting
+    return air.mdot / air.rho * dp / air.fan_efficiency
 
 
 def coolant_holdup_kg(cell: Cell, module: Module) -> float:
@@ -689,8 +798,8 @@ def simulate_module(
     ``electrical_dt`` caps the cell model's step inside a longer thermal step;
     ``exact_volumes`` gives each region its exact volume on a coarse mesh.
     """
-    if getattr(cell, "is_flat", False):
-        raise ValueError(f"{cell.name} is a flat cell: stacks of flat cells come in v0.7.1 (packtherm cell runs it alone).")
+    if cell.is_flat and isinstance(module.cooling, SideRibbon):
+        raise ValueError(f"{cell.name} is a flat cell: a side ribbon is for cans (use fins between flat cells)")
     T_amb = T_ambient_C + KELVIN
     base = (base or Params()).with_(T_initial=T_amb)
     P = module_params(cell, module, base, dr_mm=dr_mm, exact_volumes=exact_volumes)
@@ -699,10 +808,11 @@ def simulate_module(
     sinks: list[Sink] = []
     h_outer = 0.0
     if isinstance(cooling, AirFlow):
+        h_air = flat_air_flow(cell, cooling, T_ambient_C).h_wall if cell.is_flat else cooling.h
         if cooling.track_rise:
-            area = 2.0 * math.pi * cell.radius * L
+            area = cell.surface_area
 
-            def G_air(grid, params, h=cooling.h, area=area):
+            def G_air(grid, params, h=h_air, area=area):
                 G = np.zeros(grid.r.size)
                 # Half-cell conduction to the can surface in series with convection,
                 # as for the outer boundary of the bare-cell model.
@@ -712,14 +822,14 @@ def simulate_module(
 
             sinks.append(Sink(G_air, _coolant_temperature(T_amb, cooling, position), "coolant"))
         else:
-            h_outer = cooling.h
+            h_outer = h_air
     elif isinstance(cooling, (BottomPlate, SideRibbon)):
         c = cooling.coolant
         holdup = coolant_holdup_kg(cell, module) if coolant_mass else 0.0
         T_sink = _coolant_temperature(lambda t, c=c: c.inlet_K(t, T_amb), c, position, holdup)
         R_path = cooling.tim.R + 1.0 / cooling.h_contact(cell, module.layout, c.property_T_C(T_amb))
         if isinstance(cooling, BottomPlate):
-            k_fill = P.pcm.k
+            k_fill = P.pcm.k_along or P.pcm.k
 
             def G_bottom(grid, params, R_end=cooling.R_end, R_path=R_path):
                 k_ax = np.where(grid.region == CELL, cell.k_axial, k_fill)
@@ -739,9 +849,8 @@ def simulate_module(
 
             sinks.append(Sink(G_ribbon, T_sink, "coolant"))
     if edge and module.wall.fraction > 0 and module.wall.U > 0:
-        k_out = P.pcm.k if module.filler is not None else cell.k_radial
-        r_u = module.layout.unit_radius(cell)
-        area = module.wall.fraction * 2.0 * math.pi * r_u * L
+        k_out = P.pcm.k if (module.filler is not None or isinstance(cooling, FinPlates)) else cell.k_radial
+        area = _wall_perimeter(cell, module) * L
 
         def G_wall(grid, params, area=area, U=module.wall.U, k_out=k_out):
             G = np.zeros(grid.r.size)
@@ -760,7 +869,7 @@ def simulate_module(
         axial = Axial(nz, cell.k_axial, cooling.R_end + R_film, R_film)
         wall = None
         if edge:
-            wall = (module.wall.fraction * 2.0 * math.pi * module.layout.unit_radius(cell), module.wall.U)
+            wall = (_wall_perimeter(cell, module), module.wall.U)
         res, T_top = simulate_2d(P, axial, duration, load, T_sink, T_amb, wall)
         T_coolant = res.T_sinks["coolant"].copy()
         T_coolant[0] = T_coolant[1] if T_coolant.size > 1 else T_coolant[0]
@@ -828,7 +937,7 @@ def simulate_module(
         # most what reaches the coolant (the rest is stored in the cell and
         # PCM), so q uses the smaller of the two. Still an upper bound: part
         # of the coolant heat comes through the filler, not the roll.
-        V_cell = math.pi * cell.radius**2 * L
+        V_cell = cell.volume
         Q_down = np.minimum(np.maximum(res.heat_W, 0.0), np.maximum(Q_coolant, 0.0))
         q = Q_down / V_cell
         dT_axial = q * L * L / (2.0 * cell.k_axial)
@@ -839,6 +948,17 @@ def simulate_module(
     return ModuleResult(cell, module, position, res, load, T_amb, T_coolant, Q_coolant, T_top, dT_axial, edge)
 
 
+def _wall_perimeter(cell: Cell, module: Module) -> float:
+    """The width of a cell's share that faces the module wall, per metre of height [m].
+
+    A can on the edge: ``wall.fraction`` of its share's circle. A flat cell at the end of
+    its stack (v0.7.1): one of its two faces, whatever the fraction.
+    """
+    if cell.is_flat:
+        return cell.width
+    return module.wall.fraction * 2.0 * math.pi * module.layout.unit_radius(cell)
+
+
 def module_mass_per_cell_kg(cell: Cell, module: Module) -> float:
     """Filler mass per cell (gap volume x density); cooling hardware excluded.
 
@@ -846,7 +966,7 @@ def module_mass_per_cell_kg(cell: Cell, module: Module) -> float:
     """
     if module.filler is None:
         return 0.0
-    vol = (module.layout.area_per_cell(cell) - math.pi * cell.radius**2) * cell.height
+    vol = (module.layout.area_per_cell(cell) - cell.base_area) * cell.height
     c = module.cooling
     if isinstance(c, SideRibbon):
         g = c.tube
@@ -866,7 +986,7 @@ def module_mass_per_cell_kg(cell: Cell, module: Module) -> float:
 
 
 def pcm_volume_fraction(cell: Cell, module: Module) -> float:
-    return 1.0 - math.pi * cell.radius**2 / module.layout.area_per_cell(cell)
+    return 1.0 - cell.base_area / module.layout.area_per_cell(cell)
 
 
 __all__ = [

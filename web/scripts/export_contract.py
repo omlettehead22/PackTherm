@@ -33,6 +33,7 @@ PRESETS = [  # (file, label), in the order the app shows them
     ("pcm/m50_pcm_sizing_25c.yaml", "How much PCM, which melting point?"),
     ("pcm/m50_pcm_no_chiller_30c.yaml", "PCM instead of a chiller?"),
     ("pcm/m50_pcm_repeated_peaks_30c.yaml", "PCM between repeated peaks"),
+    ("flat/calb_roadtrip_35c.yaml", "Prismatic cells in a stack"),  # v0.7.1
 ]
 CELLS = [
     ("user_cell_mj1.yaml", "LG MJ1 (NMC 18650)"),
