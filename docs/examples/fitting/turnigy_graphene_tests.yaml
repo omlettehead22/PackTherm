@@ -7,6 +7,8 @@
 # every other test is a check, never fitted to. -20 degC has no pulse test or drive cycles (the cell could not
 # do them): its slow and 0.5C discharges are checks. The rig is calibrated on the 25 degC 1C discharge #1 and
 # Mixed1 (both fitted to). Ambients and starts: validation/data/turnigy_graphene_5000/manifest.json.
+# Left out (excluded.json): the second 25 degC UDDS (a charge not logged) and the 0 degC UDDS, HWFET, LA92 and
+# US06 runs, where the chamber swung from 0 to 24 degC during the test.
 packtherm_fit: 1
 name: Turnigy Graphene 5000mAh 65C (fitted)
 like: TURNIGY-LUMPED
@@ -96,10 +98,6 @@ checks:
   - {file: "../../../validation/data/turnigy_graphene_5000/0C_1C_discharge_2.csv.gz", start_soc: 1, ambient_C: 0.16}
   - {file: "../../../validation/data/turnigy_graphene_5000/0C_0p5C_discharge.csv.gz", start_soc: 0.9991, ambient_C: -0.48}
   - {file: "../../../validation/data/turnigy_graphene_5000/0C_2C_discharge.csv.gz", start_soc: 0.9647, ambient_C: -0.32}
-  - {file: "../../../validation/data/turnigy_graphene_5000/0C_UDDS.csv.gz", start_soc: 1, ambient_C: -0.85}
-  - {file: "../../../validation/data/turnigy_graphene_5000/0C_HWFET.csv.gz", start_soc: 1, ambient_C: -0.58}
-  - {file: "../../../validation/data/turnigy_graphene_5000/0C_LA92.csv.gz", start_soc: 1, ambient_C: 0.21}
-  - {file: "../../../validation/data/turnigy_graphene_5000/0C_US06.csv.gz", start_soc: 1, ambient_C: 0.64}
   - {file: "../../../validation/data/turnigy_graphene_5000/0C_Mixed3.csv.gz", start_soc: 1, ambient_C: 0.53}
   - {file: "../../../validation/data/turnigy_graphene_5000/0C_Mixed4.csv.gz", start_soc: 1, ambient_C: 0.74}
   - {file: "../../../validation/data/turnigy_graphene_5000/0C_Mixed5.csv.gz", start_soc: 1, ambient_C: 0.58}

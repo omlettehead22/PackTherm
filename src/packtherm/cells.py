@@ -865,7 +865,8 @@ TURNIGY_GRAPHENE_LUMPED = Cell(
 CELLS["TURNIGY-LUMPED"] = TURNIGY_GRAPHENE_LUMPED
 
 # v0.7.0: its circuit fitted by `packtherm fit` at -10 to 40 degC from [Kollmeyer-TG] (the same rig and plan as
-# the 30T and HG2; docs/examples/fitting/turnigy_graphene_tests.yaml; the report beside it).
+# the 30T and HG2; docs/examples/fitting/turnigy_graphene_tests.yaml; the report beside it). 67 held-out checks:
+# 3-4 mV median at 25 and 40 degC, all within 1 K; weaker below, where it overstates the warming (docs/FLAT_CELLS.md).
 TURNIGY_GRAPHENE = _packaged_fitted_cell("turnigy_graphene_fitted.yaml", "Turnigy Graphene 5000mAh 65C", ("Kollmeyer-TG",))
 CELLS["TURNIGY"] = TURNIGY_GRAPHENE
 

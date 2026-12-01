@@ -656,55 +656,6 @@
   "soc0": 0.9647
  },
  {
-  "name": "0C_UDDS",
-  "file": "0C_UDDS.csv.gz",
-  "setpoint_C": 0,
-  "role": "validation",
-  "kind": "drive_cycle",
-  "source": "06-02-19_19.07 825_UDDS_0degC_Turnigy_Graphene.mat",
-  "ambient_C": -0.85,
-  "ambient_from": "cell temperature after a settled rest at the end of the file before",
-  "soc0_from": "full: charged to 4.2 V before it",
-  "soc0": 1.0,
-  "tail_cut_s": 171
- },
- {
-  "name": "0C_HWFET",
-  "file": "0C_HWFET.csv.gz",
-  "setpoint_C": 0,
-  "role": "validation",
-  "kind": "drive_cycle",
-  "source": "06-03-19_04.13 825_HWFET_0degC_Turnigy_Graphene.mat",
-  "ambient_C": -0.58,
-  "ambient_from": "cell temperature after a settled rest at the end of the file before",
-  "soc0_from": "full: charged to 4.2 V before it",
-  "soc0": 1.0
- },
- {
-  "name": "0C_LA92",
-  "file": "0C_LA92.csv.gz",
-  "setpoint_C": 0,
-  "role": "validation",
-  "kind": "drive_cycle",
-  "source": "06-03-19_09.46 825_LA92_0degC_Turnigy_Graphene.mat",
-  "ambient_C": 0.21,
-  "ambient_from": "cell temperature after a settled rest at the end of the file before",
-  "soc0_from": "full: charged to 4.2 V before it",
-  "soc0": 1.0
- },
- {
-  "name": "0C_US06",
-  "file": "0C_US06.csv.gz",
-  "setpoint_C": 0,
-  "role": "validation",
-  "kind": "drive_cycle",
-  "source": "06-03-19_17.31 825_US06_0degC_Turnigy_Graphene.mat",
-  "ambient_C": 0.64,
-  "ambient_from": "cell temperature after a settled rest at the end of the file before",
-  "soc0_from": "full: charged to 4.2 V before it",
-  "soc0": 1.0
- },
- {
   "name": "0C_Mixed1",
   "file": "0C_Mixed1.csv.gz",
   "setpoint_C": 0,

@@ -2201,34 +2201,6 @@ errors:
     cell_C: 2.7
     soc_start: 0.96
     anchored: 96.5% at the start, as given
-  - file: 0C_UDDS.csv.gz
-    rmse_mV: 13.99
-    max_mV: 177.44
-    rmse_whole_mV: 13.99
-    cell_C: 4.7
-    soc_start: 1.0
-    anchored: 100.0% at the start, as given
-  - file: 0C_HWFET.csv.gz
-    rmse_mV: 14.01
-    max_mV: 83.59
-    rmse_whole_mV: 14.01
-    cell_C: 20.5
-    soc_start: 1.0
-    anchored: 100.0% at the start, as given
-  - file: 0C_LA92.csv.gz
-    rmse_mV: 11.6
-    max_mV: 61.71
-    rmse_whole_mV: 11.6
-    cell_C: 17.2
-    soc_start: 1.0
-    anchored: 100.0% at the start, as given
-  - file: 0C_US06.csv.gz
-    rmse_mV: 18.71
-    max_mV: 69.96
-    rmse_whole_mV: 18.71
-    cell_C: 15.3
-    soc_start: 1.0
-    anchored: 100.0% at the start, as given
   - file: 0C_Mixed3.csv.gz
     rmse_mV: 21.15
     max_mV: 176.89
@@ -2652,30 +2624,6 @@ errors:
     T_rmse_K: 6.034854399398109
     peak_error_K: 9.60144079456531
     rise_meas_K: 8.8
-  - file: 0C_UDDS.csv.gz
-    ambient_C: -0.85
-    V_rmse_mV: 19.31208322007743
-    T_rmse_K: 14.724740375524155
-    peak_error_K: -22.469068873327398
-    rise_meas_K: 24.8
-  - file: 0C_HWFET.csv.gz
-    ambient_C: -0.58
-    V_rmse_mV: 41.21630789532016
-    T_rmse_K: 16.355077910596005
-    peak_error_K: -20.46790089255933
-    rise_meas_K: 24.959999999999997
-  - file: 0C_LA92.csv.gz
-    ambient_C: 0.21
-    V_rmse_mV: 18.539766780954135
-    T_rmse_K: 14.85747406223883
-    peak_error_K: -20.864428679660374
-    rise_meas_K: 23.74
-  - file: 0C_US06.csv.gz
-    ambient_C: 0.64
-    V_rmse_mV: 43.83797161658526
-    T_rmse_K: 11.867902471180695
-    peak_error_K: -16.10938343825087
-    rise_meas_K: 24.37
   - file: 0C_Mixed3.csv.gz
     ambient_C: 0.53
     V_rmse_mV: 26.94322102722512
@@ -2901,7 +2849,7 @@ data_warnings:
   of 1032 checks: 515 current starting, 517 current stopping); taken as + = discharge'
 provenance:
   packtherm: 0.6.21
-  fitted_at: '2026-11-30T23:05:05+00:00'
+  fitted_at: '2026-12-01T00:12:11+00:00'
   settings:
     pulse window: 5 s before each pulse to 40 s after
     kinetics fitted on: pulses at 20%-95% SOC, then the near-empty rise on all
@@ -3288,26 +3236,6 @@ provenance:
     sha256: 6ad75ebb6f0f85d9ea61a82c6b7d687228bad4f41d51563cd34c47f97284e326
     samples: 1506
     duration_h: 0.4181
-  - role: checks
-    file: 0C_UDDS.csv.gz
-    sha256: 9ef8c2803a9d9496a868b13f2e906d08fa93d0c2a663b977285f45ce2fc786a8
-    samples: 26715
-    duration_h: 7.421
-  - role: checks
-    file: 0C_HWFET.csv.gz
-    sha256: a8f7b4aa24cec9ec946c3476c61e23d6976cc07b22aa79bb048307ba15d7cbe6
-    samples: 9232
-    duration_h: 2.564
-  - role: checks
-    file: 0C_LA92.csv.gz
-    sha256: 21d80619dac33c89208d62a2f210ba7c12b5f31bd4143e3df63f1e9912ceaa8c
-    samples: 14976
-    duration_h: 4.16
-  - role: checks
-    file: 0C_US06.csv.gz
-    sha256: fb0bbc399940998a1056b7f0b627cf77b502faa8f64e997ff28c997e977e4225
-    samples: 6846
-    duration_h: 1.901
   - role: checks
     file: 0C_Mixed3.csv.gz
     sha256: 15ac282b9eb38fabfe80369f7a6a285a4828223ff023094c5385bb874767292b

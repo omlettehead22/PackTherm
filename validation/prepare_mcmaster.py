@@ -60,6 +60,12 @@ discharge is above 1.1 times the capacity (v0.7.0: the Turnigy's second 25 degC
 UDDS run moves 6.6 Ah out of a 4.7 Ah cell without falling below 3.56 V, so a
 charge in it was not logged).
 
+Chamber swings. A test where the cell warms more than 10 K above the ambient
+at a mean current under 1C is left out too (v0.7.0: the Turnigy's 0 degC UDDS,
+HWFET, LA92 and US06 runs go from 0 to 24 degC and back at 0.2-0.8C, while the
+same cycles at 10 degC warm it by under 1.4 K, so the chamber was not holding
+its setpoint). The HG2's and 30T's warmest tests reach 21 K at 1.3C or more.
+
 Temperature. A single reading more than 5 K from both its neighbours (the
 HG2's 40 degC 1C discharge logs one of -0.4 degC) is replaced by their mean.
 """
@@ -160,6 +166,8 @@ def started(path: Path) -> dt.datetime:
 # HG2's 40 degC Mixed4 to Mixed8, at room temperature and 0.19 Ah each; its 25 degC HWFET, no current):
 # left out, and listed in excluded.json. Every test runs to 95% of the 1C capacity, or a cut-off.
 MIN_SHARE = 0.25
+# A rise above the ambient (K) that a mean current under 1C cannot make: the chamber swung.
+SWING_K = 10.0
 
 # At rest this long the cell is at the chamber's temperature: about 1.5 of its time constants (about
 # 7 min) after a charge in the same chamber (the 25 degC tests, within 1-2 K), and the colder
@@ -390,6 +398,16 @@ def main(which: str, root: str) -> None:
                      "reason": "net discharge above 1.1x the C/20 capacity", **meta}
                 )
                 print(f"{name:<24} EXCLUDED: {net:.3f} Ah net, more than the cell holds")
+                continue
+            on = np.abs(r["current_A"]) > 0.05
+            rise = float(np.max(r["T_cell_C"]) - meta["ambient_C"])
+            mean_c = float(np.mean(np.abs(r["current_A"][on]))) / cap if on.any() else 0.0
+            if rise > SWING_K and mean_c < 1.0:  # the chamber, not the cell (v0.7.0)
+                excluded.append(
+                    {"name": name, "source": path.name, "rise_K": round(rise, 1), "mean_C_rate": round(mean_c, 2),
+                     "reason": "warms more than 10 K above the ambient at under 1C: the chamber swung", **meta}
+                )
+                print(f"{name:<24} EXCLUDED: {rise:.1f} K rise at {mean_c:.2f}C, the chamber swung")
                 continue
             if moved < MIN_SHARE * cap:
                 excluded.append({"name": name, "source": path.name, "discharged_Ah": round(moved, 3), **meta})

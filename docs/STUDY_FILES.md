@@ -49,7 +49,7 @@ The examples in [`docs/examples/`](examples/) (`m50_roadtrip_35c.yaml`, `m50_dis
 
 ## User-defined cells
 
-A cylindrical cell described by its datasheet, inline under `cell:` or in its own file. A cell file works wherever a cell name does: `packtherm design my_cell.yaml ...`, `packtherm module my_cell.yaml ...`, and `cell: my_cell.yaml` in a study. A study's results carry the full definition. `packtherm cells my_cell.yaml` checks a file and shows the cell as PackTherm understands it, including its density, energy density, cold resistance rise and thermal properties.
+A cylindrical cell described by its datasheet (flat cells come from the library only, for now), inline under `cell:` or in its own file. A cell file works wherever a cell name does: `packtherm design my_cell.yaml ...`, `packtherm module my_cell.yaml ...`, and `cell: my_cell.yaml` in a study. A study's results carry the full definition. `packtherm cells my_cell.yaml` checks a file and shows the cell as PackTherm understands it, including its density, energy density, cold resistance rise and thermal properties.
 
 ```yaml
 name: My 21700 cell
@@ -144,17 +144,19 @@ A derived circuit is not measured. For the LG M50 a derivation like this gave ab
 
 ## `design_space`
 
-Every combination is simulated (ribbons widen to their minimum gap; duplicates are dropped).
+Every combination is simulated (ribbons and fin plates widen to their minimum gap; duplicates are dropped).
+
+**Flat cells (pouch and prismatic, v0.7.1)** stand face to face in a stack: their defaults are `[none, air, bottom, fins]`, and `ribbon` is refused (it is for cans; `fins` is refused for cans). A flow left at its default is scaled to the cell's energy against an LG M50's, and the results' notes say to what. `packing` does not apply. See [FLAT_CELLS.md](FLAT_CELLS.md#stacks-and-how-they-are-cooled-v071).
 
 | Key | Default | Items |
 |---|---|---|
-| `topologies` | `[none, air, bottom, ribbon]` | `none` (sealed), `air` (forced air), `bottom` (cold plate), `ribbon` (side ribbon) |
+| `topologies` | `[none, air, bottom, ribbon]` | `none` (sealed), `air` (forced air), `bottom` (cold plate), `ribbon` (side ribbon, cans), `fins` (fin plates between flat cells, on a cold plate) |
 | `air_flows_g_s` | `[0.15, 0.3, 0.6]` | Air per cell, > 0 |
 | `coolant_flows_g_s` | `[0.02, 0.05]` | Liquid per cell, > 0 |
 | `chiller_C` | `[15]` | Chiller set-points; `[]` for no chiller. Liquid designs always also run on the radiator, and set-points at or above `ambient_C` are skipped |
-| `fillers` | `[none, RT31, RT42, RT31-EG]` | `none` or a grade from the PCM library (`-EG`: with expanded graphite) |
-| `gaps_mm` | `[2]` | Gap between cans, ≥ 0 |
-| `packing` | `hex` | `hex` or `square` |
+| `fillers` | `[none, RT31, RT42, RT31-EG]` | `none`, a grade from the PCM library (`-EG`: with expanded graphite), or `FOAM` (a compression pad, v0.7.1) |
+| `gaps_mm` | `[2]` | Gap between cans or flat cells, ≥ 0 |
+| `packing` | `hex` | `hex` or `square` (cans only) |
 
 ## `options`
 

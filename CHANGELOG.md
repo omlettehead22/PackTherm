@@ -1,5 +1,35 @@
 # Changelog
 
+## 0.7.1
+
+Stacks of flat cells, and four ways to cool them. Cylindrical results are unchanged. Details in [docs/FLAT_CELLS.md](docs/FLAT_CELLS.md#stacks-and-how-they-are-cooled-v071).
+
+- **New: flat cells in a module.** A flat cell's share is its thickness plus one gap, by its width; the edge cell has one face to the module's end wall. Studies, the site and the API take the CALB, Turnigy and 280 Ah LFP cells.
+- **New: four ways of cooling a stack:**
+  - **A cold plate under it** (`bottom`), solved in 2D through the thickness and up the height.
+  - **Fin plates between the cells** (`fins`): an aluminium plate bonded to the faces either side, standing on the cold plate. The gap is one layer: in series across it, in parallel down it (`PCM.k_along`). ASSUMPTION: 1 mm 6063 plates, bonded over the whole face.
+  - **Air through the gaps** (`air`): each gap a flat duct, with the coolant channels' correlations and dry air's properties.
+  - **Something in the gaps:** a PCM, or a **foam pad** (`FOAM`, new): ASSUMPTION microcellular polyurethane, 0.3 g/cm³, 0.05 W/m·K.
+- **New: flows scaled to big cells.** The reference loop and air-duct flows were per M50-sized cell; for a flat cell they scale with its energy (a 58 Ah cell holds 10.8 times an M50's), and so do a study's default flows. The results' notes say so. Without this a CALB cell's pump took 4.7 W.
+- **Changed: what a cell can take.** A flat cell can't take a side ribbon, nor a can fins; a study refuses them, and the site offers only what fits. The site hides packing for flat cells and shows each cell's size in the picker.
+- **New: an example**, the CALB on the 35 °C road trip (`docs/examples/flat/`, also offered on the site): air at 1.6 g/s is the lightest pick (40.7 °C, 0.8 K across the cell); fin plates take 0.6 K off a plate's peak for 8 points more mass, so they don't pay on a 27 mm cell; the foam pad changes the peak by under 0.1 K.
+- **Tests:** stacks (`tests/test_stacks.py`: the layout, filler mass, the fin layer's conductivities, air in a flat gap, flow scaling, energy conserved, fins against the base alone, refused layouts, study defaults), the example's table against its results (`tests/test_docs.py`), the site's handling of flat cells (`web/src/stacks.test.tsx`).
+
+## 0.7.0
+
+Pouch and prismatic cells: a flat-cell model and three cells fitted from open data. Cylindrical results are unchanged. Details in [docs/FLAT_CELLS.md](docs/FLAT_CELLS.md).
+
+- **New: flat cells.** `Cell` gains `thickness` and `width`; a flat cell is a slab, solved through its thickness (1D) or through its thickness and up its height (2D), with the same finite-volume solvers as cans. Checked against exact slab solutions to 0.1–0.5 % (`tests/test_slab.py`).
+- **New: three fitted cells** (all CC BY 4.0), with lumped versions for comparison:
+  - **CALB L148N58A** (`CALB`), 58 Ah prismatic NMC811, Univ. Trieste: 9 held-out checks, 10.3 mV median, all within 1 K.
+  - **Turnigy Graphene 5000mAh** (`TURNIGY`), 5 Ah LiPo pouch, McMaster: 67 held-out checks, 10.9 mV median, all within 1 K at 25 and 40 °C; weaker in the cold, where it overstates the warming.
+  - **280 Ah LFP prismatic** (`LFP280`), Univ. Bath (TEMPEST): fitted on pulse tests and C/10 discharges; its one check, a 20 °C charge, 25 mV.
+  - A fourth dataset, Stanford's 49 Ah LFP pouch, is left out: its licence is non-commercial.
+- **New: the fit knows flat cells:** a flat cell's internal rise and its time constant (`ecm.internal_rise_flat`).
+- **Changed: data preparation.** McMaster runs that discharge more than 1.1 times the capacity (a charge not logged) are left out, as are runs where the cell warms over 10 K at under 1C (the chamber swung: the Turnigy's 0 °C drive cycles). Neither touches an HG2 or 30T test.
+- **Not yet:** flat cells in a module (v0.7.1), user-defined flat cells, tab heating, swelling.
+- **Tests:** the shipped fitted files against the examples, each lumped cell's resistance against its fitted circuit's, resistance falling with temperature (`tests/test_flat_cells.py`).
+
 ## 0.6.21
 
 Phase-change material (PCM) gets its own section of the site, and four studies on when it pays. The model is unchanged and so are the example studies' results; results files gain the PCM comparison. Details in [docs/PCM.md](docs/PCM.md).
