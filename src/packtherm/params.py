@@ -9,6 +9,8 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field, replace
 
+import numpy as np
+
 KELVIN = 273.15
 
 
@@ -32,6 +34,9 @@ class PCM:
     T_solidus: float = 29.0 + KELVIN  # K, start of melting
     T_liquidus: float = 34.0 + KELVIN  # K, end of melting
     latent_heat: float = 160e3  # J/kg
+    # v0.7.1: conductivity along the gap (down a flat cell's height, to a cold plate), when it differs
+    # from k across it: a fin plate between flat cells. None: k both ways.
+    k_along: float | None = None
 
     def __post_init__(self) -> None:
         if self.T_liquidus <= self.T_solidus:
@@ -49,7 +54,15 @@ class PCM:
 
 @dataclass(frozen=True)
 class Geometry:
-    """Radial line from cell centre through PCM to casing outer wall."""
+    """Radial line from cell centre through PCM to casing outer wall.
+
+    v0.7.0: shape "slab" is a flat cell instead (pouch or prismatic). The line
+    then runs from the cell's mid-plane out through both faces at once: r_cell
+    is half the cell's thickness, r_pcm and r_case add the filler and wall on
+    each face, and each control volume is the two mirrored layers (face area
+    2 x width x length). So volumes, heat and the outer area are the whole
+    cell's, as for a can.
+    """
 
     r_cell: float = 0.009  # m, cell outer radius (18650-type)
     r_pcm: float = 0.012  # m, PCM outer radius (3 mm layer)
@@ -61,12 +74,32 @@ class Geometry:
     # volume is only right to half a node; at a coarse mesh that error matters
     # (a 1.6 mm filler at 0.3 mm spacing: up to ~10 % of its heat capacity).
     exact_volumes: bool = False
+    shape: str = "cylinder"  # "cylinder" | "slab" (v0.7.0)
+    width: float = 0.0  # m, a slab's width (its faces are width x length); unused for a cylinder
 
     def __post_init__(self) -> None:
         if not (0 < self.r_cell <= self.r_pcm <= self.r_case):
             raise ValueError("Require 0 < r_cell <= r_pcm <= r_case.")
         if self.n_cells < 3:
             raise ValueError("n_cells must be >= 3.")
+        if self.shape not in ("cylinder", "slab"):
+            raise ValueError("shape must be 'cylinder' or 'slab'")
+        if self.shape == "slab" and self.width <= 0:
+            raise ValueError("A slab needs a width > 0.")
+
+    def face_area(self, r) -> np.ndarray:
+        """Area [m^2] of the surface at distance r from the centre line (or mid-plane)."""
+        r = np.asarray(r, dtype=float)
+        if self.shape == "slab":
+            return np.full_like(r, 2 * self.width * self.length)
+        return 2 * np.pi * r * self.length
+
+    def shell_volume(self, a, b) -> np.ndarray:
+        """Volume [m^3] between distances a and b from the centre line (or mid-plane)."""
+        a, b = np.asarray(a, dtype=float), np.asarray(b, dtype=float)
+        if self.shape == "slab":
+            return 2 * self.width * self.length * (b - a)
+        return np.pi * (b**2 - a**2) * self.length
 
     @property
     def pcm_thickness(self) -> float:

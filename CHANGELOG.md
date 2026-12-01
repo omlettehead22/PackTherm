@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.7.0
+
+Pouch and prismatic cells: a flat-cell model and three cells fitted from open data. Cylindrical results are unchanged. Details in [docs/FLAT_CELLS.md](docs/FLAT_CELLS.md).
+
+- **New: flat cells.** `Cell` gains `thickness` and `width`; a flat cell is a slab, solved through its thickness (1D) or through its thickness and up its height (2D), with the same finite-volume solvers as cans. Checked against exact slab solutions to 0.1–0.5 % (`tests/test_slab.py`).
+- **New: three fitted cells** (all CC BY 4.0), with lumped versions for comparison:
+  - **CALB L148N58A** (`CALB`), 58 Ah prismatic NMC811, Univ. Trieste: 9 held-out checks, 10.3 mV median, all within 1 K.
+  - **Turnigy Graphene 5000mAh** (`TURNIGY`), 5 Ah LiPo pouch, McMaster: 67 held-out checks, 10.9 mV median, all within 1 K at 25 and 40 °C; weaker in the cold, where it overstates the warming.
+  - **280 Ah LFP prismatic** (`LFP280`), Univ. Bath (TEMPEST): fitted on pulse tests and C/10 discharges; its one check, a 20 °C charge, 25 mV.
+  - A fourth dataset, Stanford's 49 Ah LFP pouch, is left out: its licence is non-commercial.
+- **New: the fit knows flat cells:** a flat cell's internal rise and its time constant (`ecm.internal_rise_flat`).
+- **Changed: data preparation.** McMaster runs that discharge more than 1.1 times the capacity (a charge not logged) are left out, as are runs where the cell warms over 10 K at under 1C (the chamber swung: the Turnigy's 0 °C drive cycles). Neither touches an HG2 or 30T test.
+- **Not yet:** flat cells in a module (v0.7.1: studies refuse them for now, and the site and `GET /cells` list cans only), user-defined flat cells, tab heating, swelling.
+- **Tests:** the shipped fitted files against the examples, each lumped cell's resistance against its fitted circuit's, resistance falling with temperature (`tests/test_flat_cells.py`).
+
 ## 0.6.21
 
 Phase-change material (PCM) gets its own section of the site, and four studies on when it pays. The model is unchanged and so are the example studies' results; results files gain the PCM comparison. Details in [docs/PCM.md](docs/PCM.md).

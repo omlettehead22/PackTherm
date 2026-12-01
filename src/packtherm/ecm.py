@@ -79,6 +79,14 @@ def internal_rise(diameter_m: float, height_m: float, mass_kg: float, cp: float,
     return 1.0 / (8.0 * math.pi * k_radial * height_m), r * r * rho * cp / (5.783 * k_radial)
 
 
+def internal_rise_flat(thickness_m: float, width_m: float, height_m: float, mass_kg: float, cp: float, k_through: float) -> tuple[float, float]:
+    """The same for a flat cell cooled on both faces (v0.7.0): the volume average sits t / (12 k w h)
+    above the faces per watt (a^2 / (3 k V), a = t / 2), and the slowest mode settles in
+    t^2 rho cp / (pi^2 k) (4 a^2 / (pi^2 alpha))."""
+    rho = mass_kg / (thickness_m * width_m * height_m)
+    return thickness_m / (12.0 * k_through * width_m * height_m), thickness_m**2 * rho * cp / (math.pi**2 * k_through)
+
+
 EXCESS_SEEN_V = 0.02  # V: where the excess branch counts as acting (its tested range, and studies' warning)
 
 

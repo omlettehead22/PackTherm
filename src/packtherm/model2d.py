@@ -1,5 +1,7 @@
 """2D finite-volume models: radius x height (bottom plate), radius x angle (side ribbon).
 
+v0.7.0: with a slab geometry the first is thickness x height, a flat cell on a cold plate.
+
 The 1D radial model treats the cell as uniform along its height, which suits
 side cooling. With a cold plate under the cells, heat runs down the winding to
 the base, so the hottest point is at the top. Up to v0.4.7 that was handled by
@@ -75,10 +77,11 @@ def simulate_2d(
     area_ann = g1.volume / L  # annulus area of each radial node
     vol = np.tile(g1.volume / nz, nz)
     k_r1 = np.where(reg1 == CELL, P.cell.k, P.pcm.k).astype(float)
-    k_z1 = np.where(reg1 == CELL, axial.k_axial_cell, P.pcm.k).astype(float)
+    # v0.7.1: a fin plate conducts better along the gap (down to the plate) than across it
+    k_z1 = np.where(reg1 == CELL, axial.k_axial_cell, P.pcm.k_along or P.pcm.k).astype(float)
 
     r_face = 0.5 * (g1.r[:-1] + g1.r[1:])
-    Gr = 2 * k_r1[:-1] * k_r1[1:] / (k_r1[:-1] + k_r1[1:]) * 2 * np.pi * r_face * dz / g1.dr
+    Gr = 2 * k_r1[:-1] * k_r1[1:] / (k_r1[:-1] + k_r1[1:]) * P.geometry.face_area(r_face) / L * dz / g1.dr
     Gz = k_z1 * area_ann / dz
     R_path = np.where(reg1 == CELL, axial.R_base_cell, axial.R_base_filler)
     G_base = np.zeros(n)
@@ -274,6 +277,8 @@ def simulate_rtheta(
     wall = (area per unit height [m], U): edge cells, spread evenly round the
     outer boundary. Returns the result and the hottest can-surface temperature.
     """
+    if P.geometry.shape != "cylinder":
+        raise ValueError("The r-theta (side ribbon) model is for cylindrical cells only.")
     g1 = build_grid(P)
     nr, nt_ = g1.r.size, strip.n_theta
     L = P.geometry.length
