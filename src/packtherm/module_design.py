@@ -116,7 +116,7 @@ class ModuleStudy:
     cell: Cell
     duty: DutyCycle
     requirements: Requirements = field(default_factory=Requirements)
-    topologies: tuple[str, ...] = TOPOLOGIES
+    topologies: tuple[str, ...] | None = None  # None: every layout the cell's shape takes (v0.7.1)
     air_flows_g_s: tuple[float, ...] = (0.15, 0.3, 0.6)
     coolant_flows_g_s: tuple[float, ...] = (0.02, 0.05)
     # Chiller set-points; only those below ambient are used. Empty = no chiller.
@@ -155,7 +155,10 @@ class ModuleStudy:
     def __post_init__(self) -> None:
         if self.mode not in RESOLUTIONS:
             raise ValueError(f"Unknown mode {self.mode!r}; choose from {', '.join(RESOLUTIONS)}")
-        wrong = (CAN_ONLY if self.cell.is_flat else FLAT_ONLY) & set(self.topologies)
+        other = CAN_ONLY if self.cell.is_flat else FLAT_ONLY
+        if self.topologies is None:
+            object.__setattr__(self, "topologies", tuple(t for t in TOPOLOGIES if t not in other))
+        wrong = other & set(self.topologies)
         if wrong:
             kind = "flat (pouch or prismatic)" if self.cell.is_flat else "cylindrical"
             raise ValueError(f"{', '.join(sorted(wrong))}: not for a {kind} cell such as {self.cell.name}")
