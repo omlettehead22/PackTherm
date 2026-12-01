@@ -285,9 +285,11 @@ def _internal(tl: TestList) -> tuple[float, float] | None:
     if not (tl.internal_temperature and tl.like):
         return None
     from ..cells import get_cell
-    from ..ecm import internal_rise
+    from ..ecm import internal_rise, internal_rise_flat
 
     c = get_cell(tl.like)
+    if c.is_flat:
+        return internal_rise_flat(c.thickness, c.width, c.height, c.mass, c.cp, c.k_radial)
     return internal_rise(c.diameter, c.height, c.mass, c.cp, c.k_radial)
 
 

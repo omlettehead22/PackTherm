@@ -1,0 +1,1978 @@
+# A PackTherm fitted cell (packtherm fit). Fitted at one temperature: studies refuse it until
+# PackTherm v0.6.2, which fits the temperature behaviour. See the report beside it.
+packtherm_fitted_cell: 1
+name: 280 Ah LFP prismatic (TEMPEST, fitted)
+status: multi-temperature
+usable_in_studies: true
+like: LFP280-LUMPED
+model:
+  form: packtherm-circuit-1
+  description: 'open-circuit voltage, instant resistance R0, a charge-transfer branch (I0, gamma, tau_ct), a middle
+    branch (Rm, tau_m), a slow branch (Rd, tau_d) and a rise near empty (soc_a, soc_b); hysteresis between the charge
+    and discharge branches: packtherm.ecm.ECM; values by temperature, interpolated between the fitted temperatures
+    and carried beyond them by the fitted laws'
+  ecm:
+    R0_25C: 0.000353204
+    Ea_R0: 29308.7
+    I0_25C: 499.977
+    Ea_I0: 50548.1
+    gamma: 1.57721
+    tau_ct: 1.64908
+    Rm_25C: 1.51619e-05
+    tau_m: 5.5651
+    Ea_Rm: 85676.9
+    Rd_25C: 0.000639454
+    tau_d: 127.331
+    Ea_Rd: 3054.27
+    soc_a: 1.12318
+    soc_b: 0.0725436
+    Ea_soc: 100890.0
+    V_max: 3.64
+    V_min: 2.5028
+    cv_cutoff_A: 0.05
+    by_temperature:
+      columns:
+      - T_K
+      - R0
+      - I0
+      - gamma
+      - tau_ct
+      - Rm
+      - tau_m
+      - Rd
+      - tau_d
+      - soc_a
+      - soc_b
+      rows:
+      - - 289.06
+        - 0.000601456
+        - 500.0
+        - 2.44856
+        - 3.06529
+        - 0.000363262
+        - 26.1134
+        - 0.000608763
+        - 377.536
+        - 27.757
+        - 0.0241259
+      - - 293.86
+        - 0.00042642
+        - 499.835
+        - 0.982805
+        - 1.08724
+        - 0.000202924
+        - 10.847
+        - 0.000490508
+        - 184.263
+        - 1.22706
+        - 0.0521802
+      - - 298.85
+        - 0.000342688
+        - 500.0
+        - 1.70157
+        - 1.76306
+        - 1.0e-05
+        - 5.0
+        - 0.000667247
+        - 120.0
+        - 1.10735
+        - 0.0725436
+      - - 303.84
+        - 0.000277074
+        - 357.607
+        - 0.930653
+        - 1.95388
+        - 1.0e-05
+        - 5.0
+        - 0.000498592
+        - 130.353
+        - 1.05229
+        - 0.179308
+      - - 308.83
+        - 0.000281792
+        - 494.099
+        - 1.18792
+        - 2.0137
+        - 1.0e-05
+        - 5.0
+        - 0.000544859
+        - 128.002
+        - 1.06448
+        - 0.0513794
+    internal_temperature:
+      K_per_W: 0.48036
+      tau_s: 3482.1
+    hysteresis:
+      by_temperature:
+      - cell_C: 16.0
+        gap_V: 0.042394
+        rate_per_Ah: 99.98
+        instant_share: 0.0
+      - cell_C: 21.0
+        gap_V: 0.042394
+        rate_per_Ah: 99.98
+        instant_share: 0.0
+      - cell_C: 26.0
+        gap_V: 0.029614
+        rate_per_Ah: 99.94
+        instant_share: 0.0
+      - cell_C: 31.0
+        gap_V: 0.029319
+        rate_per_Ah: 99.42
+        instant_share: 0.0
+      - cell_C: 36.0
+        gap_V: 0.024677
+        rate_per_Ah: 1.0
+        instant_share: 0.0
+  dc_resistance_mOhm: 0.4929
+values:
+  Ea_R0:
+    value: 29309.0
+    unit: J/mol
+    source: fitted
+    what: how the instant resistance grows in the cold (through the temperatures' own values; used beyond the coldest
+      and warmest)
+    range_95:
+    - 12450.0
+    - 46160.0
+  Ea_I0:
+    value: 50548.0
+    unit: J/mol
+    source: fitted
+    what: how the charge-transfer branch's exchange current falls in the cold (through the temperatures' own values;
+      used beyond the coldest and warmest)
+    note: 'a law through two temperatures: not checked by a third'
+  Ea_Rm:
+    value: 85677.0
+    unit: J/mol
+    source: fitted
+    what: how the middle branch's resistance grows in the cold (through the temperatures' own values; used beyond
+      the coldest and warmest)
+    note: 'a law through two temperatures: not checked by a third'
+  Ea_Rd:
+    value: 3054.3
+    unit: J/mol
+    source: fitted
+    what: how the slow branch's resistance grows in the cold (through the temperatures' own values; used beyond
+      the coldest and warmest)
+    range_95:
+    - -19190.0
+    - 25300.0
+  Ea_soc:
+    value: 100890.0
+    unit: J/mol
+    source: fitted
+    what: how the rise near empty grows in the cold (through the temperatures' own values; used beyond the coldest
+      and warmest)
+    range_95:
+    - -68200.0
+    - 270000.0
+    note: 'the temperatures'' own values sit up to 3.4x off this law: the table follows them'
+  capacity_Ah:
+    value: 302.3
+    unit: Ah
+    source: data
+    what: 'capacity: the slow discharge''s charge'
+  V_min:
+    value: 2.5028
+    unit: V
+    source: data
+    what: 'discharge cut-off: where the slow discharge stopped'
+  V_max:
+    value: 3.64
+    unit: V
+    source: data
+    what: 'charge limit: the highest voltage in the tests'
+by_temperature:
+- at_C: 25.0
+  cell_C: 25.7
+  pulses: 20
+  tau_m_from: pulses
+  values:
+    R0_25C:
+      value: 0.00034269
+      unit: Ohm
+      source: fitted
+      what: instant (ohmic) resistance
+      range_95:
+      - 0.0002747
+      - 0.0004275
+    I0_25C:
+      value: 500.0
+      unit: A
+      source: fitted
+      what: exchange current of the charge-transfer branch
+      note: 'at the edge of its allowed range: not determined by these tests'
+    gamma:
+      value: 1.7016
+      unit: '-'
+      source: fitted
+      what: shape of the charge-transfer branch (multiplies 2RT/F)
+      note: 'not determined by these tests: no usable range'
+    tau_ct:
+      value: 1.7631
+      unit: s
+      source: fitted
+      what: time constant of the charge-transfer branch (seconds)
+      range_95:
+      - 0.002084
+      - 1491.0
+      note: poorly determined by these tests
+    Rm_25C:
+      value: 1.0e-05
+      unit: Ohm
+      source: fitted
+      what: resistance of the middle branch
+      note: 'at the edge of its allowed range: not determined by these tests'
+    tau_m:
+      value: 5.0
+      unit: s
+      source: fitted
+      what: time constant of the middle branch (tens of seconds)
+      note: 'at the edge of its allowed range: not determined by these tests'
+    soc_a:
+      value: 1.1074
+      unit: '-'
+      source: fitted
+      what: size of the rise near empty
+      range_95:
+      - -0.1888
+      - 2.403
+      note: poorly determined by these tests
+    soc_b:
+      value: 0.072544
+      unit: '-'
+      source: fitted
+      what: how far up from empty the rise reaches (SOC)
+      range_95:
+      - 0.02882
+      - 0.1826
+    Rd_25C:
+      value: 0.00066725
+      unit: Ohm
+      source: fitted
+      what: 'resistance of the slow (diffusion) branch (fitted on the long tests: steps and discharges)'
+      range_95:
+      - 0.0005649
+      - 0.0007881
+    tau_d:
+      value: 120.0
+      unit: s
+      source: fitted
+      what: 'time constant of the slow branch (minutes) (fitted on the long tests: steps and discharges)'
+      range_95:
+      - 106.2
+      - 135.6
+      note: 'at the edge of its allowed range: not determined by these tests'
+- at_C: 15.0
+  cell_C: 15.9
+  pulses: 20
+  tau_m_from: long tests
+  slow_capacity_Ah: 299.0
+  values:
+    R0_25C:
+      value: 0.00060146
+      unit: Ohm
+      source: fitted
+      what: instant (ohmic) resistance
+      range_95:
+      - 0.0005669
+      - 0.0006381
+    I0_25C:
+      value: 500.0
+      unit: A
+      source: fitted
+      what: exchange current of the charge-transfer branch
+      note: 'at the edge of its allowed range: not determined by these tests'
+    gamma:
+      value: 2.4486
+      unit: '-'
+      source: fitted
+      what: shape of the charge-transfer branch (multiplies 2RT/F)
+      note: 'not determined by these tests: no usable range'
+    tau_ct:
+      value: 3.0653
+      unit: s
+      source: fitted
+      what: time constant of the charge-transfer branch (seconds)
+      range_95:
+      - 2.217
+      - 4.239
+    Rm_25C:
+      value: 0.00036326
+      unit: Ohm
+      source: fitted
+      what: resistance of the middle branch
+      range_95:
+      - 0.0002556
+      - 0.0005163
+    soc_a:
+      value: 27.757
+      unit: '-'
+      source: fitted
+      what: size of the rise near empty
+      range_95:
+      - 14.16
+      - 41.35
+    soc_b:
+      value: 0.024126
+      unit: '-'
+      source: fitted
+      what: how far up from empty the rise reaches (SOC)
+      range_95:
+      - 0.0193
+      - 0.03016
+    Rd_25C:
+      value: 0.00060876
+      unit: Ohm
+      source: fitted
+      what: 'resistance of the slow (diffusion) branch (fitted on the long tests: steps and discharges)'
+      range_95:
+      - 0.0004097
+      - 0.0009044
+    tau_d:
+      value: 377.54
+      unit: s
+      source: fitted
+      what: 'time constant of the slow branch (minutes) (fitted on the long tests: steps and discharges)'
+      range_95:
+      - 191.7
+      - 743.5
+    tau_m:
+      value: 26.113
+      unit: s
+      source: fitted
+      what: 'time constant of the middle branch (tens of seconds) (fitted on the long tests: steps and discharges)'
+      range_95:
+      - 12.11
+      - 56.31
+- at_C: 20.0
+  cell_C: 20.7
+  pulses: 20
+  tau_m_from: pulses
+  slow_capacity_Ah: 301.0
+  values:
+    R0_25C:
+      value: 0.00042642
+      unit: Ohm
+      source: fitted
+      what: instant (ohmic) resistance
+      range_95:
+      - 0.000338
+      - 0.0005379
+    I0_25C:
+      value: 499.84
+      unit: A
+      source: fitted
+      what: exchange current of the charge-transfer branch
+      note: 'at the edge of its allowed range: not determined by these tests'
+    gamma:
+      value: 0.9828
+      unit: '-'
+      source: fitted
+      what: shape of the charge-transfer branch (multiplies 2RT/F)
+      note: 'not determined by these tests: no usable range'
+    tau_ct:
+      value: 1.0872
+      unit: s
+      source: fitted
+      what: time constant of the charge-transfer branch (seconds)
+      range_95:
+      - 0.6215
+      - 1.902
+    Rm_25C:
+      value: 0.00020292
+      unit: Ohm
+      source: fitted
+      what: resistance of the middle branch
+      range_95:
+      - 0.000149
+      - 0.0002764
+    tau_m:
+      value: 10.847
+      unit: s
+      source: fitted
+      what: time constant of the middle branch (tens of seconds)
+      range_95:
+      - 6.468
+      - 18.19
+    soc_a:
+      value: 1.2271
+      unit: '-'
+      source: fitted
+      what: size of the rise near empty
+      range_95:
+      - -0.1933
+      - 2.647
+      note: poorly determined by these tests
+    soc_b:
+      value: 0.05218
+      unit: '-'
+      source: fitted
+      what: how far up from empty the rise reaches (SOC)
+      range_95:
+      - 0.01861
+      - 0.1463
+      note: poorly determined by these tests
+    Rd_25C:
+      value: 0.00049051
+      unit: Ohm
+      source: fitted
+      what: 'resistance of the slow (diffusion) branch (fitted on the long tests: steps and discharges)'
+      range_95:
+      - 0.0004236
+      - 0.000568
+    tau_d:
+      value: 184.26
+      unit: s
+      source: fitted
+      what: 'time constant of the slow branch (minutes) (fitted on the long tests: steps and discharges)'
+      range_95:
+      - 157.5
+      - 215.5
+- at_C: 30.0
+  cell_C: 30.7
+  pulses: 20
+  tau_m_from: long tests
+  slow_capacity_Ah: 303.4
+  values:
+    R0_25C:
+      value: 0.00027707
+      unit: Ohm
+      source: fitted
+      what: instant (ohmic) resistance
+      range_95:
+      - 0.000235
+      - 0.0003267
+    I0_25C:
+      value: 357.61
+      unit: A
+      source: fitted
+      what: exchange current of the charge-transfer branch
+      note: 'not determined by these tests: no usable range'
+    gamma:
+      value: 0.93065
+      unit: '-'
+      source: fitted
+      what: shape of the charge-transfer branch (multiplies 2RT/F)
+      note: 'not determined by these tests: no usable range'
+    tau_ct:
+      value: 1.9539
+      unit: s
+      source: fitted
+      what: time constant of the charge-transfer branch (seconds)
+      range_95:
+      - 0.05053
+      - 75.55
+      note: poorly determined by these tests
+    Rm_25C:
+      value: 1.0e-05
+      unit: Ohm
+      source: fitted
+      what: resistance of the middle branch
+      note: 'at the edge of its allowed range: not determined by these tests'
+    soc_a:
+      value: 1.0523
+      unit: '-'
+      source: fitted
+      what: size of the rise near empty
+      range_95:
+      - -0.1578
+      - 2.262
+      note: poorly determined by these tests
+    soc_b:
+      value: 0.17931
+      unit: '-'
+      source: fitted
+      what: how far up from empty the rise reaches (SOC)
+      range_95:
+      - 0.05274
+      - 0.6097
+      note: poorly determined by these tests
+    Rd_25C:
+      value: 0.00049859
+      unit: Ohm
+      source: fitted
+      what: 'resistance of the slow (diffusion) branch (fitted on the long tests: steps and discharges)'
+      range_95:
+      - 0.0004259
+      - 0.0005837
+    tau_d:
+      value: 130.35
+      unit: s
+      source: fitted
+      what: 'time constant of the slow branch (minutes) (fitted on the long tests: steps and discharges)'
+      range_95:
+      - 113.1
+      - 150.2
+    tau_m:
+      value: 5.0
+      unit: s
+      source: fitted
+      what: 'time constant of the middle branch (tens of seconds) (fitted on the long tests: steps and discharges)'
+      note: 'at the edge of its allowed range: not determined by these tests'
+- at_C: 35.0
+  cell_C: 35.7
+  pulses: 20
+  tau_m_from: pulses
+  slow_capacity_Ah: 303.7
+  values:
+    R0_25C:
+      value: 0.00028179
+      unit: Ohm
+      source: fitted
+      what: instant (ohmic) resistance
+      range_95:
+      - 0.0002257
+      - 0.0003518
+    I0_25C:
+      value: 494.1
+      unit: A
+      source: fitted
+      what: exchange current of the charge-transfer branch
+      note: 'not determined by these tests: no usable range'
+    gamma:
+      value: 1.1879
+      unit: '-'
+      source: fitted
+      what: shape of the charge-transfer branch (multiplies 2RT/F)
+      note: 'not determined by these tests: no usable range'
+    tau_ct:
+      value: 2.0137
+      unit: s
+      source: fitted
+      what: time constant of the charge-transfer branch (seconds)
+      range_95:
+      - 0.0001542
+      - 26300.0
+      note: poorly determined by these tests
+    Rm_25C:
+      value: 1.0e-05
+      unit: Ohm
+      source: fitted
+      what: resistance of the middle branch
+      note: 'at the edge of its allowed range: not determined by these tests'
+    tau_m:
+      value: 5.0
+      unit: s
+      source: fitted
+      what: time constant of the middle branch (tens of seconds)
+      note: 'at the edge of its allowed range: not determined by these tests'
+    soc_a:
+      value: 1.0645
+      unit: '-'
+      source: fitted
+      what: size of the rise near empty
+      range_95:
+      - -0.3224
+      - 2.451
+      note: poorly determined by these tests
+    soc_b:
+      value: 0.051379
+      unit: '-'
+      source: fitted
+      what: how far up from empty the rise reaches (SOC)
+      range_95:
+      - 0.01888
+      - 0.1398
+      note: poorly determined by these tests
+    Rd_25C:
+      value: 0.00054486
+      unit: Ohm
+      source: fitted
+      what: 'resistance of the slow (diffusion) branch (fitted on the long tests: steps and discharges)'
+      range_95:
+      - 0.0004634
+      - 0.0006406
+    tau_d:
+      value: 128.0
+      unit: s
+      source: fitted
+      what: 'time constant of the slow branch (minutes) (fitted on the long tests: steps and discharges)'
+      range_95:
+      - 112.4
+      - 145.8
+capacity:
+  measured_Ah: 302.3
+  how: 'slow discharge at 28 A over 10.8 h, plus its own drop (30.8 mV: 28 A x 1.1 mOhm, the fitted model''s steady
+    resistance, rising near empty as the model''s does)'
+  rated_Ah: 280.0
+  measured_vs_rated: +8.0%
+open_circuit_voltage:
+  soc:
+  - 0.0
+  - 0.01
+  - 0.02
+  - 0.03
+  - 0.04
+  - 0.05
+  - 0.06
+  - 0.07
+  - 0.08
+  - 0.09
+  - 0.1
+  - 0.11
+  - 0.12
+  - 0.13
+  - 0.14
+  - 0.15
+  - 0.16
+  - 0.17
+  - 0.18
+  - 0.19
+  - 0.2
+  - 0.21
+  - 0.22
+  - 0.23
+  - 0.24
+  - 0.25
+  - 0.26
+  - 0.27
+  - 0.28
+  - 0.29
+  - 0.3
+  - 0.31
+  - 0.32
+  - 0.33
+  - 0.34
+  - 0.35
+  - 0.36
+  - 0.37
+  - 0.38
+  - 0.39
+  - 0.4
+  - 0.41
+  - 0.42
+  - 0.43
+  - 0.44
+  - 0.45
+  - 0.46
+  - 0.47
+  - 0.48
+  - 0.49
+  - 0.5
+  - 0.51
+  - 0.52
+  - 0.53
+  - 0.54
+  - 0.55
+  - 0.56
+  - 0.57
+  - 0.58
+  - 0.59
+  - 0.6
+  - 0.61
+  - 0.62
+  - 0.63
+  - 0.64
+  - 0.65
+  - 0.66
+  - 0.67
+  - 0.68
+  - 0.69
+  - 0.7
+  - 0.71
+  - 0.72
+  - 0.73
+  - 0.74
+  - 0.75
+  - 0.76
+  - 0.77
+  - 0.78
+  - 0.79
+  - 0.8
+  - 0.81
+  - 0.82
+  - 0.83
+  - 0.84
+  - 0.85
+  - 0.86
+  - 0.87
+  - 0.88
+  - 0.89
+  - 0.9
+  - 0.91
+  - 0.92
+  - 0.93
+  - 0.94
+  - 0.95
+  - 0.96
+  - 0.97
+  - 0.98
+  - 0.99
+  - 1.0
+  V:
+  - 2.5676
+  - 2.8673
+  - 2.9819
+  - 3.0566
+  - 3.1114
+  - 3.1531
+  - 3.1807
+  - 3.1919
+  - 3.1962
+  - 3.1985
+  - 3.1999
+  - 3.201
+  - 3.202
+  - 3.2035
+  - 3.2079
+  - 3.2146
+  - 3.2201
+  - 3.2246
+  - 3.2287
+  - 3.2332
+  - 3.2378
+  - 3.2419
+  - 3.2454
+  - 3.2482
+  - 3.2508
+  - 3.2532
+  - 3.2555
+  - 3.2579
+  - 3.2604
+  - 3.2628
+  - 3.2651
+  - 3.2672
+  - 3.2691
+  - 3.2709
+  - 3.2724
+  - 3.2739
+  - 3.2752
+  - 3.2764
+  - 3.2776
+  - 3.2786
+  - 3.2796
+  - 3.2805
+  - 3.2814
+  - 3.2822
+  - 3.283
+  - 3.2837
+  - 3.2844
+  - 3.285
+  - 3.2856
+  - 3.2862
+  - 3.2867
+  - 3.2873
+  - 3.2879
+  - 3.2884
+  - 3.2889
+  - 3.2895
+  - 3.2901
+  - 3.2908
+  - 3.2915
+  - 3.2924
+  - 3.2935
+  - 3.2949
+  - 3.2967
+  - 3.2992
+  - 3.3023
+  - 3.306
+  - 3.3097
+  - 3.3131
+  - 3.3159
+  - 3.3182
+  - 3.3201
+  - 3.3216
+  - 3.3229
+  - 3.324
+  - 3.325
+  - 3.3258
+  - 3.3266
+  - 3.3272
+  - 3.3278
+  - 3.3284
+  - 3.3288
+  - 3.3293
+  - 3.3297
+  - 3.3301
+  - 3.3305
+  - 3.3308
+  - 3.3311
+  - 3.3314
+  - 3.3317
+  - 3.3319
+  - 3.3322
+  - 3.3324
+  - 3.3326
+  - 3.3327
+  - 3.3328
+  - 3.3329
+  - 3.3329
+  - 3.3329
+  - 3.3329
+  - 3.3329
+  - 3.375
+  how: 'slow discharge at 28 A over 10.8 h, plus its own drop (30.8 mV: 28 A x 1.1 mOhm, the fitted model''s steady
+    resistance, rising near empty as the model''s does)'
+  cell_C: 26.0
+  by_temperature:
+  - cell_C: 16.0
+    capacity_Ah: 299.0
+    soc:
+    - 0.0109
+    - 0.02079
+    - 0.03068
+    - 0.04057
+    - 0.05046
+    - 0.06035
+    - 0.07025
+    - 0.08014
+    - 0.09003
+    - 0.09992
+    - 0.1098
+    - 0.1197
+    - 0.1296
+    - 0.1395
+    - 0.1494
+    - 0.1593
+    - 0.1692
+    - 0.179
+    - 0.1889
+    - 0.1988
+    - 0.2087
+    - 0.2186
+    - 0.2285
+    - 0.2384
+    - 0.2483
+    - 0.2582
+    - 0.2681
+    - 0.278
+    - 0.2878
+    - 0.2977
+    - 0.3076
+    - 0.3175
+    - 0.3274
+    - 0.3373
+    - 0.3472
+    - 0.3571
+    - 0.367
+    - 0.3769
+    - 0.3868
+    - 0.3966
+    - 0.4065
+    - 0.4164
+    - 0.4263
+    - 0.4362
+    - 0.4461
+    - 0.456
+    - 0.4659
+    - 0.4758
+    - 0.4857
+    - 0.4956
+    - 0.5055
+    - 0.5153
+    - 0.5252
+    - 0.5351
+    - 0.545
+    - 0.5549
+    - 0.5648
+    - 0.5747
+    - 0.5846
+    - 0.5945
+    - 0.6044
+    - 0.6143
+    - 0.6241
+    - 0.634
+    - 0.6439
+    - 0.6538
+    - 0.6637
+    - 0.6736
+    - 0.6835
+    - 0.6934
+    - 0.7033
+    - 0.7132
+    - 0.7231
+    - 0.7329
+    - 0.7428
+    - 0.7527
+    - 0.7626
+    - 0.7725
+    - 0.7824
+    - 0.7923
+    - 0.8022
+    - 0.8121
+    - 0.822
+    - 0.8319
+    - 0.8417
+    - 0.8516
+    - 0.8615
+    - 0.8714
+    - 0.8813
+    - 0.8912
+    - 0.9011
+    - 0.911
+    - 0.9209
+    - 0.9308
+    - 0.9407
+    - 0.9505
+    - 0.9604
+    - 0.9703
+    - 0.9802
+    - 0.9901
+    - 1.0
+    V:
+    - 3.2495
+    - 3.2894
+    - 3.2894
+    - 3.2894
+    - 3.2894
+    - 3.2894
+    - 3.2894
+    - 3.2894
+    - 3.2894
+    - 3.2894
+    - 3.2894
+    - 3.2894
+    - 3.2894
+    - 3.2894
+    - 3.2894
+    - 3.2894
+    - 3.2894
+    - 3.2894
+    - 3.2894
+    - 3.2894
+    - 3.2894
+    - 3.2894
+    - 3.2894
+    - 3.2894
+    - 3.2894
+    - 3.2894
+    - 3.2894
+    - 3.2894
+    - 3.2894
+    - 3.2894
+    - 3.2894
+    - 3.2894
+    - 3.2894
+    - 3.2894
+    - 3.2894
+    - 3.2894
+    - 3.2894
+    - 3.2894
+    - 3.2894
+    - 3.2894
+    - 3.2894
+    - 3.2894
+    - 3.2894
+    - 3.2894
+    - 3.2894
+    - 3.2894
+    - 3.2894
+    - 3.29
+    - 3.2907
+    - 3.2915
+    - 3.2921
+    - 3.2928
+    - 3.2935
+    - 3.2941
+    - 3.2948
+    - 3.2954
+    - 3.2961
+    - 3.2969
+    - 3.2977
+    - 3.2986
+    - 3.2997
+    - 3.301
+    - 3.3027
+    - 3.3048
+    - 3.3073
+    - 3.3101
+    - 3.3132
+    - 3.3162
+    - 3.3191
+    - 3.3216
+    - 3.3238
+    - 3.3258
+    - 3.3274
+    - 3.3288
+    - 3.33
+    - 3.3311
+    - 3.332
+    - 3.3329
+    - 3.3336
+    - 3.3343
+    - 3.3349
+    - 3.3354
+    - 3.3359
+    - 3.3363
+    - 3.3368
+    - 3.3371
+    - 3.3375
+    - 3.3378
+    - 3.338
+    - 3.3383
+    - 3.3385
+    - 3.3387
+    - 3.3389
+    - 3.3391
+    - 3.3393
+    - 3.3394
+    - 3.3395
+    - 3.3396
+    - 3.3396
+    - 3.3399
+    - 3.3558
+    how: 'slow discharge at 28 A over 10.7 h, plus its own drop (46.4 mV: 28 A x 1.7 mOhm, the fitted model''s steady
+      resistance, rising near empty as the model''s does)'
+  - cell_C: 21.0
+    capacity_Ah: 301.0
+    soc:
+    - 0.0043
+    - 0.01426
+    - 0.02421
+    - 0.03417
+    - 0.04413
+    - 0.05409
+    - 0.06404
+    - 0.074
+    - 0.08396
+    - 0.09391
+    - 0.1039
+    - 0.1138
+    - 0.1238
+    - 0.1337
+    - 0.1437
+    - 0.1537
+    - 0.1636
+    - 0.1736
+    - 0.1835
+    - 0.1935
+    - 0.2034
+    - 0.2134
+    - 0.2234
+    - 0.2333
+    - 0.2433
+    - 0.2532
+    - 0.2632
+    - 0.2731
+    - 0.2831
+    - 0.2931
+    - 0.303
+    - 0.313
+    - 0.3229
+    - 0.3329
+    - 0.3428
+    - 0.3528
+    - 0.3628
+    - 0.3727
+    - 0.3827
+    - 0.3926
+    - 0.4026
+    - 0.4125
+    - 0.4225
+    - 0.4325
+    - 0.4424
+    - 0.4524
+    - 0.4623
+    - 0.4723
+    - 0.4822
+    - 0.4922
+    - 0.5021
+    - 0.5121
+    - 0.5221
+    - 0.532
+    - 0.542
+    - 0.5519
+    - 0.5619
+    - 0.5718
+    - 0.5818
+    - 0.5918
+    - 0.6017
+    - 0.6117
+    - 0.6216
+    - 0.6316
+    - 0.6415
+    - 0.6515
+    - 0.6615
+    - 0.6714
+    - 0.6814
+    - 0.6913
+    - 0.7013
+    - 0.7112
+    - 0.7212
+    - 0.7312
+    - 0.7411
+    - 0.7511
+    - 0.761
+    - 0.771
+    - 0.7809
+    - 0.7909
+    - 0.8009
+    - 0.8108
+    - 0.8208
+    - 0.8307
+    - 0.8407
+    - 0.8506
+    - 0.8606
+    - 0.8706
+    - 0.8805
+    - 0.8905
+    - 0.9004
+    - 0.9104
+    - 0.9203
+    - 0.9303
+    - 0.9403
+    - 0.9502
+    - 0.9602
+    - 0.9701
+    - 0.9801
+    - 0.99
+    - 1.0
+    V:
+    - 2.5738
+    - 2.8691
+    - 2.9798
+    - 3.0524
+    - 3.1057
+    - 3.1455
+    - 3.1714
+    - 3.1833
+    - 3.1884
+    - 3.1912
+    - 3.1932
+    - 3.1948
+    - 3.1963
+    - 3.1983
+    - 3.2022
+    - 3.2089
+    - 3.2149
+    - 3.2197
+    - 3.2241
+    - 3.2285
+    - 3.2331
+    - 3.2374
+    - 3.2412
+    - 3.2445
+    - 3.2473
+    - 3.2498
+    - 3.2522
+    - 3.2544
+    - 3.2568
+    - 3.2592
+    - 3.2614
+    - 3.2637
+    - 3.2658
+    - 3.2677
+    - 3.2694
+    - 3.271
+    - 3.2725
+    - 3.2738
+    - 3.275
+    - 3.2761
+    - 3.2772
+    - 3.2782
+    - 3.2791
+    - 3.28
+    - 3.2809
+    - 3.2816
+    - 3.2824
+    - 3.2831
+    - 3.2838
+    - 3.2844
+    - 3.285
+    - 3.2856
+    - 3.2862
+    - 3.2868
+    - 3.2874
+    - 3.2879
+    - 3.2885
+    - 3.2892
+    - 3.29
+    - 3.2908
+    - 3.2918
+    - 3.2932
+    - 3.2949
+    - 3.2971
+    - 3.3
+    - 3.3033
+    - 3.3068
+    - 3.3102
+    - 3.3132
+    - 3.3157
+    - 3.3178
+    - 3.3195
+    - 3.3209
+    - 3.3221
+    - 3.3231
+    - 3.324
+    - 3.3248
+    - 3.3255
+    - 3.3261
+    - 3.3267
+    - 3.3271
+    - 3.3276
+    - 3.328
+    - 3.3284
+    - 3.3287
+    - 3.329
+    - 3.3293
+    - 3.3295
+    - 3.3298
+    - 3.33
+    - 3.3302
+    - 3.3303
+    - 3.3305
+    - 3.3306
+    - 3.3307
+    - 3.3308
+    - 3.3308
+    - 3.3308
+    - 3.3308
+    - 3.3308
+    - 3.3457
+    how: 'slow discharge at 28 A over 10.8 h, plus its own drop (32.1 mV: 28 A x 1.1 mOhm, the fitted model''s steady
+      resistance, rising near empty as the model''s does)'
+  - cell_C: 31.0
+    capacity_Ah: 303.4
+    soc:
+    - -0.0038
+    - 0.006238
+    - 0.01628
+    - 0.02631
+    - 0.03635
+    - 0.04639
+    - 0.05643
+    - 0.06647
+    - 0.0765
+    - 0.08654
+    - 0.09658
+    - 0.1066
+    - 0.1167
+    - 0.1267
+    - 0.1367
+    - 0.1468
+    - 0.1568
+    - 0.1668
+    - 0.1769
+    - 0.1869
+    - 0.197
+    - 0.207
+    - 0.217
+    - 0.2271
+    - 0.2371
+    - 0.2472
+    - 0.2572
+    - 0.2672
+    - 0.2773
+    - 0.2873
+    - 0.2973
+    - 0.3074
+    - 0.3174
+    - 0.3275
+    - 0.3375
+    - 0.3475
+    - 0.3576
+    - 0.3676
+    - 0.3776
+    - 0.3877
+    - 0.3977
+    - 0.4078
+    - 0.4178
+    - 0.4278
+    - 0.4379
+    - 0.4479
+    - 0.4579
+    - 0.468
+    - 0.478
+    - 0.4881
+    - 0.4981
+    - 0.5081
+    - 0.5182
+    - 0.5282
+    - 0.5383
+    - 0.5483
+    - 0.5583
+    - 0.5684
+    - 0.5784
+    - 0.5884
+    - 0.5985
+    - 0.6085
+    - 0.6186
+    - 0.6286
+    - 0.6386
+    - 0.6487
+    - 0.6587
+    - 0.6687
+    - 0.6788
+    - 0.6888
+    - 0.6989
+    - 0.7089
+    - 0.7189
+    - 0.729
+    - 0.739
+    - 0.749
+    - 0.7591
+    - 0.7691
+    - 0.7792
+    - 0.7892
+    - 0.7992
+    - 0.8093
+    - 0.8193
+    - 0.8294
+    - 0.8394
+    - 0.8494
+    - 0.8595
+    - 0.8695
+    - 0.8795
+    - 0.8896
+    - 0.8996
+    - 0.9097
+    - 0.9197
+    - 0.9297
+    - 0.9398
+    - 0.9498
+    - 0.9598
+    - 0.9699
+    - 0.9799
+    - 0.99
+    - 1.0
+    V:
+    - 2.5529
+    - 2.8707
+    - 2.983
+    - 3.0573
+    - 3.1125
+    - 3.1555
+    - 3.1859
+    - 3.197
+    - 3.2008
+    - 3.2027
+    - 3.2039
+    - 3.2047
+    - 3.2055
+    - 3.2069
+    - 3.2119
+    - 3.2186
+    - 3.2238
+    - 3.228
+    - 3.2321
+    - 3.2369
+    - 3.2414
+    - 3.2452
+    - 3.2482
+    - 3.2508
+    - 3.2531
+    - 3.2555
+    - 3.258
+    - 3.2608
+    - 3.2635
+    - 3.2661
+    - 3.2684
+    - 3.2704
+    - 3.2722
+    - 3.2738
+    - 3.2753
+    - 3.2767
+    - 3.278
+    - 3.2791
+    - 3.28
+    - 3.2808
+    - 3.2815
+    - 3.2821
+    - 3.2827
+    - 3.2833
+    - 3.2838
+    - 3.2842
+    - 3.2846
+    - 3.285
+    - 3.2854
+    - 3.2858
+    - 3.2862
+    - 3.2866
+    - 3.287
+    - 3.2873
+    - 3.2879
+    - 3.2883
+    - 3.2888
+    - 3.2894
+    - 3.29
+    - 3.2908
+    - 3.2918
+    - 3.2932
+    - 3.2951
+    - 3.2978
+    - 3.3014
+    - 3.3056
+    - 3.3097
+    - 3.3131
+    - 3.3156
+    - 3.3177
+    - 3.3193
+    - 3.3206
+    - 3.3216
+    - 3.3225
+    - 3.3233
+    - 3.3239
+    - 3.3246
+    - 3.325
+    - 3.3255
+    - 3.3259
+    - 3.3263
+    - 3.3267
+    - 3.327
+    - 3.3273
+    - 3.3275
+    - 3.3278
+    - 3.3281
+    - 3.3284
+    - 3.3286
+    - 3.3289
+    - 3.3291
+    - 3.3293
+    - 3.3295
+    - 3.3297
+    - 3.3299
+    - 3.3299
+    - 3.33
+    - 3.33
+    - 3.33
+    - 3.33
+    - 3.3831
+    how: 'slow discharge at 28 A over 10.8 h, plus its own drop (23.9 mV: 28 A x 0.9 mOhm, the fitted model''s steady
+      resistance, rising near empty as the model''s does)'
+  - cell_C: 36.0
+    capacity_Ah: 303.7
+    soc:
+    - -0.0047
+    - 0.005347
+    - 0.01539
+    - 0.02544
+    - 0.03549
+    - 0.04553
+    - 0.05558
+    - 0.06563
+    - 0.07568
+    - 0.08572
+    - 0.09577
+    - 0.1058
+    - 0.1159
+    - 0.1259
+    - 0.136
+    - 0.146
+    - 0.1561
+    - 0.1661
+    - 0.1761
+    - 0.1862
+    - 0.1962
+    - 0.2063
+    - 0.2163
+    - 0.2264
+    - 0.2364
+    - 0.2465
+    - 0.2565
+    - 0.2666
+    - 0.2766
+    - 0.2867
+    - 0.2967
+    - 0.3068
+    - 0.3168
+    - 0.3269
+    - 0.3369
+    - 0.3469
+    - 0.357
+    - 0.367
+    - 0.3771
+    - 0.3871
+    - 0.3972
+    - 0.4072
+    - 0.4173
+    - 0.4273
+    - 0.4374
+    - 0.4474
+    - 0.4575
+    - 0.4675
+    - 0.4776
+    - 0.4876
+    - 0.4976
+    - 0.5077
+    - 0.5177
+    - 0.5278
+    - 0.5378
+    - 0.5479
+    - 0.5579
+    - 0.568
+    - 0.578
+    - 0.5881
+    - 0.5981
+    - 0.6082
+    - 0.6182
+    - 0.6283
+    - 0.6383
+    - 0.6484
+    - 0.6584
+    - 0.6684
+    - 0.6785
+    - 0.6885
+    - 0.6986
+    - 0.7086
+    - 0.7187
+    - 0.7287
+    - 0.7388
+    - 0.7488
+    - 0.7589
+    - 0.7689
+    - 0.779
+    - 0.789
+    - 0.7991
+    - 0.8091
+    - 0.8192
+    - 0.8292
+    - 0.8392
+    - 0.8493
+    - 0.8593
+    - 0.8694
+    - 0.8794
+    - 0.8895
+    - 0.8995
+    - 0.9096
+    - 0.9196
+    - 0.9297
+    - 0.9397
+    - 0.9498
+    - 0.9598
+    - 0.9699
+    - 0.9799
+    - 0.99
+    - 1.0
+    V:
+    - 2.5553
+    - 2.8721
+    - 2.9818
+    - 3.054
+    - 3.1077
+    - 3.1497
+    - 3.1807
+    - 3.1919
+    - 3.1952
+    - 3.1968
+    - 3.1978
+    - 3.1985
+    - 3.1993
+    - 3.2007
+    - 3.2061
+    - 3.2132
+    - 3.2185
+    - 3.2231
+    - 3.2277
+    - 3.233
+    - 3.2378
+    - 3.2418
+    - 3.2451
+    - 3.248
+    - 3.2506
+    - 3.2534
+    - 3.2565
+    - 3.2599
+    - 3.2631
+    - 3.2661
+    - 3.2687
+    - 3.2712
+    - 3.2737
+    - 3.2761
+    - 3.2782
+    - 3.28
+    - 3.2814
+    - 3.2825
+    - 3.2835
+    - 3.2843
+    - 3.285
+    - 3.2856
+    - 3.2862
+    - 3.2867
+    - 3.2872
+    - 3.2877
+    - 3.2881
+    - 3.2886
+    - 3.289
+    - 3.2894
+    - 3.2898
+    - 3.2902
+    - 3.2906
+    - 3.2911
+    - 3.2915
+    - 3.292
+    - 3.2925
+    - 3.2931
+    - 3.2938
+    - 3.2947
+    - 3.2957
+    - 3.2971
+    - 3.2991
+    - 3.3019
+    - 3.3059
+    - 3.3106
+    - 3.3149
+    - 3.3182
+    - 3.3207
+    - 3.3225
+    - 3.324
+    - 3.3251
+    - 3.3261
+    - 3.3268
+    - 3.3275
+    - 3.3281
+    - 3.3286
+    - 3.3291
+    - 3.3295
+    - 3.3299
+    - 3.3303
+    - 3.3306
+    - 3.3309
+    - 3.3312
+    - 3.3314
+    - 3.3317
+    - 3.3319
+    - 3.3322
+    - 3.3324
+    - 3.3326
+    - 3.3328
+    - 3.3331
+    - 3.3332
+    - 3.3334
+    - 3.3336
+    - 3.3338
+    - 3.3339
+    - 3.3339
+    - 3.3338
+    - 3.3327
+    - 3.3968
+    how: 'slow discharge at 28 A over 10.8 h, plus its own drop (25.2 mV: 28 A x 0.9 mOhm, the fitted model''s steady
+      resistance, rising near empty as the model''s does)'
+valid_for:
+  temperature_C:
+  - 14.8
+  - 36.6
+  soc:
+  - -0.115
+  - 0.994
+  discharge_C:
+  - 0.46
+  - 0.46
+  charge_C:
+  - 0.46
+  - 0.46
+  pulse_s: 54.6
+  note: the tests covered these; outside them the model is extrapolating (beyond the coldest and warmest, by the
+    fitted laws).
+identifiability:
+  correlated_pairs:
+  - values:
+    - I0_25C
+    - gamma
+    correlation: 1.0
+    meaning: 'these trade off: the tests pin a combination'
+  - values:
+    - I0_25C
+    - Rm_25C
+    correlation: 0.954
+    meaning: 'these trade off: the tests pin a combination'
+  - values:
+    - I0_25C
+    - tau_m
+    correlation: -0.965
+    meaning: 'these trade off: the tests pin a combination'
+  - values:
+    - gamma
+    - Rm_25C
+    correlation: 0.954
+    meaning: 'these trade off: the tests pin a combination'
+  - values:
+    - gamma
+    - tau_m
+    correlation: -0.965
+    meaning: 'these trade off: the tests pin a combination'
+  - values:
+    - tau_ct
+    - Rm_25C
+    correlation: -0.999
+    meaning: 'these trade off: the tests pin a combination'
+  - values:
+    - tau_ct
+    - tau_m
+    correlation: 0.994
+    meaning: 'these trade off: the tests pin a combination'
+  - values:
+    - Rm_25C
+    - tau_m
+    correlation: -0.994
+    meaning: 'these trade off: the tests pin a combination'
+  about_the_ranges: '95% ranges counting each pulse and step as one piece of evidence (cluster-robust): they show
+    how far the tests disagree, not a guarantee; a value the tests barely touch is flagged'
+errors:
+  fitted_on:
+    pulses at 20-95% SOC, 25 degC:
+      rmse_mV: 17.03
+      max_mV: 29.95
+      samples: 7385
+      parts: 14
+    pulses below 20% SOC, 25 degC:
+      rmse_mV: 18.91
+      max_mV: 41.95
+      samples: 3165
+      parts: 6
+    steps at 20-95% SOC, 25 degC:
+      rmse_mV: 3.48
+      max_mV: 7.92
+      samples: 7200
+      parts: 8
+    steps below 20% SOC, 25 degC:
+      rmse_mV: 33.32
+      max_mV: 75.83
+      samples: 2700
+      parts: 3
+    slow charge at 10-95% SOC, 25 degC:
+      rmse_mV: 6.31
+      max_mV: 14.72
+      samples: 33036
+      parts: 1
+    pulses at 20-95% SOC, 15 degC:
+      rmse_mV: 27.17
+      max_mV: 44.31
+      samples: 8440
+      parts: 16
+    pulses below 20% SOC, 15 degC:
+      rmse_mV: 21.3
+      max_mV: 31.53
+      samples: 1055
+      parts: 2
+    steps at 20-95% SOC, 15 degC:
+      rmse_mV: 4.65
+      max_mV: 10.63
+      samples: 7200
+      parts: 8
+    steps below 20% SOC, 15 degC:
+      rmse_mV: 55.0
+      max_mV: 61.74
+      samples: 900
+      parts: 1
+    slow charge at 10-95% SOC, 15 degC:
+      rmse_mV: 31.35
+      max_mV: 102.83
+      samples: 33036
+      parts: 1
+    pulses at 20-95% SOC, 20 degC:
+      rmse_mV: 25.48
+      max_mV: 40.7
+      samples: 7385
+      parts: 14
+    pulses below 20% SOC, 20 degC:
+      rmse_mV: 27.03
+      max_mV: 68.55
+      samples: 3165
+      parts: 6
+    steps at 20-95% SOC, 20 degC:
+      rmse_mV: 3.68
+      max_mV: 8.08
+      samples: 7200
+      parts: 8
+    steps below 20% SOC, 20 degC:
+      rmse_mV: 33.61
+      max_mV: 75.22
+      samples: 2700
+      parts: 3
+    pulses at 20-95% SOC, 30 degC:
+      rmse_mV: 15.97
+      max_mV: 28.56
+      samples: 7385
+      parts: 14
+    pulses below 20% SOC, 30 degC:
+      rmse_mV: 18.86
+      max_mV: 35.4
+      samples: 3165
+      parts: 6
+    steps at 20-95% SOC, 30 degC:
+      rmse_mV: 3.57
+      max_mV: 11.11
+      samples: 7200
+      parts: 8
+    steps below 20% SOC, 30 degC:
+      rmse_mV: 32.62
+      max_mV: 76.27
+      samples: 2700
+      parts: 3
+    slow charge at 10-95% SOC, 30 degC:
+      rmse_mV: 6.87
+      max_mV: 15.22
+      samples: 33036
+      parts: 1
+    pulses at 20-95% SOC, 35 degC:
+      rmse_mV: 10.17
+      max_mV: 22.78
+      samples: 7385
+      parts: 14
+    pulses below 20% SOC, 35 degC:
+      rmse_mV: 9.73
+      max_mV: 36.63
+      samples: 3165
+      parts: 6
+    steps at 20-95% SOC, 35 degC:
+      rmse_mV: 3.55
+      max_mV: 8.94
+      samples: 7200
+      parts: 8
+    steps below 20% SOC, 35 degC:
+      rmse_mV: 29.35
+      max_mV: 70.14
+      samples: 2700
+      parts: 3
+    slow charge at 10-95% SOC, 35 degC:
+      rmse_mV: 5.45
+      max_mV: 14.55
+      samples: 33036
+      parts: 1
+  held_out:
+  - file: T20_C10_charge.csv.gz
+    rmse_mV: 25.15
+    max_mV: 238.13
+    rmse_whole_mV: 25.6
+    cell_C: 21.2
+    soc_start: 0.0
+    anchored: 0.3% at the start, as given
+  held_out_electrothermal:
+  - file: T20_C10_charge.csv.gz
+    ambient_C: 20.0
+    V_rmse_mV: 25.30902471308251
+    T_rmse_K: 0.416836609410059
+    peak_error_K: -0.10852809273388786
+    rise_meas_K: 1.7600000000000016
+state_of_charge_anchors:
+  pulses at 25 degC: 88.4% from the voltage at the end of the settled 20-minute rest at 1.38 h
+  steps at 25 degC: 88.4% from the voltage at the end of the settled 20-minute rest at 1.38 h
+  pulses at 15 degC: 99.3% from the voltage at the end of the settled 20-minute rest at 1.37 h
+  steps at 15 degC: 99.3% from the voltage at the end of the settled 20-minute rest at 1.37 h
+  pulses at 20 degC: 85.4% from the voltage at the end of the settled 20-minute rest at 1.37 h
+  steps at 20 degC: 85.4% from the voltage at the end of the settled 20-minute rest at 1.37 h
+  pulses at 30 degC: 83.7% from the voltage at the end of the settled 20-minute rest at 1.38 h
+  steps at 30 degC: 83.7% from the voltage at the end of the settled 20-minute rest at 1.38 h
+  pulses at 35 degC: 86.8% from the voltage at the end of the settled 20-minute rest at 1.38 h
+  steps at 35 degC: 86.8% from the voltage at the end of the settled 20-minute rest at 1.38 h
+data_warnings:
+- 'Each test is replayed at the cell''s volume-average temperature: the logged surface plus 0.48 K per watt of the
+  model''s heat, settling over 3482 s (from the cell''s size and radial conductivity), as studies run it.'
+- 'the slow discharge starts at 3.385 V, not obviously full: the capacity (302.299 Ah) and the curve assume it is'
+- the middle branch's time constant (tau_m) set by the long tests at 16, 31 degC, where they fit better that way
+  and the pulses still fit (elsewhere by the pulses)
+- 'the split between the branches is not pinned by these tests at 26 degC (I0_25C, Rm_25C, tau_m, tau_d); 31 degC
+  (Rm_25C, tau_m); 36 degC (Rm_25C, tau_m): those values sit at the edge of their ranges. The voltage and the 10
+  s DC resistance are fitted; take the branch values one by one with care (a pulse test pins them)'
+- 'T25_HPPC.csv.gz: 18000 rows with a repeated time were dropped'
+- 'T25_HPPC.csv.gz: 18000 rows with a repeated time were dropped'
+- 'T15_HPPC.csv.gz: 18000 rows with a repeated time were dropped'
+- 'T15_HPPC.csv.gz: 18000 rows with a repeated time were dropped'
+- 'T20_HPPC.csv.gz: 18000 rows with a repeated time were dropped'
+- 'T20_HPPC.csv.gz: 18000 rows with a repeated time were dropped'
+- 'T30_HPPC.csv.gz: 18000 rows with a repeated time were dropped'
+- 'T30_HPPC.csv.gz: 18000 rows with a repeated time were dropped'
+- 'T35_HPPC.csv.gz: 18000 rows with a repeated time were dropped'
+- 'T35_HPPC.csv.gz: 18000 rows with a repeated time were dropped'
+provenance:
+  packtherm: 0.6.21
+  fitted_at: '2026-11-30T22:59:43+00:00'
+  settings:
+    pulse window: 5 s before each pulse to 40 s after
+    kinetics fitted on: pulses at 20%-95% SOC, then the near-empty rise on all
+    temperature behaviour: Arrhenius laws fitted jointly over tests at 15, 20, 25, 30, 35 degC, each replayed at
+      its measured cell temperature; the time constants, gamma and soc_b do not change with temperature, as in PackTherm's
+      model
+    uncertainty: '95% ranges counting each pulse and step as one piece of evidence (cluster-robust): they show how
+      far the tests disagree, not a guarantee; a value the tests barely touch is flagged'
+    test rig: 14.5 W/(m2 K), calibrated on T25_HPPC.csv.gz with the heat from their measured voltage (0.26 K RMS
+      there)
+  inputs:
+  - role: slow
+    file: T25_C10_discharge.csv.gz
+    sha256: d91565924003ebda1bbbc459deea5921b3a5600f54456c7762628b4fbabedbf4
+    samples: 40668
+    duration_h: 11.3
+  - role: slow
+    file: T15_C10_discharge.csv.gz
+    sha256: 4306d9788b1868c7316ad3a4e2fe4b37d2856f4fefc4852f67f93c80dec2a468
+    samples: 40246
+    duration_h: 11.18
+  - role: slow
+    file: T20_C10_discharge.csv.gz
+    sha256: 1c4431fefc21f3407deab973418ec1b52fc5d13800319ed49b1b6b6237cd8db1
+    samples: 40502
+    duration_h: 11.25
+  - role: slow
+    file: T30_C10_discharge.csv.gz
+    sha256: 339a22fcfd7beec2dbc7ef5e34d0be56fed5be5298fab9fe83bf8b6baf44a1fc
+    samples: 40816
+    duration_h: 11.34
+  - role: slow
+    file: T35_C10_discharge.csv.gz
+    sha256: 40d86a01d3e96a6f8b08aa66dafd3d463d540eada2aa73412a54c608b1883a60
+    samples: 40851
+    duration_h: 11.35
+  - role: pulses
+    file: T25_HPPC.csv.gz
+    sha256: 41e23f3e649b13c32fd928976ce87dd0d800298b2256285de84ded515dfc5769
+    samples: 291689
+    duration_h: 20.52
+  - role: pulses
+    file: T15_HPPC.csv.gz
+    sha256: 0863d48bb8bd96bb6e73c064624871ddfc964b23bc0ac184e3d278c12fa84b1c
+    samples: 291313
+    duration_h: 20.42
+  - role: pulses
+    file: T20_HPPC.csv.gz
+    sha256: f643f59761c88eb0988c07785772cbfd4bfac5de157c938bd142c7ee4bdcdc77
+    samples: 291530
+    duration_h: 20.48
+  - role: pulses
+    file: T30_HPPC.csv.gz
+    sha256: 71af17b52a004ad0111d87cfc2ff7a4c3b042d57a384f8a7737660ff1d33604b
+    samples: 291817
+    duration_h: 20.56
+  - role: pulses
+    file: T35_HPPC.csv.gz
+    sha256: 8d34f82646ce06e95a0c9646df0253faa7cf4bbc28a94c15e292a349d989ee50
+    samples: 291840
+    duration_h: 20.57
+  - role: steps
+    file: T25_HPPC.csv.gz
+    sha256: 41e23f3e649b13c32fd928976ce87dd0d800298b2256285de84ded515dfc5769
+    samples: 291689
+    duration_h: 20.52
+  - role: steps
+    file: T15_HPPC.csv.gz
+    sha256: 0863d48bb8bd96bb6e73c064624871ddfc964b23bc0ac184e3d278c12fa84b1c
+    samples: 291313
+    duration_h: 20.42
+  - role: steps
+    file: T20_HPPC.csv.gz
+    sha256: f643f59761c88eb0988c07785772cbfd4bfac5de157c938bd142c7ee4bdcdc77
+    samples: 291530
+    duration_h: 20.48
+  - role: steps
+    file: T30_HPPC.csv.gz
+    sha256: 71af17b52a004ad0111d87cfc2ff7a4c3b042d57a384f8a7737660ff1d33604b
+    samples: 291817
+    duration_h: 20.56
+  - role: steps
+    file: T35_HPPC.csv.gz
+    sha256: 8d34f82646ce06e95a0c9646df0253faa7cf4bbc28a94c15e292a349d989ee50
+    samples: 291840
+    duration_h: 20.57
+  - role: slow_charge
+    file: T25_C10_charge.csv.gz
+    sha256: 1b686332346b04b9d6cdcbd885b2d6c8b3e8cc127228a0e9d8e0e98c5763c27e
+  - role: slow_charge
+    file: T15_C10_charge.csv.gz
+    sha256: bc22419b66fcc4b692db37a28bad1deb9e3d2282c366e974a313b25a74bf89d3
+  - role: slow_charge
+    file: T30_C10_charge.csv.gz
+    sha256: 9e7c7c2ec988a232f2b357cfe5ce33ca816312b8a2ddc930f4dc25c5a9f67ff0
+  - role: slow_charge
+    file: T35_C10_charge.csv.gz
+    sha256: a90f0b2070db4a0d05d1be3b8db42c069b8af5c0a49782e5006ffb1b25b3c043
+  - role: checks
+    file: T20_C10_charge.csv.gz
+    sha256: 7399fa520e3a5084a9a8505e26a552c136185ca1755e405afaaf426e0e2001ea
+    samples: 39483
+    duration_h: 10.97
+  dataset:
+    citation: R. Gray and C. Vagg, 280 Ah prismatic LFP cell, characterisation and aging data, EU Horizon project
+      TEMPEST, Zenodo (2026), doi:10.5281/zenodo.20813753
+    licence: CC BY 4.0

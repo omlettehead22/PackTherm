@@ -3,6 +3,7 @@
 Usage:
     python validation/prepare_mcmaster.py 30t "/path/to/Samsung INR21700 30T 3Ah Li-ion Battery Data"
     python validation/prepare_mcmaster.py hg2 "/path/to/LG 18650HG2 data"
+    python validation/prepare_mcmaster.py turnigy "/path/to/the Turnigy Graphene 5000mAh data"  (v0.7.0)
 
 Sources (both licensed CC BY 4.0, tested at McMaster University by Dr. Phillip Kollmeyer):
 * P. Kollmeyer and M. Skells, "Samsung INR21700 30T 3Ah Li-ion Battery Data",
@@ -54,7 +55,16 @@ repeats): only samples later than every one before are kept. One HG2 file name
 lacks the underscore in its start time ("12-24-1822.25"): read as 22:25.
 
 Aborted runs. A test that discharges less than a quarter of the capacity is
-left out and listed in excluded.json (the HG2 has six).
+left out and listed in excluded.json (the HG2 has six). So is one whose net
+discharge is above 1.1 times the capacity (v0.7.0: the Turnigy's second 25 degC
+UDDS run moves 6.6 Ah out of a 4.7 Ah cell without falling below 3.56 V, so a
+charge in it was not logged).
+
+Chamber swings. A test where the cell warms more than 10 K above the ambient
+at a mean current under 1C is left out too (v0.7.0: the Turnigy's 0 degC UDDS,
+HWFET, LA92 and US06 runs go from 0 to 24 degC and back at 0.2-0.8C, while the
+same cycles at 10 degC warm it by under 1.4 K, so the chamber was not holding
+its setpoint). The HG2's and 30T's warmest tests reach 21 K at 1.3C or more.
 
 Temperature. A single reading more than 5 K from both its neighbours (the
 HG2's 40 degC 1C discharge logs one of -0.4 degC) is replaced by their mean.
@@ -86,9 +96,10 @@ class Dataset:
     citation: str
     capacity_Ah: float  # rated: sets the discharges' currents
     negative: str  # how the folders spell -10: "-10" or "n10"
+    sep: str = ""  # between the number and "degC" in the folder names ("10 degC" for the Turnigy)
 
     def folder(self, root: Path, setpoint: int) -> Path:
-        return root / f"{setpoint if setpoint >= 0 else self.negative + str(-setpoint)}degC"
+        return root / f"{setpoint if setpoint >= 0 else self.negative + str(-setpoint)}{self.sep}degC"
 
 
 DATASETS = {
@@ -107,6 +118,16 @@ DATASETS = {
         "doi:10.17632/b5mj79w5w9.2",
         3.0,
         "n",
+    ),
+    # v0.7.0: the first pouch cell. No pulse test or drive cycles at -20 degC (the cell could not do them).
+    "turnigy": Dataset(
+        "turnigy_graphene_5000",
+        "Turnigy Graphene 5000mAh 65C",
+        "P. Kollmeyer, Turnigy Graphene 5000mAh 65C Li-ion Battery Data, Mendeley Data v1 (2020), "
+        "doi:10.17632/4fx8cjprxm.1",
+        5.0,
+        "-",
+        " ",
     ),
 }
 OUT = RAW = Path()  # set by main() for the dataset chosen
@@ -145,6 +166,8 @@ def started(path: Path) -> dt.datetime:
 # HG2's 40 degC Mixed4 to Mixed8, at room temperature and 0.19 Ah each; its 25 degC HWFET, no current):
 # left out, and listed in excluded.json. Every test runs to 95% of the 1C capacity, or a cut-off.
 MIN_SHARE = 0.25
+# A rise above the ambient (K) that a mean current under 1C cannot make: the chamber swung.
+SWING_K = 10.0
 
 # At rest this long the cell is at the chamber's temperature: about 1.5 of its time constants (about
 # 7 min) after a charge in the same chamber (the 25 degC tests, within 1-2 K), and the colder
@@ -317,14 +340,15 @@ def main(which: str, root: str) -> None:
     cap = c20_capacity(c20)
     print(f"C/20 capacity at 25 degC: {cap:.4f} Ah")
     C = ds.capacity_Ah
-    rates = {"1C_discharge_1": C, "1C_discharge_2": C, "0p5C_discharge": 0.5 * C, "2C_discharge": 2.0 * C}
+    rates = {"1C_discharge_1": C, "1C_discharge_2": C, "1C_discharge_3": C, "0p5C_discharge": 0.5 * C, "2C_discharge": 2.0 * C}
     for setpoint in SETPOINTS:
         files = sorted(ds.folder(root, setpoint).glob("*.mat"), key=started)
         before = {}  # each file: the one logged before it (its rest at the end, and when it ended)
         for prev, p in pairwise(files):
             before[p] = prev
-        hppc = next(p for p in files if "_HPPC_" in p.name)
-        shutil.copy2(hppc, RAW / hppc.name)
+        hppc = next((p for p in files if "_HPPC_" in p.name), None)  # none in the Turnigy's -20 degC
+        if hppc:
+            shutil.copy2(hppc, RAW / hppc.name)
         for slow in (p for p in files if "_C20DisCh_" in p.name):  # each temperature's, from v0.6.5
             shutil.copy2(slow, RAW / slow.name)
         caps = [p for p in files if re.search(r"_Cap_1C(_|\.mat$)", p.name)]
@@ -341,13 +365,22 @@ def main(which: str, root: str) -> None:
             if m:
                 cycle = m.group(1)
                 tests.append((p, cycle, "drive_cycle", "fit" if cycle == "Mixed1" else "validation"))
+        names: set[str] = set()
         for path, label, kind, role in tests:
             raw = load(path)
             name = f"{setpoint}C_{label}".replace("-", "m")
+            if name in names:  # a test run twice (the Turnigy's 25 degC UDDS): the second gets _2
+                name += "_2"
+            names.add(name)
             r = resample(raw)
             a = int(np.argmax(np.abs(r["current_A"]) > 0.05))
             if kind == "cc_discharge":
-                r_cut, a = cut_discharge(r, 0.9 * rates[label])
+                try:
+                    r_cut, a = cut_discharge(r, 0.9 * rates[label])
+                except ValueError as e:  # the Turnigy's -20 degC "2C" file: the cell could not hold 2C
+                    excluded.append({"name": name, "source": path.name, "reason": str(e)})
+                    print(f"{name:<24} EXCLUDED: {e}")
+                    continue
             meta = {"setpoint_C": setpoint, "role": role, "kind": kind, "source": path.name}
             meta.update(start_state(path, raw, r, a, before.get(path), setpoint, cap))
             if kind == "cc_discharge":
@@ -358,6 +391,24 @@ def main(which: str, root: str) -> None:
             if cut:
                 meta["tail_cut_s"] = round(cut)
             moved = float(np.sum(np.clip(r["current_A"], 0.0, None)) * 1.0 / 3600.0)  # 1 s bins
+            net = float(np.sum(r["current_A"]) * 1.0 / 3600.0)
+            if net > 1.1 * cap:  # more out than the cell holds: a charge the file does not record (v0.7.0)
+                excluded.append(
+                    {"name": name, "source": path.name, "net_discharged_Ah": round(net, 3),
+                     "reason": "net discharge above 1.1x the C/20 capacity", **meta}
+                )
+                print(f"{name:<24} EXCLUDED: {net:.3f} Ah net, more than the cell holds")
+                continue
+            on = np.abs(r["current_A"]) > 0.05
+            rise = float(np.max(r["T_cell_C"]) - meta["ambient_C"])
+            mean_c = float(np.mean(np.abs(r["current_A"][on]))) / cap if on.any() else 0.0
+            if rise > SWING_K and mean_c < 1.0:  # the chamber, not the cell (v0.7.0)
+                excluded.append(
+                    {"name": name, "source": path.name, "rise_K": round(rise, 1), "mean_C_rate": round(mean_c, 2),
+                     "reason": "warms more than 10 K above the ambient at under 1C: the chamber swung", **meta}
+                )
+                print(f"{name:<24} EXCLUDED: {rise:.1f} K rise at {mean_c:.2f}C, the chamber swung")
+                continue
             if moved < MIN_SHARE * cap:
                 excluded.append({"name": name, "source": path.name, "discharged_Ah": round(moved, 3), **meta})
                 print(f"{name:<24} EXCLUDED: {moved:.3f} Ah discharged (an aborted or empty run)")

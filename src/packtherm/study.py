@@ -290,6 +290,8 @@ def validate(doc: Any, base_dir: str | Path | None = None) -> dict:
         errors.append(
             f"cell: unknown cell {cell!r} (choose from {', '.join(CELL_LIBRARY)}, a cell file, or a definition)"
         )
+    elif isinstance(cell, str) and any(k.upper() == cell.upper() and c.is_flat for k, c in CELL_LIBRARY.items()):
+        errors.append(f"cell: {cell!r} is a flat cell: stacks of flat cells come in v0.7.1")  # v0.7.0
 
     for name, keys in SECTIONS.items():
         sec = doc.get(name, {})
@@ -438,7 +440,7 @@ def schema() -> dict:
             "formats_mm": {k: {"diameter": d, "height": h} for k, (d, h) in FORMATS.items()},
         },
         "library": {
-            "cells": {k: {"name": c.name, "model": c.model_label} for k, c in CELL_LIBRARY.items()},
+            "cells": {k: {"name": c.name, "model": c.model_label} for k, c in CELL_LIBRARY.items() if not c.is_flat},
             "fillers": list(PCM_LIBRARY),
         },
     }

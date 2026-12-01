@@ -1,5 +1,7 @@
 """Transient 1D radial finite-volume thermal model: cell -> PCM -> casing.
 
+v0.7.0: also through the thickness of a flat cell (``Geometry(shape="slab")``).
+
 Started as a port of ``matlab/run_scenario_1D.m``. The governing equation per
 control volume is the enthalpy balance
 
@@ -47,14 +49,14 @@ def build_grid(P: Params) -> Grid:
     region[r <= g.r_cell] = CELL
     r_w = np.maximum(r - dr / 2, 0.0)
     r_e = r + dr / 2
-    volume = np.pi * (r_e**2 - r_w**2) * g.length
+    volume = g.shell_volume(r_w, r_e)
     if g.exact_volumes:
         bounds = {CELL: (0.0, g.r_cell), PCM_REGION: (g.r_cell, g.r_pcm), CASE: (g.r_pcm, g.r_case)}
         for reg, (a, b) in bounds.items():
             m = region == reg
             if m.any() and b > a:
-                volume[m] *= np.pi * (b**2 - a**2) * g.length / volume[m].sum()
-    outer_area = 2 * np.pi * (r[-1] + dr / 2) * g.length
+                volume[m] *= g.shell_volume(a, b) / volume[m].sum()
+    outer_area = float(g.face_area(r[-1] + dr / 2))
     return Grid(r, region, dr, volume, outer_area)
 
 
@@ -82,7 +84,7 @@ def build_conduction(grid: Grid, P: Params):
     _, _, k = _region_props(grid, P)
     r, dr, V = grid.r, grid.dr, grid.volume
     r_face = 0.5 * (r[:-1] + r[1:])
-    area = 2 * np.pi * r_face * P.geometry.length
+    area = P.geometry.face_area(r_face)
     k_face = 2 * k[:-1] * k[1:] / (k[:-1] + k[1:])  # harmonic mean
     G = k_face * area / dr  # W/K
     n = r.size

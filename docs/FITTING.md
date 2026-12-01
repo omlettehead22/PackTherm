@@ -532,6 +532,15 @@ v0.6.19 left the cold fits poorly determined. The NMC cells' cold recovery (150�
 
 **Where the cold stands:** the NMC cells' cold loss depends on charge, which is the excess branch's job. Its fit goes to a meaningless setting on the 30T (at its cap, acting only right at empty), and today's code refits the Panasonic worse at −10 °C than its v0.6.5 fit. Those two are the leads (BACKLOG item 7).
 
+## Flat cells (v0.7.0)
+
+Three pouch and prismatic cells, fitted with the same method from open data (CC BY 4.0): the CALB L148N58A (58 Ah prismatic NMC811), the Turnigy Graphene 5000mAh (5 Ah pouch) and a 280 Ah LFP prismatic. Only the cell's internal rise changes for a flat cell: t / (12 k w h) per watt, settling in t² ρ cp / (π² k). What each fit shows is in [FLAT_CELLS.md](FLAT_CELLS.md#the-cells-v070). Two things they taught the method:
+
+- **The excess-polarisation branch** (v0.6.17) went to its bounds on all three. On the CALB at 10 °C and the 280 Ah cell at 15 and 20 °C it made the fit worse by volts, so those two are fitted without it; the Turnigy keeps it.
+- **Steps that pull the fit to its bounds.** The CALB's 10 °C pulse test, with its 1C steps, drove R0 and the charge-transfer current to their bounds, giving a DC resistance below 25 °C's. Fitted without the steps, on its pulses and drive cycle, 10 °C comes out at 1.6 times 25 °C's resistance and its checks at 9–31 mV.
+
+Starting values and bounds scaled to the cell's capacity were tried (a 280 Ah cell's resistances are a hundredth of an 18650's) and dropped: they broke the LFP's slow charges (0.3–1.2 V off). The method is unchanged, so the cans' fits are too.
+
 ## The cells side by side
 
 The checks are the tests never fitted to, predicted from their current alone, as a study runs the cell. The figures are medians.
@@ -542,6 +551,9 @@ The checks are the tests never fitted to, predicted from their current alone, as
 | Samsung INR21700-30T | −20 to 40 °C | 82 | 27.7 mV (v0.6.4) | 25.6 mV | 68% | method fixed with these checks in view (v0.6.3, v0.6.5) |
 | LG INR18650-HG2 | −20 to 40 °C | 74 | 59.7 mV (v0.6.4, blind) | 34.7 mV | 93% | blind in v0.6.4; fixed with it in view (v0.6.5); the cold branch (v0.6.19) with its errors known |
 | A123 ANR26650M1B (LFP) | −15 to 45 °C | 4 | 76.5 mV (v0.6.6, blind) | 18.6 mV* | 100% | blind in v0.6.6; hysteresis (v0.6.7) and the cold (v0.6.17) with its errors known; no pulse tests |
+| CALB L148N58A (prismatic) | 10 to 40 °C | 9 | 10.3 mV (v0.7.0) | 10.3 mV | 100% | 10 °C refitted without its steps, with its checks in view |
+| Turnigy Graphene 5000mAh (pouch) | −20 to 40 °C | 67 | 10.9 mV (v0.7.0) | 10.9 mV | 45% | first fit; the cold checks known before release |
+| 280 Ah LFP (prismatic) | 15 to 35 °C | 1 | 25.2 mV (v0.7.0) | 25.2 mV | 100% | one check, no drive cycles |
 
 \* Not the same four checks: v0.6.7 fits on the 25 °C charge and holds out the 15 °C one. The cold branch (v0.6.17) was found by studying the two −12 °C checks, so they are no longer blind. Its median says less than the others'.
 
