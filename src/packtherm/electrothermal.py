@@ -105,6 +105,8 @@ class ElectroThermalLoad:
         self.v_slow = 0.0  # the lumped model's slow overpotential [V] (v0.6.11)
         # The largest smoothed current at which the excess branch acted (v0.6.17), A: checked against its tests.
         self.excess_I_max = 0.0
+        # The step's heat in the tabs and terminals (v0.7.3), W: part of the total, which a 2D model puts at the top.
+        self.tab_W = 0.0
         self.log = {
             k: [] for k in ("t", "current_A", "soc", "R_ohm", "Q_irr_W", "Q_rev_W", "V", "I_abs_A", "I_req_A")
         }
@@ -112,17 +114,18 @@ class ElectroThermalLoad:
     def power(self, t: float, dt: float, T_cell: float) -> float:
         h = self.max_substep
         if h is None or dt <= h * (1.0 + 1e-9):
-            return self._power_one(t, dt, T_cell)
+            return self._one(t, dt, T_cell)
         n = math.ceil(dt / h - 1e-9)
         starts = [t + i * dt / n for i in range(n)]
         requested = [float(self.profile(x)) for x in starts]
         if max(requested) == min(requested):
             # Constant current over the step (a constant or piecewise duty): one
             # electrical step, as the electrical model is accurate at this step.
-            return self._power_one(t, dt, T_cell)
+            return self._one(t, dt, T_cell)
         mark = len(self.log["t"])
         q = sum(self._power_one(x, dt / n, T_cell) for x in starts) / n
         sub = {k: v[mark:] for k, v in self.log.items()}
+        self.tab_W = self.cell.R_tab * sum(c * c for c in sub["current_A"]) / n
         for v in self.log.values():
             del v[mark:]
 
@@ -144,6 +147,11 @@ class ElectroThermalLoad:
         }
         for k in self.log:
             self.log[k].append(merged[k])
+        return q
+
+    def _one(self, t: float, dt: float, T_cell: float) -> float:
+        q = self._power_one(t, dt, T_cell)
+        self.tab_W = self.cell.R_tab * self.log["current_A"][-1] ** 2
         return q
 
     def _power_one(self, t: float, dt: float, T_cell: float) -> float:

@@ -143,6 +143,7 @@ def _run(P, g1, reg, vol, K, G_cool, G_wall, coolant_T, T_env, load, duration, w
     Q_cool, T_cool, Q_wall = np.zeros(nt + 1), np.zeros(nt + 1), np.zeros(nt + 1)
     iters = np.zeros(nt + 1, dtype=int)
     watch_cell = watch[cell[watch]]
+    V_top = float(vol[watch_cell].sum())
     surf = watch[-1]
     for key in ("T_max", "T_min", "T_watch", "T_surf"):
         out[key][0] = P.T_initial
@@ -161,8 +162,12 @@ def _run(P, g1, reg, vol, K, G_cool, G_wall, coolant_T, T_env, load, duration, w
     for step in range(nt):
         T_cell = float(np.sum(T[cell] * vol[cell]) / V_cell)
         P_W = float(load.power(t[step], dt, T_cell))
+        # v0.7.3: the tabs' and terminals' share of the heat goes into the cell's top layer (it is part of P_W,
+        # as the fitted resistance includes them: moved, not added).
+        P_tab = float(getattr(load, "tab_W", 0.0)) if V_top > 0 else 0.0
         q[:] = 0.0
-        q[cell] = P_W * share / V_cell
+        q[cell] = (P_W - P_tab) * share / V_cell
+        q[watch_cell] += P_tab * share / V_top
         Tc = coolant_T(t[step], T, G_cool / share)
         T_cool[step + 1] = Tc
         b = (G_cool * Tc + G_wall * T_env) / vol

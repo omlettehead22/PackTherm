@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.7.3
+
+Heat where the current leaves a flat cell: the tabs and terminals, on top. Details in [docs/FLAT_CELLS.md](docs/FLAT_CELLS.md#heat-at-the-tabs-v073).
+
+- **New: tab heat at the top of a flat cell.** A cell's `tab_share` of its 25 °C resistance (a metal resistance, not Arrhenius) has its heat put in the cell's top layer by the 2D model (cold plate, fin plates). It is part of the fitted resistance, so the heat is moved, not added: the total is unchanged.
+- **ASSUMPTION: 5 %** for the three flat cells (78 µΩ for the CALB, 25 µΩ for the 280 Ah LFP, 180 µΩ for the Turnigy; about 3–10 % in large flat cells). Cans stay at 0. The current-collector foils are left out: about 0.01 mΩ for the CALB, under 1 % of its resistance.
+- **How much it matters** (a cold-plate stack from 30 °C, `docs/examples/flat/tab_sweep.py`): each 5 % adds 0.1 K to the CALB's peak at 1C and 0.35 K at 2C, 0.45 and 1.55 K to the 280 Ah cell's, and next to nothing to the Turnigy's. The CALB stack example: plate-cooled designs 0.1 K warmer, the same designs pass, the same picks.
+- **Not changed:** the fits and their checks (the rig is solved in 1D, where the tabs' heat is just part of the cell's); air-cooled and sealed stacks.
+- **Tests:** `tests/test_tabs.py` (the share, the heat moved but not added, growing with the share, the load's tab heat).
+
 ## 0.7.2
 
 Reversible (entropic) heat for the flat NMC cells. Details in [docs/FLAT_CELLS.md](docs/FLAT_CELLS.md#reversible-heat-v072).

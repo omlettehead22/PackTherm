@@ -1,0 +1,128 @@
+[
+ {
+  "cell": "CALB",
+  "c_rate": 1.0,
+  "tab_share": 0.0,
+  "T_peak_C": 39.08919838378108,
+  "dT_cell_K": 2.745908249349668
+ },
+ {
+  "cell": "CALB",
+  "c_rate": 1.0,
+  "tab_share": 0.05,
+  "T_peak_C": 39.190127518552345,
+  "dT_cell_K": 2.8532952681891857
+ },
+ {
+  "cell": "CALB",
+  "c_rate": 1.0,
+  "tab_share": 0.1,
+  "T_peak_C": 39.291062187836985,
+  "dT_cell_K": 2.9606839548473545
+ },
+ {
+  "cell": "CALB",
+  "c_rate": 2.0,
+  "tab_share": 0.0,
+  "T_peak_C": 50.927378226580004,
+  "dT_cell_K": 6.278630441336645
+ },
+ {
+  "cell": "CALB",
+  "c_rate": 2.0,
+  "tab_share": 0.05,
+  "T_peak_C": 51.28246245268281,
+  "dT_cell_K": 6.693124120078608
+ },
+ {
+  "cell": "CALB",
+  "c_rate": 2.0,
+  "tab_share": 0.1,
+  "T_peak_C": 51.637589201181925,
+  "dT_cell_K": 7.107629936773151
+ },
+ {
+  "cell": "TURNIGY",
+  "c_rate": 1.0,
+  "tab_share": 0.0,
+  "T_peak_C": 31.56757335754429,
+  "dT_cell_K": 0.4811446074815535
+ },
+ {
+  "cell": "TURNIGY",
+  "c_rate": 1.0,
+  "tab_share": 0.05,
+  "T_peak_C": 31.58583064948448,
+  "dT_cell_K": 0.5005335335839618
+ },
+ {
+  "cell": "TURNIGY",
+  "c_rate": 1.0,
+  "tab_share": 0.1,
+  "T_peak_C": 31.604088037216343,
+  "dT_cell_K": 0.5199224884624414
+ },
+ {
+  "cell": "TURNIGY",
+  "c_rate": 2.0,
+  "tab_share": 0.0,
+  "T_peak_C": 33.4812001972723,
+  "dT_cell_K": 1.0483086939786403
+ },
+ {
+  "cell": "TURNIGY",
+  "c_rate": 2.0,
+  "tab_share": 0.05,
+  "T_peak_C": 33.5456382212667,
+  "dT_cell_K": 1.1229707889542055
+ },
+ {
+  "cell": "TURNIGY",
+  "c_rate": 2.0,
+  "tab_share": 0.1,
+  "T_peak_C": 33.61007746692866,
+  "dT_cell_K": 1.1976332238733107
+ },
+ {
+  "cell": "LFP280",
+  "c_rate": 1.0,
+  "tab_share": 0.0,
+  "T_peak_C": 56.13908379926329,
+  "dT_cell_K": 11.579885192767165
+ },
+ {
+  "cell": "LFP280",
+  "c_rate": 1.0,
+  "tab_share": 0.05,
+  "T_peak_C": 56.581087901287276,
+  "dT_cell_K": 12.083909531138545
+ },
+ {
+  "cell": "LFP280",
+  "c_rate": 1.0,
+  "tab_share": 0.1,
+  "T_peak_C": 57.02314471107627,
+  "dT_cell_K": 12.58795570577081
+ },
+ {
+  "cell": "LFP280",
+  "c_rate": 2.0,
+  "tab_share": 0.0,
+  "T_peak_C": 83.32143806052909,
+  "dT_cell_K": 22.600581748821583
+ },
+ {
+  "cell": "LFP280",
+  "c_rate": 2.0,
+  "tab_share": 0.05,
+  "T_peak_C": 84.87244358105596,
+  "dT_cell_K": 24.509708299507395
+ },
+ {
+  "cell": "LFP280",
+  "c_rate": 2.0,
+  "tab_share": 0.1,
+  "T_peak_C": 86.42363364053278,
+  "dT_cell_K": 26.418904904080875
+ }
+]

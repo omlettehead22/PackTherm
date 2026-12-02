@@ -157,3 +157,21 @@ def test_flat_cell_example_matches_its_study():
         assert cells[-1].startswith("yes") == bool(r["feasible"]), cells[0]
         checked += 1
     assert checked == len(rows)
+
+
+def test_tab_sweep_table_matches_its_results():
+    """docs/FLAT_CELLS.md (v0.7.3): the tab-share table against tab_sweep.json."""
+    text = (ROOT / "docs" / "FLAT_CELLS.md").read_text(encoding="utf-8")
+    rows = json.loads((EX / "flat" / "tab_sweep.json").read_text(encoding="utf-8"))
+    names = {"CALB L148N58A": "CALB", "Turnigy pouch": "TURNIGY", "280 Ah LFP": "LFP280"}
+    checked = 0
+    for line in text.splitlines():
+        cells = [c.strip() for c in line.strip("|").split("|")]
+        if not line.startswith("| ") or cells[0] not in names or not re.fullmatch(r"\dC", cells[1]):
+            continue  # the cells' own table shares their names
+        c_rate = _num(cells[1])
+        for share, col in zip((0.0, 0.05, 0.10), cells[2:5]):
+            r = next(x for x in rows if x["cell"] == names[cells[0]] and x["c_rate"] == c_rate and x["tab_share"] == share)
+            assert _num(col) == pytest.approx(r["T_peak_C"], abs=0.051), (cells[0], c_rate, share)
+        checked += 1
+    assert checked == 6

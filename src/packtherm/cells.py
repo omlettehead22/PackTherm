@@ -294,13 +294,23 @@ class Cell:
     # the layers) and k_axial along the layers, in both the width and the height.
     thickness: float = 0.0  # m
     width: float = 0.0  # m
+    # v0.7.3: the share of R0_25C in the tabs and terminals, a metal resistance (fixed, not Arrhenius) whose heat a
+    # 2D model puts in the cell's top layer. It is part of the fitted resistance, so its heat is moved, not added.
+    tab_share: float = 0.0
 
     def __post_init__(self) -> None:
+        if not 0.0 <= self.tab_share < 0.5:
+            raise ValueError(f"{self.name}: tab_share must be in [0, 0.5), not {self.tab_share}")
         if self.is_flat:
             if self.width <= 0 or self.diameter:
                 raise ValueError(f"{self.name}: a flat cell needs a width and no diameter")
         elif self.diameter <= 0:
             raise ValueError(f"{self.name}: a cell needs a diameter, or a thickness and width (v0.7.0)")
+
+    @property
+    def R_tab(self) -> float:
+        """The tabs' and terminals' resistance (Ohm, v0.7.3): tab_share of R0_25C."""
+        return self.tab_share * self.R0_25C
 
     @property
     def is_flat(self) -> bool:
@@ -794,6 +804,9 @@ CALB_L148N58A_LUMPED = Cell(
     # [CALB-SL]: 148.24 x 26.66 x 105.9 mm, the height with its terminals (the can is a few mm less).
     thickness=26.66e-3,
     width=148.24e-3,
+    # ASSUMPTION (v0.7.3): 5 % of the resistance in the tabs and terminals (typically 3-10 % in large flat cells;
+    # docs/FLAT_CELLS.md shows 0, 5 and 10 %). Its heat goes in at the top, where the terminals are.
+    tab_share=0.05,
     height=105.9e-3,
     mass=0.926,
     # The fitted circuit's 10 s DC resistance at mid charge, 1.5C and 25 degC (CALB below): 1.55 mOhm, 2.47 at
@@ -841,6 +854,9 @@ TURNIGY_GRAPHENE_LUMPED = Cell(
     # per cell. Stood on its long edge with the tabs up: 144 mm tall, 51 mm wide.
     thickness=10.5e-3,
     width=51e-3,
+    # ASSUMPTION (v0.7.3): 5 % of the resistance in the tabs and terminals (typically 3-10 % in large flat cells;
+    # docs/FLAT_CELLS.md shows 0, 5 and 10 %). Its heat goes in at the top, where the terminals are.
+    tab_share=0.05,
     height=144e-3,
     # Derived: 3.7 V x 5 Ah at 134 Wh/kg [Kollmeyer-TG] is 138 g.
     mass=0.138,
@@ -889,6 +905,9 @@ LFP_280_LUMPED = Cell(
     # ASSUMPTION: the usual 280 Ah LFP can [LF280K]; [Gray2026] gives no size or mass.
     thickness=71.7e-3,
     width=173.7e-3,
+    # ASSUMPTION (v0.7.3): 5 % of the resistance in the tabs and terminals (typically 3-10 % in large flat cells;
+    # docs/FLAT_CELLS.md shows 0, 5 and 10 %). Its heat goes in at the top, where the terminals are.
+    tab_share=0.05,
     height=204.6e-3,
     mass=5.42,
     # The fitted circuit's 10 s DC resistance at mid charge, 1.5C and 25 degC (LFP280 below): 0.49 mOhm. The
