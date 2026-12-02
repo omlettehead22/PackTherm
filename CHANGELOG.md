@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.7.4
+
+Charging that follows the datasheet's charge map, as a battery management system would. Details in [docs/STUDY_FILES.md](docs/STUDY_FILES.md).
+
+- **New: the charger.** In a study the charge current is held to what the cell's charge map allows at its mean temperature, and the charge held back is made up once the duty asks for no current (the rest after it). New columns: `charge_held_min`, `charge_late_min` and `charge_left_pct`; a design that leaves more than 1 % of the charge undone fails as `not charged`, and the notes say how long the charger held back.
+- **New: charge maps.** `Cell.charge_map`: (from °C, to °C, max C) bands, none outside them. The 280 Ah LFP has EVE's LF280 map (0.2C from 0 to 10 °C, 1C to 45, 0.2C to 50, 0.1C to 55; an assumption for this stand-in can). A cell without one gets a single band from its charging temperatures, any current inside: charging stops below `T_min_charge_C` or above `T_max_charge_C`. A charge rate above the rating is still only a warning.
+- **Changed: the M50 road trip example's sealed designs.** Above the M50's 50 °C charging limit the charger stops, so the uncooled module peaks at 55.7 °C instead of 70.4 °C and never takes its charge (it failed before, and still does). Every cooled design, and every pick, is unchanged; so are the PCM, sensitivity and CALB examples.
+- **Not changed:** fitting and validation, which replay measured tests as measured, and `packtherm cell`. The map is read at the cell's mean temperature (a pack's sensors sit on the surface or the terminal), and voltage conditions in a map ("below 3.60 V") are not modelled.
+- **Tests:** `tests/test_charge_map.py` (the bands, off for measured tests, a cold charge held back and made up, a charge left undone below the map, a mild one untouched).
+
 ## 0.7.3
 
 Heat where the current leaves a flat cell: the tabs and terminals, on top. Details in [docs/FLAT_CELLS.md](docs/FLAT_CELLS.md#heat-at-the-tabs-v073).

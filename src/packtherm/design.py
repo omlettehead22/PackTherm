@@ -34,8 +34,11 @@ import pandas as pd
 
 from .cells import Cell, with_R0
 from .electrothermal import (
+    CHARGE_LEFT_MAX,
     MIN_DELIVERED,
     CurrentProfile,
+    charge_map_notes,
+    charge_map_summary,
     check_fitted_range,
     check_limits,
     delivered_share,
@@ -314,6 +317,7 @@ def evaluate_design(
         soc_limits=duty.soc_limits,
         base=base,
         T_initial=T_amb,
+        charger=True,  # v0.7.4: the charge map
     )
     a = load.arrays()
     dt = np.diff(res.t)
@@ -355,10 +359,18 @@ def evaluate_design(
     # Current ratings, and the lower temperature limits (v0.6.7); the upper ones are the peak criterion.
     rating = [w for w in check_limits(cell, load, res) if "rating" in w or "below the" in w]
     rating += check_fitted_range(cell, load, res)
+    rating += charge_map_notes(cell, load)
+    charged = charge_map_summary(cell, load)
     short = delivered_share(load, event) < MIN_DELIVERED
     if short:
         rating.insert(0, shortfall_warning(delivered_share(load, event)))
-    fails = (("hot", T_peak > T_limit), ("uneven", dT > req.dT_cell_max_C), ("slow", not rec_ok), ("short", short))
+    fails = (
+        ("hot", T_peak > T_limit),
+        ("uneven", dT > req.dT_cell_max_C),
+        ("slow", not rec_ok),
+        ("short", short),
+        ("not charged", charged["charge_left_pct"] > 100.0 * CHARGE_LEFT_MAX),  # v0.7.4
+    )
     return {
         "design": f"{cooling.name}, {pcm_label(grade, pcm_mm)}",
         "cooling": cooling.name,
@@ -386,6 +398,7 @@ def evaluate_design(
         "mass_overhead_g": 1e3 * m_over,
         "mass_overhead_pct": 100.0 * m_over / cell.mass,
         "recovery_min": recovery_min,
+        **charged,
         "T_limit_C": T_limit,
         "T_margin_C": T_limit - T_peak,
         "feasible": not any(bad for _, bad in fails),
