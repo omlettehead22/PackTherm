@@ -804,14 +804,16 @@ CALB_L148N58A_LUMPED = Cell(
     # them, as for the cylindrical NMC cells; the aluminium can is not modelled apart.
     cp=_CP_JR,
     k_radial=_K_JR,
-    dUdT=_zero_dUdT,
+    # ASSUMPTION (v0.7.2): the reversible heat of the LG M50's NMC811/graphite-Si electrodes [ORegan2022]; the same
+    # chemistry, but its electrode windows are the M50's, not measured on this cell.
+    dUdT=nmc811_graphite_dUdT,
     max_charge_C=1.0,
     max_discharge_C=3.0,
     T_max_charge_C=55.0,  # [CALB-SL]
     T_max_discharge_C=55.0,
     T_min_charge_C=-20.0,
     T_min_discharge_C=-30.0,
-    sources=("Fasolato2025", "CALB-SL"),
+    sources=("Fasolato2025", "CALB-SL", "ORegan2022"),
     **LUMPED_SLOW["NMC"],
 )
 
@@ -820,7 +822,7 @@ CELLS["CALB-LUMPED"] = CALB_L148N58A_LUMPED
 # v0.7.0: the CALB's circuit fitted by `packtherm fit` at 10, 25 and 40 degC from cell 59294's tests in
 # [Fasolato2025] (docs/examples/fitting/calb_l148n58a_tests.yaml; the report beside it). Good at 25 and 40 degC
 # (held-out drive cycles 2-23 mV) and at 10 degC (9-31 mV), fitted there on its pulses and drive cycle.
-CALB_L148N58A = _packaged_fitted_cell("calb_l148n58a_fitted.yaml", "CALB L148N58A", ("Fasolato2025", "CALB-SL"))
+CALB_L148N58A = _packaged_fitted_cell("calb_l148n58a_fitted.yaml", "CALB L148N58A", ("Fasolato2025", "CALB-SL", "ORegan2022"))
 CELLS["CALB"] = CALB_L148N58A
 
 
@@ -850,7 +852,9 @@ TURNIGY_GRAPHENE_LUMPED = Cell(
     # ASSUMPTION: NMC-family jelly-roll properties, through the layers and along them.
     cp=_CP_JR,
     k_radial=_K_JR,
-    dUdT=_zero_dUdT,
+    # ASSUMPTION (v0.7.2): the reversible heat of an NMC811/graphite cell (the LG M50's [ORegan2022]); the source
+    # does not state the cathode, so this is a stand-in for a layered-oxide cathode on graphite.
+    dUdT=nmc811_graphite_dUdT,
     max_charge_C=1.0,  # charged at 1C in the tests
     max_discharge_C=4.0,  # 20 A continuous [Kollmeyer-TG]
     # ASSUMPTION: the usual LiPo limits; the source gives none.
@@ -858,7 +862,7 @@ TURNIGY_GRAPHENE_LUMPED = Cell(
     T_max_discharge_C=60.0,
     T_min_charge_C=0.0,
     T_min_discharge_C=-20.0,
-    sources=("Kollmeyer-TG",),
+    sources=("Kollmeyer-TG", "ORegan2022"),
     **LUMPED_SLOW["NMC"],
 )
 
@@ -866,8 +870,8 @@ CELLS["TURNIGY-LUMPED"] = TURNIGY_GRAPHENE_LUMPED
 
 # v0.7.0: its circuit fitted by `packtherm fit` at -10 to 40 degC from [Kollmeyer-TG] (the same rig and plan as
 # the 30T and HG2; docs/examples/fitting/turnigy_graphene_tests.yaml; the report beside it). 67 held-out checks:
-# 3-4 mV median at 25 and 40 degC, all within 1 K; weaker below, where it overstates the warming (docs/FLAT_CELLS.md).
-TURNIGY_GRAPHENE = _packaged_fitted_cell("turnigy_graphene_fitted.yaml", "Turnigy Graphene 5000mAh 65C", ("Kollmeyer-TG",))
+# 3-4 mV median at 25 and 40 degC, within 1.1 K; weaker below, where it overstates the warming (docs/FLAT_CELLS.md).
+TURNIGY_GRAPHENE = _packaged_fitted_cell("turnigy_graphene_fitted.yaml", "Turnigy Graphene 5000mAh 65C", ("Kollmeyer-TG", "ORegan2022"))
 CELLS["TURNIGY"] = TURNIGY_GRAPHENE
 
 

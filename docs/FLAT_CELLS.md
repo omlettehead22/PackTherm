@@ -20,14 +20,24 @@ Three open datasets, all CC BY 4.0, fitted with the same method as the cans ([FI
 | Cell | Type | Size (mm) | Data | Fitted at | Checks | Voltage RMS, median | Within 1 K |
 |---|---|---|---|---|---|---|---|
 | CALB L148N58A | 58 Ah prismatic NMC811 | 148.2 × 26.7 × 105.9 | Univ. Trieste: pulse tests, WLTP, UDDS, US06, C/20 | 10, 25, 40 °C | 9 | 10.3 mV | 100% |
-| Turnigy Graphene 5000mAh 65C | 5 Ah LiPo pouch | 51 × 10.5 × 144 | McMaster (Kollmeyer): pulse tests, discharges, 12 drive cycles | −10 to 40 °C | 67 | 10.9 mV | 45% |
+| Turnigy Graphene 5000mAh 65C | 5 Ah LiPo pouch | 51 × 10.5 × 144 | McMaster (Kollmeyer): pulse tests, discharges, 12 drive cycles | −10 to 40 °C | 67 | 10.9 mV | 43% |
 | 280 Ah LFP prismatic (TEMPEST 'LIC') | 280 Ah prismatic LFP | 173.7 × 71.7 × 204.6 | Univ. Bath: pulse tests, C/10 charge and discharge | 15 to 35 °C | 1 | 25.2 mV | 100% |
 
 - **CALB L148N58A:** held-out drive cycles and C/3 pulse tests within 2–31 mV at all three temperatures (the US06 is the hardest: 31 mV at 10 °C, 23 at 25), and every check within 1 K over the whole test. At 10 °C the pulse test's 1C steps pulled the fit to its bounds (a DC resistance below 25 °C's), so 10 °C is fitted on its pulses and drive cycle without them: its resistance comes out 1.6 times 25 °C's. Its capacity is the C/20 at 25 °C, 53.3 Ah: the cells are B-grade, under their 58 Ah rating. ASSUMPTION: its size and mass are from seller listings repeating the maker's sheet. Below 20 % charge the 25 °C 1C steps are off by up to 0.33 V: the pulse test delivered 51.8 Ah against the C/20's 53.3, so it reaches the cut-off first; use the cell above about 20 %.
-- **Turnigy Graphene:** 67 held-out checks. At 25 and 40 °C it is good: 3–4 mV median, every check within 1 K. It weakens in the cold: 11 mV median at 10 °C, 23 at 0 and 53 at −10 °C, and at −20 °C, where there was no pulse test or drive cycle to fit, its one usable check is off by 0.37 V. Below 25 °C it also overstates the cell's warming (none of those checks within 1 K; the peaks run 1–13 K high), so a design judged on it in the cold errs on the safe side. ASSUMPTION: its size and mass are derived from the 3S pack it came from (144 × 51 × 33 mm), not measured. Left out of the data: the second 25 °C UDDS (a charge the file does not log) and the 0 °C UDDS, HWFET, LA92 and US06 runs, where the chamber swung from 0 to 24 °C during the test.
+- **Turnigy Graphene:** 67 held-out checks. At 25 and 40 °C it is good: 3–4 mV median, and every check within 1.1 K (27 of 30 within 1 K). It weakens in the cold: 11 mV median at 10 °C, 23 at 0 and 53 at −10 °C, and at −20 °C, where there was no pulse test or drive cycle to fit, its one usable check is off by 0.37 V. Below 25 °C it also overstates the cell's warming (none of those checks within 1 K; the peaks run 1–12 K high), so a design judged on it in the cold errs on the safe side. ASSUMPTION: its size and mass are derived from the 3S pack it came from (144 × 51 × 33 mm), not measured. Left out of the data: the second 25 °C UDDS (a charge the file does not log) and the 0 °C UDDS, HWFET, LA92 and US06 runs, where the chamber swung from 0 to 24 °C during the test.
 - **280 Ah LFP:** fitted on its pulse tests (10–27 mV) and C/10 discharges at 15, 25 and 35 °C. The one check, the 20 °C C/10 charge, is held out: 25 mV, and within 0.4 K. There are no drive cycles, so its dynamics at EV rates are less tested than the others'. Its capacity at 25 °C is 302 Ah, above the 280 Ah rating. ASSUMPTION: the dataset gives no maker, size or mass, so it stands in the usual 280 Ah LFP can (EVE LF280K: 173.7 × 71.7 × 204.6 mm, 5.42 kg).
 
 The excess-polarisation branch (v0.6.17, for losses in the cold near empty) went to its bounds on all three. On the CALB and the 280 Ah cell it made the fit worse, so they are fitted without it; on the Turnigy it does no harm and stays, as on the other NMC cells ([BACKLOG.md](BACKLOG.md), item 7).
+
+## Reversible heat (v0.7.2)
+
+A cell also takes in or gives out heat as its chemistry's entropy changes: I·T·dU/dT, where dU/dT is how its open-circuit voltage moves with temperature. Until v0.7.2 the CALB and the Turnigy left it out (their datasets don't measure dU/dT). Now both use the NMC811/graphite curve the LG M50 uses, from its electrodes' fits [O'Regan 2022]. ASSUMPTION: for the CALB it is the same chemistry with the M50's electrode windows; for the Turnigy, whose cathode the source doesn't state, it stands in for a layered-oxide cathode on graphite. The 280 Ah LFP already had the LFP curve.
+
+The fitted circuits are unchanged; the rig calibration and the temperature checks include the new heat, so both cells were refitted to recompute them:
+
+- **CALB:** all 9 checks still within 1 K, and closer: the median temperature error 0.33 → 0.31 K, and the peaks, which ran up to 1.2 K low, now within 1.0 K (7 of 9 within 0.5 K).
+- **Turnigy:** the median temperature error 1.85 → 1.32 K. At 25 and 40 °C the peaks' bias goes from −0.9 and −1.4 K to −0.1 and 0.0 K, though three 40 °C checks now just miss 1 K (1.02–1.11 K): 43 % within 1 K, from 45 %. In the cold it still overstates the warming, by less.
+- **The CALB stack example:** cooled designs peak 0.2–0.5 K warmer (the charge at high state of charge gives out heat). The same designs pass and the same three are picked.
 
 ## Stacks and how they are cooled (v0.7.1)
 
@@ -48,31 +58,31 @@ A flat cell can't take a side ribbon (it is for cans), and a can can't take fins
 
 | Design | Peak | Across the cell | Ready again | Mass added | Fan, pump, chiller | Passes |
 |---|---|---|---|---|---|---|
-| sealed (no cooling), no filler | 54.3 °C | 0.2 K | not within 3 h | 0.0 % | 0.00 % | no (hot, slow) |
-| sealed (no cooling), RT42 | 49.2 °C | 0.5 K | not within 3 h | 2.9 % | 0.00 % | no (hot, slow) |
+| sealed (no cooling), no filler | 54.2 °C | 0.2 K | not within 3 h | 0.0 % | 0.00 % | no (hot, slow) |
+| sealed (no cooling), RT42 | 49.0 °C | 0.5 K | not within 3 h | 2.9 % | 0.00 % | no (hot, slow) |
 | sealed (no cooling), FOAM | 54.0 °C | 0.2 K | not within 3 h | 1.0 % | 0.00 % | no (hot, slow) |
-| air 1.6 g/s, no filler | 40.7 °C | 0.8 K | 26 min | 1.4 % | 0.43 % | yes |
-| air 3.2 g/s, no filler | 39.2 °C | 0.9 K | 15 min | 1.4 % | 2.42 % | yes |
-| air 6.5 g/s, no filler | 38.3 °C | 0.9 K | 9 min | 1.4 % | 17.30 % | yes |
-| bottom 0.22 g/s, no filler | 44.3 °C | 1.9 K | 72 min | 5.7 % | 0.05 % | yes, but not at worst-case resistance (46.4 °C) |
-| bottom 0.22 g/s, RT42 | 42.1 °C | 1.6 K | 97 min | 8.6 % | 0.05 % | yes |
-| bottom 0.22 g/s, FOAM | 44.2 °C | 1.9 K | 73 min | 6.7 % | 0.05 % | yes, but not at worst-case resistance (46.4 °C) |
-| bottom 0.22 g/s, chiller 15 °C, no filler | 35.0 °C | 3.8 K | 0 min | 7.1 % | 1.20 % | yes |
-| bottom 0.22 g/s, chiller 15 °C, RT42 | 35.0 °C | 3.9 K | 0 min | 10.0 % | 1.22 % | yes |
-| bottom 0.22 g/s, chiller 15 °C, FOAM | 35.0 °C | 3.8 K | 0 min | 8.1 % | 1.20 % | yes |
-| bottom 0.54 g/s, no filler | 42.4 °C | 2.3 K | 42 min | 5.7 % | 0.11 % | yes |
-| bottom 0.54 g/s, RT42 | 41.1 °C | 2.0 K | 56 min | 8.6 % | 0.12 % | yes |
-| bottom 0.54 g/s, FOAM | 42.4 °C | 2.3 K | 42 min | 6.7 % | 0.11 % | yes |
-| bottom 0.54 g/s, chiller 15 °C, no filler | 35.0 °C | 5.6 K | 0 min | 7.1 % | 1.39 % | no (uneven) |
-| bottom 0.54 g/s, chiller 15 °C, RT42 | 35.0 °C | 5.7 K | 0 min | 10.0 % | 1.41 % | no (uneven) |
-| bottom 0.54 g/s, chiller 15 °C, FOAM | 35.0 °C | 5.6 K | 0 min | 8.1 % | 1.39 % | no (uneven) |
-| fins 0.22 g/s, no filler | 43.7 °C | 1.6 K | 72 min | 13.7 % | 0.05 % | yes, but not at worst-case resistance (45.8 °C) |
-| fins 0.22 g/s, chiller 15 °C, no filler | 35.0 °C | 3.4 K | 0 min | 15.1 % | 1.24 % | yes |
-| fins 0.54 g/s, no filler | 41.8 °C | 1.9 K | 40 min | 13.7 % | 0.11 % | yes |
-| fins 0.54 g/s, chiller 15 °C, no filler | 35.0 °C | 5.2 K | 0 min | 15.1 % | 1.44 % | no (uneven) |
+| air 1.6 g/s, no filler | 41.1 °C | 0.9 K | 28 min | 1.4 % | 0.43 % | yes |
+| air 3.2 g/s, no filler | 39.6 °C | 1.0 K | 16 min | 1.4 % | 2.43 % | yes |
+| air 6.5 g/s, no filler | 38.7 °C | 1.0 K | 10 min | 1.4 % | 17.38 % | yes |
+| bottom 0.22 g/s, no filler | 44.7 °C | 2.0 K | 73 min | 5.7 % | 0.05 % | yes, but not at worst-case resistance (46.9 °C) |
+| bottom 0.22 g/s, RT42 | 42.3 °C | 1.7 K | 98 min | 8.6 % | 0.05 % | yes |
+| bottom 0.22 g/s, FOAM | 44.6 °C | 2.0 K | 74 min | 6.7 % | 0.05 % | yes, but not at worst-case resistance (46.8 °C) |
+| bottom 0.22 g/s, chiller 15 °C, no filler | 35.0 °C | 3.8 K | 0 min | 7.1 % | 1.18 % | yes |
+| bottom 0.22 g/s, chiller 15 °C, RT42 | 35.0 °C | 3.8 K | 0 min | 10.0 % | 1.20 % | yes |
+| bottom 0.22 g/s, chiller 15 °C, FOAM | 35.0 °C | 3.8 K | 0 min | 8.1 % | 1.19 % | yes |
+| bottom 0.54 g/s, no filler | 42.9 °C | 2.4 K | 43 min | 5.7 % | 0.11 % | yes |
+| bottom 0.54 g/s, RT42 | 41.3 °C | 2.1 K | 57 min | 8.6 % | 0.12 % | yes |
+| bottom 0.54 g/s, FOAM | 42.8 °C | 2.4 K | 44 min | 6.7 % | 0.11 % | yes |
+| bottom 0.54 g/s, chiller 15 °C, no filler | 35.0 °C | 5.6 K | 0 min | 7.1 % | 1.37 % | no (uneven) |
+| bottom 0.54 g/s, chiller 15 °C, RT42 | 35.0 °C | 5.7 K | 0 min | 10.0 % | 1.39 % | no (uneven) |
+| bottom 0.54 g/s, chiller 15 °C, FOAM | 35.0 °C | 5.6 K | 0 min | 8.1 % | 1.38 % | no (uneven) |
+| fins 0.22 g/s, no filler | 44.1 °C | 1.7 K | 73 min | 13.7 % | 0.05 % | yes, but not at worst-case resistance (46.2 °C) |
+| fins 0.22 g/s, chiller 15 °C, no filler | 35.0 °C | 3.4 K | 0 min | 15.1 % | 1.22 % | yes |
+| fins 0.54 g/s, no filler | 42.3 °C | 2.0 K | 41 min | 13.7 % | 0.11 % | yes |
+| fins 0.54 g/s, chiller 15 °C, no filler | 35.0 °C | 5.2 K | 0 min | 15.1 % | 1.42 % | no (uneven) |
 
-- **The picks:** lightest, air at 1.6 g/s per cell (40.7 °C, 1.4 % mass); lowest energy, the cold plate at 0.22 g/s with RT42 (42.1 °C); balanced, the plate at 0.54 g/s with nothing in the gaps (42.4 °C, 5.7 % mass). All three pass at worst-case resistance.
-- **Air does well on a flat cell.** Each gap is a duct the cell's full face wide, so air reaches about 80 W/m²K over both faces, and the heat crosses only 13 mm of cell: 0.8 K across it, against 2.3 K on a plate, where the heat has to run 106 mm down to the base. The fan is the catch: the third default flow (6.5 g/s) costs 17 % of the energy the cells move.
+- **The picks:** lightest, air at 1.6 g/s per cell (41.1 °C, 1.4 % mass); lowest energy, the cold plate at 0.22 g/s with RT42 (42.3 °C); balanced, the plate at 0.54 g/s with nothing in the gaps (42.9 °C, 5.7 % mass). All three pass at worst-case resistance.
+- **Air does well on a flat cell.** Each gap is a duct the cell's full face wide, so air reaches about 80 W/m²K over both faces, and the heat crosses only 13 mm of cell: 0.9 K across it, against 2.4 K on a plate, where the heat has to run 106 mm down to the base. The fan is the catch: the third default flow (6.5 g/s) costs 17 % of the energy the cells move.
 - **Fin plates don't pay on this cell.** At 0.54 g/s they take 0.6 K off the plate's peak for 8 points more mass: a 26.7 mm cell already reaches its base well along its layers. They should matter more for thicker cells and for faster charges.
 - **The foam pad changes almost nothing** (within 0.1 K of empty gaps): a still 2 mm air gap insulates nearly as well. It is there to take up swelling, and the study shows it costs 1 point of mass and no heat.
 - **A chiller at 15 °C** pulls the hot-soaked pack down, but at 0.54 g/s it opens more than 5 K from the cell's top to its base, which fails the limit; at 0.22 g/s it passes. None is picked: they weigh more and use more energy than air.

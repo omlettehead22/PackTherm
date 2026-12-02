@@ -59,6 +59,7 @@ How PackTherm grew from an MSc thesis model to a module design tool. Results on 
 | **v0.6.21** | PCM as its own section, each PCM design against the same cooling with air, re-freezing between peaks, and four PCM studies: more flow beats RT42 on a 35 °C road trip; RT31 suits 25 °C; RT42-EG replaces a chiller on a 30 °C climb (0.14 against 1.30 % of the energy moved); OM35 is still 21 % melted at the next peak |
 | **v0.7.0** | Pouch and prismatic cells: a slab model (1D and 2D), and the CALB L148N58A, Turnigy Graphene 5000mAh and a 280 Ah LFP fitted from open data |
 | **v0.7.1** | Stacks of flat cells: a cold plate, fin plates, air through the gaps, PCM or foam pads; flows scaled to big cells; on a 35 °C road trip the CALB's lightest pick is air at 1.6 g/s, and fin plates don't pay on a 27 mm cell |
+| **v0.7.2** | Reversible heat for the CALB and Turnigy (the M50's NMC811 curve): their temperature checks closer, the Turnigy's warm peaks unbiased |
 | **v0.6.13** | Battery life from NREL's BLAST-Lite ageing models: capacity left after 8 years of the duty once a day, parked at the ambient between; road trip at 35 °C 46–52 % sealed, 55–57 % for the cooled designs that pass |
 
 ## v0.3.1: single-cell design advisor
