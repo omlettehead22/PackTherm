@@ -56,7 +56,16 @@ from .design import (
     ready_again,
     select_front,
 )
-from .electrothermal import MIN_DELIVERED, check_fitted_range, check_limits, delivered_share, shortfall_warning
+from .electrothermal import (
+    CHARGE_LEFT_MAX,
+    MIN_DELIVERED,
+    charge_map_notes,
+    charge_map_summary,
+    check_fitted_range,
+    check_limits,
+    delivered_share,
+    shortfall_warning,
+)
 from .hardware import PackHardware, hardware_mass_per_cell
 from .materials import get_pcm, melt_midpoint_C
 from .module import (
@@ -272,6 +281,7 @@ def evaluate_module_design(study: ModuleStudy, d: ModuleDesign, R0: float | None
         "n_theta": res_.n_theta,
         "electrical_dt": res_.electrical_dt,
         "exact_volumes": res_.exact_volumes,
+        "charger": True,  # v0.7.4: the charge map
     }
     r = simulate_module(cell, module, duty.profile(cell), duration, req.T_env_C, position="outlet", **kw)
     res = r.res
@@ -344,6 +354,7 @@ def evaluate_module_design(study: ModuleStudy, d: ModuleDesign, R0: float | None
         life = capacity_after(
             cell, res.t, np.interp(res.t, a["t"], a["soc"]), T_cell, park, years=study.life_years
         )
+    charged = charge_map_summary(cell, r.load)
     cap_min = study.capacity_min_pct
     life_ok = cap_min is None or life is None or life.capacity_pct >= cap_min
     fails = (
@@ -353,10 +364,12 @@ def evaluate_module_design(study: ModuleStudy, d: ModuleDesign, R0: float | None
         ("spread", not c2c_ok),
         ("short", share < MIN_DELIVERED),
         ("ages", not life_ok),
+        ("not charged", charged["charge_left_pct"] > 100.0 * CHARGE_LEFT_MAX),  # v0.7.4
     )
     # Current ratings, and the lower temperature limits (v0.6.7); the upper ones are the peak criterion.
     rating = [w for w in check_limits(cell, r.load, res) if "rating" in w or "below the" in w]
     rating += check_fitted_range(cell, r.load, res)
+    rating += charge_map_notes(cell, r.load)
     if share < MIN_DELIVERED:
         rating.insert(0, shortfall_warning(share))
     show_gap = len(study.gaps_mm) > 1 or d.gap_mm not in study.gaps_mm
@@ -416,6 +429,7 @@ def evaluate_module_design(study: ModuleStudy, d: ModuleDesign, R0: float | None
         "mass_overhead_pct": 100.0 * m_over / cell.mass,
         "volume_overhead_pct": vol_over_pct,
         "recovery_min": recovery_min,
+        **charged,
         "T_limit_C": T_limit,
         "T_margin_C": T_limit - T_peak,
         "feasible": not any(bad for _, bad in fails),

@@ -93,6 +93,9 @@ Sources
 [LF280K]      EVE LF280K listings (EVE's sheet as resold): 173.7 x 71.7 x 204.6 mm
               without terminals (207.2 with), 5.42 kg, 280 Ah, 3.2 V, 2.5-3.65 V.
               The usual 280 Ah LFP can; a stand-in for [Gray2026]'s cell.
+[LF280-spec]  EVE Energy, LF280 (3.2 V 280 Ah) product specification, version E,
+              2019-04-30, appendix table 1: allowable charging current by cell
+              temperature (the charge map, v0.7.4).
 """
 
 from __future__ import annotations
@@ -297,8 +300,15 @@ class Cell:
     # v0.7.3: the share of R0_25C in the tabs and terminals, a metal resistance (fixed, not Arrhenius) whose heat a
     # 2D model puts in the cell's top layer. It is part of the fitted resistance, so its heat is moved, not added.
     tab_share: float = 0.0
+    # v0.7.4: the datasheet's charge map, as (T_low_C, T_high_C, max_C) bands: the most charge current (in C)
+    # allowed while the cell is from T_low up to T_high; None as max_C allows any current there. Outside every
+    # band charging is not allowed. None: a single band from T_min_charge_C to T_max_charge_C (any current).
+    charge_map: tuple[tuple[float, float, float | None], ...] | None = None
 
     def __post_init__(self) -> None:
+        for lo, hi, c in self.charge_map or ():
+            if not lo < hi or (c is not None and c < 0):
+                raise ValueError(f"{self.name}: a charge-map band needs T_low < T_high and max_C >= 0")
         if not 0.0 <= self.tab_share < 0.5:
             raise ValueError(f"{self.name}: tab_share must be in [0, 0.5), not {self.tab_share}")
         if self.is_flat:
@@ -306,6 +316,27 @@ class Cell:
                 raise ValueError(f"{self.name}: a flat cell needs a width and no diameter")
         elif self.diameter <= 0:
             raise ValueError(f"{self.name}: a cell needs a diameter, or a thickness and width (v0.7.0)")
+
+    @property
+    def charge_bands(self) -> tuple[tuple[float, float, float | None], ...] | None:
+        """The charge map in use (v0.7.4): the datasheet's, or one band from its charging temperatures."""
+        if self.charge_map is not None:
+            return self.charge_map
+        if self.T_min_charge_C is None and self.T_max_charge_C is None:
+            return None
+        lo = -math.inf if self.T_min_charge_C is None else self.T_min_charge_C
+        hi = math.inf if self.T_max_charge_C is None else self.T_max_charge_C
+        return ((lo, hi, None),)
+
+    def charge_limit_A(self, T_C: float) -> float | None:
+        """The most charge current the map allows at ``T_C`` (A); None: no limit, 0: charging not allowed."""
+        bands = self.charge_bands
+        if bands is None:
+            return None
+        for lo, hi, c in bands:
+            if lo <= T_C < hi or (T_C == hi and hi == max(b[1] for b in bands)):
+                return None if c is None else c * self.capacity_Ah
+        return 0.0
 
     @property
     def R_tab(self) -> float:
@@ -924,7 +955,11 @@ LFP_280_LUMPED = Cell(
     T_max_discharge_C=60.0,
     T_min_charge_C=0.0,
     T_min_discharge_C=-30.0,
-    sources=("Gray2026", "LF280K"),
+    # v0.7.4: EVE's charge map for the LF280 [LF280-spec, appendix table 1], fast charge where it gives one: 0.2C
+    # from 0 to 10 degC, 1C from 10 to 45, 0.2C to 50 and 0.1C to 55 (both "below 3.60 V"); none outside. ASSUMPTION:
+    # the LF280's map for this stand-in can; its voltage conditions are not modelled.
+    charge_map=((0.0, 10.0, 0.2), (10.0, 45.0, 1.0), (45.0, 50.0, 0.2), (50.0, 55.0, 0.1)),
+    sources=("Gray2026", "LF280K", "LF280-spec"),
     **LUMPED_SLOW["LFP"],
 )
 
@@ -933,7 +968,9 @@ CELLS["LFP280-LUMPED"] = LFP_280_LUMPED
 # v0.7.0: its circuit fitted by `packtherm fit` at 15 to 35 degC from [Gray2026]'s pulse tests and C/10 charges
 # and discharges (docs/examples/fitting/tempest_lfp_280_tests.yaml; the report beside it). No drive cycles: the
 # one check is the 20 degC charge, held out (25 mV). Its capacity, 302 Ah at 25 degC, is above the 280 Ah rating.
-LFP_280 = _packaged_fitted_cell("tempest_lfp_280_fitted.yaml", "280 Ah LFP prismatic (TEMPEST)", ("Gray2026", "LF280K"))
+LFP_280 = _packaged_fitted_cell(
+    "tempest_lfp_280_fitted.yaml", "280 Ah LFP prismatic (TEMPEST)", ("Gray2026", "LF280K", "LF280-spec")
+)
 CELLS["LFP280"] = LFP_280
 
 

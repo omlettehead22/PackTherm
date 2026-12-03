@@ -783,6 +783,7 @@ def simulate_module(
     dr_mm: float = 0.1,
     electrical_dt: float | None = None,
     exact_volumes: bool = True,
+    charger: bool = False,
 ) -> ModuleResult:
     """Simulate one cell of the module (the coolant-outlet cell by default).
 
@@ -859,7 +860,7 @@ def simulate_module(
 
         sinks.append(Sink(G_wall, T_amb, "wall"))
     load = ElectroThermalLoad(
-        cell, profile, soc0=soc0, soc_limits=soc_limits, entropic=entropic, max_substep=electrical_dt
+        cell, profile, soc0=soc0, soc_limits=soc_limits, entropic=entropic, max_substep=electrical_dt, charger=charger
     )
     if isinstance(cooling, BottomPlate) and nz > 0:
         # Full radius x height field (v0.4.8): replaces the quasi-steady axial estimate.

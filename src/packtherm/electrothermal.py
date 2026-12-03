@@ -76,6 +76,10 @@ class ElectroThermalLoad:
     soc_limits : current is cut (set to 0) once SOC leaves this window,
                  e.g. a charge to 80 % stops at 0.8.
     entropic   : include the reversible heat term.
+    charger    : follow the cell's charge map (v0.7.4), as a battery management system does: a charge
+                 current is held to what the map allows at the cell's mean temperature, and the charge
+                 held back is made up when the duty next asks for no current (the rest after it), at up
+                 to the last charge current asked for. Off for replaying measured tests; studies turn it on.
     max_substep: longest electrical step [s]. A longer thermal step is split
                  into equal electrical substeps at the step's start temperature,
                  so a drive cycle's current is followed at this resolution
@@ -89,6 +93,7 @@ class ElectroThermalLoad:
     soc_limits: tuple[float, float] = (0.0, 1.0)
     entropic: bool = True
     max_substep: float | None = None
+    charger: bool = False
     soc: float = field(init=False)
     log: dict[str, list[float]] = field(init=False, repr=False)
 
@@ -107,6 +112,12 @@ class ElectroThermalLoad:
         self.excess_I_max = 0.0
         # The step's heat in the tabs and terminals (v0.7.3), W: part of the total, which a 2D model puts at the top.
         self.tab_W = 0.0
+        # The charger (v0.7.4): charge held back by the map and not yet made up (A s), the current to make it up
+        # at (A), the time it held the current back and the time it spent making up (s).
+        self.charge_owed_As = 0.0
+        self._makeup_A = 0.0
+        self.charge_held_s = 0.0
+        self.charge_makeup_s = 0.0
         self.log = {
             k: [] for k in ("t", "current_A", "soc", "R_ohm", "Q_irr_W", "Q_rev_W", "V", "I_abs_A", "I_req_A")
         }
@@ -157,6 +168,40 @@ class ElectroThermalLoad:
     def _power_one(self, t: float, dt: float, T_cell: float) -> float:
         current = float(self.profile(t))
         self._requested = current
+        if not self.charger:
+            return self._step(t, dt, T_cell, current)
+        from .params import KELVIN
+
+        limit = self.cell.charge_limit_A(T_cell - KELVIN)  # None: no limit; 0: not allowed
+        makeup = current == 0.0 and self.charge_owed_As > 0.0
+        if current < 0.0:
+            self._makeup_A = -current
+            target = -min(-current, limit) if limit is not None else current
+        elif makeup:
+            want = min(self._makeup_A, self.charge_owed_As / dt)
+            target = -min(want, limit) if limit is not None else -want
+        else:
+            return self._step(t, dt, T_cell, current)
+        q = self._step(t, dt, T_cell, target)
+        got = -self.log["current_A"][-1]  # after the SOC window and the voltage limits
+        if current < 0.0:
+            held = target - current  # > 0 when the map held the current back
+            if held > 1e-12:
+                self.charge_owed_As += held * dt
+                self.charge_held_s += dt
+        else:
+            self.charge_makeup_s += dt if got > 0 else 0.0
+            self.charge_owed_As = max(self.charge_owed_As - got * dt, 0.0)
+            if got <= 1e-12 and target < 0.0:
+                self.charge_owed_As = 0.0  # full (the window or the voltage stopped it): nothing left to make up
+        return q
+
+    @property
+    def charge_owed_Ah(self) -> float:
+        """Charge the map held back that was not made up by the end of the run (Ah, v0.7.4)."""
+        return self.charge_owed_As / 3600.0
+
+    def _step(self, t: float, dt: float, T_cell: float, current: float) -> float:
         if self.ecm_state is not None:
             return self._power_ecm(t, dt, T_cell, current)
         lo, hi = self.soc_limits
@@ -278,6 +323,7 @@ def simulate_cell(
     entropic: bool = True,
     T_initial: float | None = None,
     base=None,
+    charger: bool = False,
 ):
     """Run an electro-thermal event for one cell in its PCM sleeve and casing.
 
@@ -290,7 +336,7 @@ def simulate_cell(
     P = params_for_cell(cell, pcm_thickness, case_thickness, base=base)
     if T_initial is not None:
         P = P.with_(T_initial=T_initial)
-    load = ElectroThermalLoad(cell, profile, soc0=soc0, soc_limits=soc_limits, entropic=entropic)
+    load = ElectroThermalLoad(cell, profile, soc0=soc0, soc_limits=soc_limits, entropic=entropic, charger=charger)
     res = simulate(P, duration=duration, h=h, T_env=T_env, load=load)
     return res, load
 
@@ -317,6 +363,42 @@ def delivered_share(load: ElectroThermalLoad, until_s: float) -> float:
     asked = float(np.clip(a["I_req_A"][during], 0.0, None) @ step[during])
     got = float(np.clip(a["current_A"][during], 0.0, None) @ step[during])
     return got / asked if asked > 0 else 1.0
+
+
+CHARGE_LEFT_MAX = 0.01  # of the capacity: charge the map held back and never made up, beyond which a duty fails (v0.7.4)
+
+
+def charge_map_summary(cell: Cell, load) -> dict:
+    """What the charger did (v0.7.4): minutes it held the current back, minutes it spent making that up
+    after the duty, and the share of the capacity never made up by the end of the run (%)."""
+    held = getattr(load, "charge_held_s", 0.0)
+    makeup = getattr(load, "charge_makeup_s", 0.0)
+    owed = getattr(load, "charge_owed_Ah", 0.0)
+    return {
+        "charge_held_min": held / 60.0,
+        "charge_late_min": makeup / 60.0,
+        "charge_left_pct": 100.0 * owed / cell.capacity_Ah,
+    }
+
+
+def charge_map_notes(cell: Cell, load) -> list[str]:
+    """Notes on what the charger did (v0.7.4); empty when it never held the current back."""
+    s = charge_map_summary(cell, load)
+    if s["charge_held_min"] <= 0.0:
+        return []
+    which = "its datasheet's charge map" if cell.charge_map is not None else "its charging temperatures"
+    out = [
+        (
+            f"The charger held the current back for {s['charge_held_min']:.0f} min ({which}, at the cell's mean "
+            f"temperature) and made up the charge in {s['charge_late_min']:.0f} min after the duty."
+        )
+    ]
+    if s["charge_left_pct"] > 100.0 * CHARGE_LEFT_MAX:
+        out.append(
+            f"{s['charge_left_pct']:.0f} % of the capacity was still not charged at the end: the cell stayed "
+            f"where {which} allow{'s' if cell.charge_map is None else ''} little or no charging."
+        )
+    return out
 
 
 def shortfall_warning(share: float) -> str:

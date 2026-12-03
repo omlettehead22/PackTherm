@@ -67,7 +67,9 @@ def test_headline_picks_match_the_road_trip_results():
 def test_road_trip_claims():
     d = pd.DataFrame(_results("roadtrip_130kmh_35c")["designs"]).set_index("design")
     sealed = d.loc["sealed (no cooling), no filler", "T_peak_C"]
-    assert f"An uncooled pack reaches {sealed:.0f} °C" in README
+    assert f"the motorway alone takes it to {sealed:.0f} °C" in README
+    # v0.7.4: then too hot for the charger, which never charges it (from 10 % to 80 %).
+    assert d.loc["sealed (no cooling), no filler", "charge_left_pct"] == pytest.approx(70.0, abs=1.0)
     chilled = d[d.chilled]
     assert f"costs {chilled.aux_energy_pct.min():.1f}–{chilled.aux_energy_pct.max():.1f} %" in README
     rt31 = d[d.filler == "RT31"]
