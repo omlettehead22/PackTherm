@@ -182,13 +182,22 @@ export class BrowserEngine {
       const rechecks: Record<string, string> = {};
       for (;;) {
         const elapsed = (performance.now() - t0) / 1000;
-        const out = parse<{ need?: number[]; results?: Results }>(
+        const out = parse<{ need?: (number | string)[]; results?: Results }>(
           await main.call("finish", [doc, JSON.stringify(rows), JSON.stringify(rechecks), elapsed]),
         );
         if (out.results) return out.results;
         const need = out.need ?? [];
-        const got = await this.spread(pool, need.length, (k) => ["evaluate", [doc, need[k], true]], (done) =>
-          progress({ stage: "re-check", done, total: need.length, workers }), signal);
+        // A number is a design to re-check at worst case; a text is a design at another flow (v0.7.5).
+        const got = await this.spread(
+          pool,
+          need.length,
+          (k) => {
+            const n = need[k];
+            return typeof n === "string" ? ["evaluate_design", [doc, n]] : ["evaluate", [doc, n, true]];
+          },
+          (done) => progress({ stage: "re-check", done, total: need.length, workers }),
+          signal,
+        );
         need.forEach((i, k) => (rechecks[String(i)] = got[k]));
       }
     } finally {

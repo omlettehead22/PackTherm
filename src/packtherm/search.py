@@ -267,7 +267,10 @@ def run_module_search(
     def recheck(ix):
         return _map(_eval_args, [recheck_args(study, final[i]) for i in ix], workers, report("re-check"))
 
-    result = module_study_result(study, rows, recheck)
+    def probe(ds):
+        return _map(_eval_args, [recheck_args(study, d) for d in ds], workers, report("least flow"))
+
+    result = module_study_result(study, rows, recheck, probe=probe)
     result.search = SearchLog(settings, history, asked[0], int(getattr(res.algorithm, "n_gen", 0) or 0), worst)
     return result
 

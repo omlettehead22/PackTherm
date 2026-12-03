@@ -62,6 +62,7 @@ How PackTherm grew from an MSc thesis model to a module design tool. Results on 
 | **v0.7.2** | Reversible heat for the CALB and Turnigy (the M50's NMC811 curve): their temperature checks closer, the Turnigy's warm peaks unbiased |
 | **v0.7.3** | Tab heat at the top of flat cells (5 % of the resistance, moved not added): +0.1 K on a CALB plate at 1C, +1.6 K on the 280 Ah cell at 2C |
 | **v0.7.4** | Charging follows the datasheet's charge map (EVE's for the 280 Ah LFP; charging temperatures otherwise): a sealed M50 pack is too hot to take its charge |
+| **v0.7.5** | The least flow each pick passes at worst case (a bisection in log flow), on the CLI, the API and the site: the M50 road trip's air pick passes at 0.17 g/s of its 0.3 |
 | **v0.6.13** | Battery life from NREL's BLAST-Lite ageing models: capacity left after 8 years of the duty once a day, parked at the ambient between; road trip at 35 °C 46–52 % sealed, 55–57 % for the cooled designs that pass |
 
 ## v0.3.1: single-cell design advisor

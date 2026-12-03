@@ -543,6 +543,13 @@ class StudyResult:
                 f"{label:<14} {r.design}: T_peak {r.T_peak_C:.1f} degC, +{r.mass_overhead_pct:.1f}% mass, "
                 f"aux {r.aux_energy_pct:.2f}% of energy, recovery {rec}{life}{robust}"
             )
+            fmin = r.get("flow_min_g_s_per_cell", np.nan)
+            if pd.notna(fmin):  # v0.7.5
+                floor = " or less (the floor searched)" if fmin <= 0.1 * r.flow_g_s_per_cell * 1.001 else ""
+                lines.append(
+                    f"{'':<14}   passes at worst case down to {fmin:.3g} g/s per cell{floor} "
+                    f"(aux {r.aux_min_pct:.2f}%, peak {r.T_peak_min_flow_C:.1f} degC)"
+                )
         fragile = self.table[self.table.fragile].sort_values("mass_overhead_pct")
         for _, r in fragile.iterrows():
             lines.append(
