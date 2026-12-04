@@ -2,12 +2,15 @@
 import { useId } from "react";
 import exampleCells from "../generated/cells.json";
 import { useServerCheck } from "../hooks";
-import { ownCellDoc, type FormState, type Values } from "../study";
+import { CAN_ONLY, FLAT_ONLY, isFlat, ownCellDoc, type FormState, type Values } from "../study";
 import type { CellCheck, LibraryCell, Schema } from "../types";
 import { Field } from "./Fields";
 import { SectionBrief } from "./SectionBrief";
 
 const REQUIRED_ORDER = ["name", "format", "chemistry", "capacity_Ah", "V_nominal", "mass_g", "DCIR_mOhm"];
+// v0.8.0: a flat cell's sizes are required, after its format.
+const FLAT_ORDER = ["name", "format", "thickness_mm", "width_mm", "height_mm", "chemistry", "capacity_Ah", "V_nominal",
+  "mass_g", "DCIR_mOhm"];
 
 const DERIVED: [string, string, (v: number) => string][] = [
   ["energy_Wh", "Energy", (v) => `${v.toFixed(1)} Wh`],
@@ -35,7 +38,10 @@ export function CellPicker({ schema, cells, form, update, checkCell }: Props) {
   const doc = own ? ownCellDoc(form.ownCell, schema) : null;
   const check = useServerCheck(doc, checkCell);
   const setOwn = (k: string, v: Values[string]) => update({ ownCell: { ...form.ownCell, [k]: v } });
-  const optional = Object.keys(schema.cell.keys).filter((k) => !REQUIRED_ORDER.includes(k));
+  const flat = isFlat(form.ownCell);
+  const main = flat ? FLAT_ORDER : REQUIRED_ORDER;
+  const other = flat ? CAN_ONLY : FLAT_ONLY;
+  const optional = Object.keys(schema.cell.keys).filter((k) => !main.includes(k) && !other.includes(k));
   const lib = cells[form.libraryCell];
 
   return (
@@ -103,7 +109,7 @@ export function CellPicker({ schema, cells, form, update, checkCell }: Props) {
                 <button
                   type="button"
                   className="link"
-                  onClick={() => update({ ownCell: { ...form.ownCell, ...blank(schema), ...(c.cell as Values) } })}
+                  onClick={() => update({ ownCell: { ...form.ownCell, ...blank(schema), ...(c.cell as unknown as Values) } })}
                 >
                   {c.label}
                 </button>
@@ -112,7 +118,7 @@ export function CellPicker({ schema, cells, form, update, checkCell }: Props) {
             .
           </p>
           <div className="grid">
-            {REQUIRED_ORDER.map((k) => (
+            {main.map((k) => (
               <Field
                 key={k}
                 path={`cell.${k}`}

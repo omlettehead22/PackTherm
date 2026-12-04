@@ -38,6 +38,7 @@ PRESETS = [  # (file, label), in the order the app shows them
 CELLS = [
     ("user_cell_mj1.yaml", "LG MJ1 (NMC 18650)"),
     ("user_cell_lfp_26650.yaml", "ANR26650M1-B (LFP 26650)"),
+    ("user_cell_eve_lf280k.yaml", "EVE LF280K (LFP prismatic)"),  # v0.8.0
 ]
 
 

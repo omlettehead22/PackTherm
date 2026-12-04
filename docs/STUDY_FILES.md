@@ -49,7 +49,7 @@ The examples in [`docs/examples/`](examples/) (`m50_roadtrip_35c.yaml`, `m50_dis
 
 ## User-defined cells
 
-A cylindrical cell described by its datasheet (flat cells come from the library only, for now), inline under `cell:` or in its own file. A cell file works wherever a cell name does: `packtherm design my_cell.yaml ...`, `packtherm module my_cell.yaml ...`, and `cell: my_cell.yaml` in a study. A study's results carry the full definition. `packtherm cells my_cell.yaml` checks a file and shows the cell as PackTherm understands it, including its density, energy density, cold resistance rise and thermal properties.
+A cell described by its datasheet (a cylindrical one, or from v0.8.0 a [prismatic or pouch](#flat-cells-from-a-datasheet) one), inline under `cell:` or in its own file. A cell file works wherever a cell name does: `packtherm design my_cell.yaml ...`, `packtherm module my_cell.yaml ...`, and `cell: my_cell.yaml` in a study. A study's results carry the full definition. `packtherm cells my_cell.yaml` checks a file and shows the cell as PackTherm understands it, including its density, energy density, cold resistance rise and thermal properties.
 
 ```yaml
 name: My 21700 cell
@@ -68,8 +68,11 @@ DCIR_mOhm: 22
 | Key | Default | Meaning |
 |---|---|---|
 | `name` | required | Label |
-| `format` | none | `18650` (18.4 × 65.0 mm), `21700` (21.1 × 70.1), `26650` (26.2 × 65.2) or `4680` (46.0 × 80.0); give this or both sizes |
-| `diameter_mm`, `height_mm` | from `format` | Can size; override the nominal size with the measured one |
+| `format` | none | `18650` (18.4 × 65.0 mm), `21700` (21.1 × 70.1), `26650` (26.2 × 65.2) or `4680` (46.0 × 80.0); give this or both sizes. Or `prismatic` or `pouch` (v0.8.0), with `thickness_mm`, `width_mm` and `height_mm` |
+| `diameter_mm`, `height_mm` | from `format` | Can size; override the nominal size with the measured one. A flat cell's `height_mm` is required and it has no diameter |
+| `thickness_mm`, `width_mm` | required for flat cells | A prismatic or pouch cell's thickness (across its layers, the thin side) and width (along the stack's floor), v0.8.0; `height_mm` is the body without its terminals |
+| `tab_share` | 0.05 for flat cells | The share of the DC resistance in the tabs and terminals, whose heat goes in at the top of the cell (v0.7.3; flat cells only) |
+| `charge_map` | none | The datasheet's charge map (v0.7.4): `[from °C, to °C, max C]` bands, `null` as max C for any current, no charging outside them; without one, a single band from `T_min_charge_C` to `T_max_charge_C` |
 | `chemistry` | `NMC` | `NMC`: NMC/graphite jelly-roll properties and entropic heat (from the LG M50 data). `NCA`: the same jelly-roll properties, no entropic heat (published NCA profiles disagree). `LFP`: heat capacity 1100 J/kg·K, radial conductivity 0.35 W/m·K (about a third of NMC's), axial 31 W/m·K, all measured on whole cylindrical LFP cells, and graphite-dominated entropic heat; literature values, so lower confidence ([below](#lfp-cells)) |
 | `capacity_Ah` | required | Rated capacity |
 | `V_nominal` | required | Nominal voltage |
@@ -81,6 +84,7 @@ DCIR_mOhm: 22
 | `T_min_charge_C`, `T_min_discharge_C` | none | Datasheet lower limits (v0.6.7). A run that charges, or discharges, at 0.05C or more over 30 s (v0.6.8: not a moment's regen) with any part of the cell colder than these gets a warning (most cells must not be charged below 0 °C) |
 | `cp_J_kgK`, `k_radial_W_mK`, `k_axial_W_mK` | jelly roll | Heat capacity and conductivities, if you have measured values |
 | `Ea_kJ_mol` | 20 | How fast resistance rises in the cold (20 kJ/mol: about ×2.1 from 25 to 0 °C) |
+| `DCIR_cold_mOhm`, `T_cold_C` | none, 0 | Instead of `Ea_kJ_mol` (v0.8.0): the DC resistance at a cold temperature (−40 to 15 °C), from which the rise in the cold is worked out. Worth giving when the datasheet has it: see [flat cells](#flat-cells-from-a-datasheet) |
 | `entropic` | true | Entropic heat (NMC and LFP; NCA has none) |
 | `entropic_soc`, `entropic_mV_K` | null | The cell's own reversible heat (from v0.6.16): dU/dT in mV/K at each state of charge (rising from 0 to 1, as many values as states of charge), instead of the chemistry's; `packtherm bpx` writes them from a BPX file. `entropic: false` still turns it off |
 | `source` | none | Where the values come from, echoed in the results |
@@ -98,6 +102,35 @@ Unusual but possible values are warnings, shown by `packtherm cells` and written
 - voltage outside 3.4–3.8 V (LFP 3.1–3.35);
 - more than 800 Wh/L (LFP 500);
 - a current limit above 20C.
+
+### Flat cells from a datasheet
+
+From v0.8.0 a cell definition can describe a prismatic or pouch cell: `format: prismatic` (or `pouch`) with its thickness, width and height. It is solved as a slab, like the library's flat cells, with the same lumped model as your own cans; the jelly-roll properties of its chemistry go across its layers (through the thickness) and along them. [`examples/user_cell_eve_lf280k.yaml`](examples/user_cell_eve_lf280k.yaml) is the EVE LF280K (280 Ah LFP) from its datasheet, charge map and all; the CALB L148N58A written this way gives exactly the library's lumped CALB.
+
+```yaml
+name: My prismatic cell
+format: prismatic
+chemistry: NMC
+thickness_mm: 26.66
+width_mm: 148.24
+height_mm: 105.9
+capacity_Ah: 58
+V_nominal: 3.67
+mass_g: 926
+DCIR_mOhm: 1.55
+```
+
+**Checks:** a thickness of 2–100 mm, a width of 20–1200 mm (blade cells are about 960 mm long) and a height of 20–400 mm, and a thickness no more than the width or height; the density and energy density limits are a can's, on the cell's box. The resistance may go down to 0.05 mΩ (big prismatic cells reach 0.1–0.3 mΩ). Big cells' datasheets often give only the 1 kHz AC impedance, which is about half the 10 s DC resistance on a 280 Ah LFP cell: raise it, as the example does, and say so.
+
+**How good the lumped model is on flat cells** ([`validation/check_flat_lumped.py`](../validation/check_flat_lumped.py), never tuned on them). Each fitted flat cell's circuit runs the same duties as the v0.6.11 check (steady 0.5, 1 and 2C, 2C pulses, a drive cycle, a 0.5C charge) at 25, 10, 0 and −10 °C, and a lumped model of it, from its 10 s DC resistance, runs on the circuit's own current. Its heat over the circuit's:
+
+| Cell | At 25 °C | Colder, default Ea (20 kJ/mol) | Colder, from the 0 °C resistance |
+|---|---|---|---|
+| CALB L148N58A (NMC) | 0.93–1.11 | 0.61–1.01 | 0.64–1.04 (22 kJ/mol) |
+| Turnigy 5 Ah pouch | 0.85–1.09 | 0.21–0.81 | 0.32–1.02 (32 kJ/mol) |
+| 280 Ah LFP | 0.87–1.09 | 0.29–1.00 | 0.93–1.21 (44 kJ/mol) |
+
+So at room temperature a flat cell from its datasheet is within about ±15 % of its fitted circuit's heat. In the cold the default rise is too gentle for two of the three: give `DCIR_cold_mOhm` where the datasheet has a resistance in the cold, which brings the LFP within 0.93–1.21. The Turnigy stays low at −10 °C even so (its circuit's losses grow faster than any single activation energy says).
 
 ### Cells from BPX files
 

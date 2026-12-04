@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.8.0
+
+Your own prismatic and pouch cells from a datasheet. Details in [docs/STUDY_FILES.md](docs/STUDY_FILES.md#flat-cells-from-a-datasheet).
+
+- **New: flat cells in cell files.** `format: prismatic` or `pouch`, with `thickness_mm`, `width_mm` and `height_mm`; everything else as for your own cans (the lumped model, the chemistry's jelly-roll properties across and along the layers). `tab_share` (default 5 %, v0.7.3) and `charge_map` (v0.7.4) can be given too; a charge map works for cans as well. The CALB L148N58A written this way gives exactly the library's lumped CALB.
+- **New: a resistance in the cold.** `DCIR_cold_mOhm` at `T_cold_C` (default 0 °C) sets how fast resistance rises in the cold, instead of `Ea_kJ_mol`, for any cell.
+- **New: checks for flat cells.** Thickness 2–100 mm, width 20–1200 mm, height 20–400 mm, the thickness no more than the width or height, and a resistance down to 0.05 mΩ; each error names the likely slip.
+- **New: how good the lumped model is on flat cells** (`validation/check_flat_lumped.py`, never tuned on them): against the three fitted flat circuits, its heat is 0.85–1.11 of theirs at 25 °C. Colder, the default rise is too gentle for the Turnigy and the LFP (down to 0.21 and 0.29); from a 0 °C resistance the LFP is 0.93–1.21 and the CALB 0.64–1.04, while the Turnigy stays low at −10 °C (0.32).
+- **New: an example**, the EVE LF280K (280 Ah LFP) from its datasheet (`docs/examples/user_cell_eve_lf280k.yaml`, also on the site). ASSUMPTION: its DC resistance, as the sheet gives only the 1 kHz AC impedance, and its charge rate from 45 to 55 °C.
+- **Changed: the site's cell form** puts a flat cell's sizes first, drops the sizes its shape doesn't take, and has a table for the charge map. `packtherm cells` shows a flat cell's sizes, its conductivities across and along its layers, and the charge map in words. Worst-case resistances print to three figures (a big cell's 0.72 mΩ printed as 1).
+- **Tests:** `tests/test_user_flat_cells.py` (the CALB from its datasheet, the LF280K, the checks, the cold resistance, a study with your own flat cell), the site's cell document.
+
 ## 0.7.5
 
 The least flow each pick passes at, to size the pump or fan. Details in [docs/STUDY_FILES.md](docs/STUDY_FILES.md).

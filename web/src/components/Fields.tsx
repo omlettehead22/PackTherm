@@ -290,10 +290,85 @@ export function StepsField({ path, value, onChange }: FieldProps) {
   );
 }
 
+/** A cell's charge map (v0.8.0): [from °C, to °C, max C or empty for any] rows. */
+export function ChargeMapField({ path, value, onChange }: FieldProps) {
+  const rows = Array.isArray(value) ? (value as (number | null)[][]) : [];
+  const l = label(path);
+  const set = (i: number, j: number, v: string) => {
+    const next = rows.map((r) => [...r]);
+    next[i][j] = v === "" && j === 2 ? null : Number(v);
+    onChange(next);
+  };
+  const cols = ["From (°C)", "To (°C)", "Most current (C)"];
+  return (
+    <fieldset className="field field--group">
+      <legend>{l.label}</legend>
+      {l.help && <p className="field__help">{l.help}</p>}
+      {rows.length === 0 && l.empty && <p className="field__help">{l.empty}.</p>}
+      <table className="steps">
+        <thead>
+          <tr>
+            {cols.map((c) => (
+              <th key={c} scope="col">
+                {c}
+              </th>
+            ))}
+            <th scope="col">
+              <span className="visually-hidden">Remove</span>
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((r, i) => (
+            <tr key={i}>
+              {cols.map((c, j) => (
+                <td key={c}>
+                  <input
+                    aria-label={`Band ${i + 1} ${c}`}
+                    type="number"
+                    step="any"
+                    placeholder={j === 2 ? "any" : undefined}
+                    value={typeof r[j] === "number" && Number.isFinite(r[j]) ? (r[j] as number) : ""}
+                    onChange={(e) => set(i, j, e.target.value)}
+                  />
+                </td>
+              ))}
+              <td>
+                <button
+                  type="button"
+                  className="button button--quiet"
+                  aria-label={`Remove band ${i + 1}`}
+                  onClick={() => {
+                    const next = rows.filter((_, k) => k !== i);
+                    onChange(next.length ? next : null);
+                  }}
+                >
+                  Remove
+                </button>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <button
+        type="button"
+        className="button button--quiet"
+        onClick={() => {
+          const last = rows[rows.length - 1];
+          onChange([...rows, last ? [last[1] ?? 0, (last[1] ?? 0) + 10, last[2] ?? null] : [0, 45, 1]]);
+        }}
+      >
+        Add a band
+      </button>
+    </fieldset>
+  );
+}
+
 /** The right field for a key of the study format. */
 export function Field(props: FieldProps) {
   const t = props.rule.type;
   if (props.path === "duty.steps") return <StepsField {...props} />;
+  if (props.path === "cell.charge_map") return <ChargeMapField {...props} />;
   if (t.includes("list")) {
     return props.rule.items?.choices ? <MultiChoiceField {...props} /> : <NumberListField {...props} />;
   }

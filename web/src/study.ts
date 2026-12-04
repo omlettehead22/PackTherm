@@ -74,10 +74,18 @@ function changed(values: Values, keys: Record<string, KeyRule>, only?: string[])
   return out;
 }
 
-/** The user's own cell as a definition: the keys they filled in. */
+/** Flat cells' formats, and the size keys only one shape takes (v0.8.0). */
+export const FLAT_FORMATS = ["prismatic", "pouch"];
+export const FLAT_ONLY = ["thickness_mm", "width_mm", "tab_share"];
+export const CAN_ONLY = ["diameter_mm"];
+export const isFlat = (cell: Values) => FLAT_FORMATS.includes(String(cell.format ?? "").toLowerCase());
+
+/** The user's own cell as a definition: the keys they filled in (those its shape takes). */
 export function ownCellDoc(cell: Values, schema: Schema): Values {
   const out: Values = {};
+  const other = isFlat(cell) ? CAN_ONLY : FLAT_ONLY;
   for (const [k, rule] of Object.entries(schema.cell.keys)) {
+    if (other.includes(k)) continue;
     const v = cell[k];
     if (v === null || v === undefined || v === "") continue;
     if (!schema.cell.required.includes(k) && same(v, rule.default)) continue;
