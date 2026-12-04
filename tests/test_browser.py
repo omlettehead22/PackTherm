@@ -39,9 +39,11 @@ def drive(doc: dict) -> dict:
         if "results" in out:
             return out["results"], rounds
         rounds += 1
-        assert out["need"] and not set(out["need"]) & {int(k) for k in rechecks}
-        for i in out["need"]:
-            rechecks[str(i)] = browser.evaluate(text, i, worst=True)
+        assert out["need"] and not {str(i) for i in out["need"]} & set(rechecks)
+        for i in out["need"]:  # a number: a re-check; a text: a design at another flow (v0.7.5)
+            rechecks[str(i)] = (
+                browser.evaluate_design(text, i) if isinstance(i, str) else browser.evaluate(text, i, worst=True)
+            )
 
 
 def strip(doc):
@@ -61,6 +63,8 @@ def test_same_results_as_packtherm_run(both):
     assert strip(in_browser) == strip(native)
     assert rounds >= 1  # the worst-case re-check went through the ask-and-answer loop
     assert any(p.get("robust") is not None for p in in_browser["picks"])
+    # v0.7.5: the least flow went through the loop too (the same results as packtherm run's, above).
+    assert any(p.get("flow_min_g_s_per_cell") is not None for p in in_browser["picks"])
 
 
 def test_results_are_strict_json(both):

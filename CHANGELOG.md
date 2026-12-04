@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.7.5
+
+The least flow each pick passes at, to size the pump or fan. Details in [docs/STUDY_FILES.md](docs/STUDY_FILES.md).
+
+- **New: the least flow.** After the worst-case re-check, each pick cooled by a flow is run again at lower flows (a bisection in log flow from a tenth of its own, seven runs, the picks side by side) to find the least flow per cell at which it still passes every limit at worst-case resistance, within about 4 %. New columns on the picks' rows: `flow_min_g_s_per_cell`, `aux_min_pct` and `T_peak_min_flow_C`. The text summary and the site's pick cards give it ("down to 0.169 g/s per cell, 0.3 picked"). The picks don't change.
+- **What it shows in the examples:** on the M50 road trip, the lightest pick (air at 0.3 g/s) passes down to 0.17 g/s, which cuts its fan energy from 1.9 % to 0.4 % of the energy moved; the balanced ribbon passes down to 0.021 g/s of its 0.05. On the CALB stack, air passes down to 0.81 g/s of its 1.6. A lower flow is not always less energy: on liquid designs it often costs a little more, as the loop and radiator run for longer before the pack is ready again.
+- **Changed: the in-browser engine.** `finish` can ask for designs at other flows (texts in `need`, run with the new `evaluate_design`), so the site finds the least flow too, with the same results as `packtherm run`.
+- **Changed: the example results** are regenerated: the new columns, and v0.7.4's charge columns in the examples it hadn't rerun. No design's result changes.
+- **Not changed:** the single-cell advisor (`packtherm design`). Studies take about a third longer; `run_module_study(..., least_flow=False)` skips it.
+- **Tests:** `tests/test_least_flow.py` (the bisection, the floor, only its own flow passing, fragile picks skipped), the browser engine's loop in Python and on the site, the pick cards.
+
 ## 0.7.4
 
 Charging that follows the datasheet's charge map, as a battery management system would. Details in [docs/STUDY_FILES.md](docs/STUDY_FILES.md).

@@ -88,6 +88,13 @@ describe("the results screen", () => {
     expect(screen.getByText(/No design meets the limits/)).toBeTruthy();
   });
 
+  it("gives each robust pick's least flow (v0.7.5)", () => {
+    show(examples[0]);
+    const flows = examples[0].picks.filter((p) => p.robust && typeof p.flow_min_g_s_per_cell === "number");
+    expect(flows.length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/down to [\d.]+ g\/s per cell \([\d.]+ picked\)/).length).toBe(flows.length);
+  });
+
   it("says when designs meet the limits but none survives the worst-case resistance (v0.6.21)", () => {
     const r = structuredClone(examples[2]);
     r.picks = [];

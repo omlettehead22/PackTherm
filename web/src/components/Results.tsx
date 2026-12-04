@@ -247,6 +247,7 @@ function ShareLink({ link, help }: { link: string; help: string }) {
 }
 
 const fmt = (v: unknown, d = 1) => (typeof v === "number" ? v.toFixed(d) : "–");
+const fmtFlow = (v: number) => String(Number(v.toPrecision(3))); // v0.7.5: flows to 3 figures, as the CLI prints
 
 /** One card per design: a design that is two picks (often lightest and balanced) gets one card with both names. */
 function PickCards({ picks, designs }: { picks: Pick[]; designs: Design[] }) {
@@ -299,7 +300,11 @@ function PickCards({ picks, designs }: { picks: Pick[]; designs: Design[] }) {
             )}
             {p.robust === true && (
               <p className="pick-card__ok">
-                <span aria-hidden="true">✓ </span>Still passes at worst-case resistance.
+                <span aria-hidden="true">✓ </span>Still passes at worst-case resistance
+                {typeof p.flow_min_g_s_per_cell === "number" && typeof p.flow_g_s_per_cell === "number"
+                  ? `, down to ${fmtFlow(p.flow_min_g_s_per_cell)} g/s per cell (${fmtFlow(p.flow_g_s_per_cell)} picked)`
+                  : ""}
+                .
               </p>
             )}
           </article>

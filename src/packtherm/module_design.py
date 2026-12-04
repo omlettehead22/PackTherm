@@ -574,12 +574,14 @@ def pcm_effect(table: pd.DataFrame) -> pd.DataFrame:
 
 
 def run_module_study(
-    study: ModuleStudy, workers: int | None = None, robustness: bool = True, progress=None
+    study: ModuleStudy, workers: int | None = None, robustness: bool = True, progress=None, least_flow: bool = True
 ) -> ModuleStudyResult:
-    """Simulate every design, then re-check the picks at worst-case resistance.
+    """Simulate every design, then re-check the picks at worst-case resistance, and find the least flow
+    each pick passes at (least_flow, v0.7.5).
 
     progress(stage, done, total), if given, is called as designs finish; stage
-    is "designs" for the sweep and "re-check" for the worst-case runs.
+    is "designs" for the sweep, "re-check" for the worst-case runs and "least
+    flow" for the flow search.
     """
     designs = study.designs()
 
@@ -591,7 +593,10 @@ def run_module_study(
     def recheck(idx):
         return _map(_eval_args, [recheck_args(study, designs[i]) for i in idx], workers, report("re-check"))
 
-    return module_study_result(study, rows, recheck, robustness)
+    def probe(ds):
+        return _map(_eval_args, [recheck_args(study, d) for d in ds], workers, report("least flow"))
+
+    return module_study_result(study, rows, recheck, robustness, probe if least_flow else None)
 
 
 def recheck_args(study: ModuleStudy, d: ModuleDesign) -> tuple:
@@ -600,16 +605,83 @@ def recheck_args(study: ModuleStudy, d: ModuleDesign) -> tuple:
     return (study, d, study.R0_worst, study.cell_to_cell_max_K is not None)
 
 
-def module_study_result(study: ModuleStudy, rows: list[dict], recheck, robustness: bool = True) -> ModuleStudyResult:
+def module_study_result(
+    study: ModuleStudy, rows: list[dict], recheck, robustness: bool = True, probe=None
+) -> ModuleStudyResult:
     """The study's result from its evaluated designs (in study.designs() order).
 
-    recheck(indices) evaluates designs at worst-case resistance. Shared by
-    run_module_study and the in-browser engine (packtherm.browser), which runs
-    the designs elsewhere and passes their rows in.
+    recheck(indices) evaluates designs at worst-case resistance. probe(designs),
+    if given, evaluates any designs at worst-case resistance, for the least
+    flow each pick passes at (v0.7.5). Shared by run_module_study, the search
+    and the in-browser engine (packtherm.browser), which runs the designs
+    elsewhere and passes their rows in.
     """
     table = pcm_effect(pd.DataFrame(rows))
-    picks = select_front(table, recheck, robustness and study.R0_worst > study.cell.R0_25C)
+    check = robustness and study.R0_worst > study.cell.R0_25C
+    picks = select_front(table, recheck, check)
+    if probe is not None and check:
+        least_flows(table, picks, probe)
+        picks = {k: table.loc[p.name] for k, p in picks.items()}
     return ModuleStudyResult(study, table, picks)
+
+
+FLOW_FLOOR = 0.1  # the least flow is looked for down to this share of the pick's (v0.7.5)
+FLOW_STEPS = 6  # halvings of the bracket in log flow: within about 4 % of the least flow
+
+
+def design_of_row(row, flow_g_s: float | None = None) -> ModuleDesign:
+    """The design a results row came from, at another flow if given."""
+    return ModuleDesign(
+        topology=row["topology"],
+        flow_g_s=float(row["flow_g_s_per_cell"] if flow_g_s is None else flow_g_s),
+        inlet_C=float(row["inlet_C"]) if row["chilled"] else None,
+        filler=None if row["filler"] == "none" else row["filler"],
+        gap_mm=float(row["gap_mm"]),
+    )
+
+
+def least_flows(table: pd.DataFrame, picks: dict, probe) -> None:
+    """For each pick cooled by a flow, the least flow (per cell) at which it still passes every limit at
+    worst-case resistance, by bisection in log flow from FLOW_FLOOR times its flow (v0.7.5).
+
+    Adds flow_min_g_s_per_cell, and at that flow aux_min_pct (fan, pump and chiller energy) and
+    T_peak_min_flow_C (at worst case), to the picks' rows of ``table`` in place. probe(designs) returns
+    their rows at worst-case resistance. The picks are bisected side by side, one probe per pick per
+    round, so a caller that evaluates elsewhere (the browser) needs few round trips.
+    """
+    for col in ("flow_min_g_s_per_cell", "aux_min_pct", "T_peak_min_flow_C"):
+        table[col] = np.nan
+    todo = {}
+    for p in picks.values():
+        i = p.name
+        if i in todo or not table.at[i, "flow_g_s_per_cell"] > 0 or not table.at[i, "robust"]:
+            continue
+        f = float(table.at[i, "flow_g_s_per_cell"])
+        todo[i] = {"lo": f * FLOW_FLOOR, "hi": f, "best": None, "step": -1}
+    while todo:
+        asks = []
+        for i, st in todo.items():
+            f = st["lo"] if st["step"] < 0 else math.sqrt(st["lo"] * st["hi"])
+            st["f"] = float(f"{f:.4g}")
+            asks.append(design_of_row(table.loc[i], st["f"]))
+        rows = probe(asks)
+        for (i, st), r in zip(list(todo.items()), rows):
+            if r["feasible"]:
+                st["hi"], st["best"] = st["f"], r
+            else:
+                st["lo"] = st["f"]
+            st["step"] += 1
+            # Passing at the floor ends the search: the least flow is the floor or less.
+            if (st["step"] == 0 and r["feasible"]) or st["step"] >= FLOW_STEPS:
+                best = st["best"]
+                table.at[i, "flow_min_g_s_per_cell"] = st["hi"]
+                if best is not None:
+                    table.at[i, "aux_min_pct"] = best["aux_energy_pct"]
+                    table.at[i, "T_peak_min_flow_C"] = best["T_peak_C"]
+                else:  # only the pick's own flow passed: its worst-case re-check
+                    table.at[i, "aux_min_pct"] = table.at[i, "aux_energy_pct"]
+                    table.at[i, "T_peak_min_flow_C"] = table.at[i, "T_peak_worst_C"]
+                del todo[i]
 
 
 __all__ = [
@@ -619,7 +691,9 @@ __all__ = [
     "ModuleStudy",
     "ModuleStudyResult",
     "Resolution",
+    "design_of_row",
     "evaluate_module_design",
+    "least_flows",
     "module_study_result",
     "recheck_args",
     "run_module_study",

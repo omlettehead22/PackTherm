@@ -1,8 +1,8 @@
 {
  "packtherm_results": 1,
- "packtherm_version": "0.7.2",
- "created": "2026-12-02T14:20:49+00:00",
- "elapsed_s": 167.72,
+ "packtherm_version": "0.7.4",
+ "created": "2026-12-03T17:24:03+00:00",
+ "elapsed_s": 339.07,
  "study": {
   "packtherm_study": 1,
   "name": "CALB stack, 35 degC road trip",
@@ -83,7 +83,7 @@
   "feasible": 15,
   "on_front": 3,
   "T_limit_C": 45.0,
-  "text": "CALB L148N58A, 130 km/h 90%\u219210%, then 1C charge to 80% (95s4p), ambient 35 degC\nLimits: T_peak <= 45 degC, in-cell dT <= 5 degC, ready again within 180 min\n22 designs, 15 feasible, 3 on the trade-off front\nWARNING: Charge 1.00C: the fitted model's charge was tested up to 0.71C\nWARNING: The cell reaches 45 degC, warmer than its fitted model's warmest test (43 degC): the result rests on its fitted temperature laws, not on tests.\nWARNING: The cell reaches 49 degC, warmer than its fitted model's warmest test (43 degC): the result rests on its fitted temperature laws, not on tests.\nWARNING: The cell reaches 54 degC, warmer than its fitted model's warmest test (43 degC): the result rests on its fitted temperature laws, not on tests.\nWARNING: this is extrapolation.\nNOTE: CALB L148N58A holds 10.8 times an LG M50's energy, so the default air flows are scaled to it: 1.6, 3.2, 6.5 g/s per cell.\nNOTE: CALB L148N58A holds 10.8 times an LG M50's energy, so the default coolant flows are scaled to it: 0.22, 0.54 g/s per cell.\nNOTE: bottom plates are solved in 2D (thickness x height). A chiller pulling a hot-soaked pack down through its base opens large top-to-bottom gradients while it does so.\nNOTE: liquid pump power covers the whole loop (51.2 mW/cell at most) and the radiator fan is charged at 3 % of the heat it rejects; chiller idle losses are not included.\nLightest       air 1.6 g/s, no filler: T_peak 41.1 degC, +1.4% mass, aux 0.43% of energy, recovery 28 min, 57% capacity after 8 yr\nLowest energy  bottom 0.22 g/s, RT42: T_peak 42.4 degC, +8.6% mass, aux 0.05% of energy, recovery 98 min, 57% capacity after 8 yr\nBalanced       bottom 0.54 g/s, no filler: T_peak 43.0 degC, +5.7% mass, aux 0.11% of energy, recovery 43 min, 57% capacity after 8 yr\nNot picked     bottom 0.22 g/s, no filler: +5.7% mass, aux 0.05%, but fails (hot) at worst-case R0 = 2 mOhm (peak 47.0 degC)\nNot picked     bottom 0.22 g/s, FOAM: +6.7% mass, aux 0.05%, but fails (hot) at worst-case R0 = 2 mOhm (peak 47.0 degC)\nNot picked     fins 0.22 g/s, no filler: +13.7% mass, aux 0.05%, but fails (hot) at worst-case R0 = 2 mOhm (peak 46.3 degC)"
+  "text": "CALB L148N58A, 130 km/h 90%\u219210%, then 1C charge to 80% (95s4p), ambient 35 degC\nLimits: T_peak <= 45 degC, in-cell dT <= 5 degC, ready again within 180 min\n22 designs, 15 feasible, 3 on the trade-off front\nWARNING: Charge 1.00C: the fitted model's charge was tested up to 0.71C\nWARNING: The cell reaches 45 degC, warmer than its fitted model's warmest test (43 degC): the result rests on its fitted temperature laws, not on tests.\nWARNING: The cell reaches 49 degC, warmer than its fitted model's warmest test (43 degC): the result rests on its fitted temperature laws, not on tests.\nWARNING: The cell reaches 54 degC, warmer than its fitted model's warmest test (43 degC): the result rests on its fitted temperature laws, not on tests.\nWARNING: this is extrapolation.\nNOTE: CALB L148N58A holds 10.8 times an LG M50's energy, so the default air flows are scaled to it: 1.6, 3.2, 6.5 g/s per cell.\nNOTE: CALB L148N58A holds 10.8 times an LG M50's energy, so the default coolant flows are scaled to it: 0.22, 0.54 g/s per cell.\nNOTE: bottom plates are solved in 2D (thickness x height). A chiller pulling a hot-soaked pack down through its base opens large top-to-bottom gradients while it does so.\nNOTE: liquid pump power covers the whole loop (51.2 mW/cell at most) and the radiator fan is charged at 3 % of the heat it rejects; chiller idle losses are not included.\nLightest       air 1.6 g/s, no filler: T_peak 41.1 degC, +1.4% mass, aux 0.43% of energy, recovery 28 min, 57% capacity after 8 yr\n                 passes at worst case down to 0.808 g/s per cell (aux 0.09%, peak 44.9 degC)\nLowest energy  bottom 0.22 g/s, RT42: T_peak 42.4 degC, +8.6% mass, aux 0.05% of energy, recovery 98 min, 57% capacity after 8 yr\n                 passes at worst case down to 0.165 g/s per cell (aux 0.06%, peak 44.9 degC)\nBalanced       bottom 0.54 g/s, no filler: T_peak 43.0 degC, +5.7% mass, aux 0.11% of energy, recovery 43 min, 57% capacity after 8 yr\n                 passes at worst case down to 0.503 g/s per cell (aux 0.11%, peak 45.0 degC)\nNot picked     bottom 0.22 g/s, no filler: +5.7% mass, aux 0.05%, but fails (hot) at worst-case R0 = 2 mOhm (peak 47.0 degC)\nNot picked     bottom 0.22 g/s, FOAM: +6.7% mass, aux 0.05%, but fails (hot) at worst-case R0 = 2 mOhm (peak 47.0 degC)\nNot picked     fins 0.22 g/s, no filler: +13.7% mass, aux 0.05%, but fails (hot) at worst-case R0 = 2 mOhm (peak 46.3 degC)"
  },
  "labels": {
   "mass_axis": "Mass added per cell (filler + cooling hardware), % of cell mass",
@@ -144,6 +144,9 @@
    "mass_overhead_pct": 1.4079166306695463,
    "volume_overhead_pct": 7.501875468867203,
    "recovery_min": 27.533333333333335,
+   "charge_held_min": 0.0,
+   "charge_late_min": 0.0,
+   "charge_left_pct": 0.0,
    "T_limit_C": 45.0,
    "T_margin_C": 3.8793134714423445,
    "feasible": true,
@@ -159,7 +162,10 @@
    "R0_worst_mOhm": 2.0482614415621354,
    "T_peak_worst_C": 42.542372105871095,
    "worst_fail_reason": "",
-   "robust": true
+   "robust": true,
+   "flow_min_g_s_per_cell": 0.8077,
+   "aux_min_pct": 0.09038753510794946,
+   "T_peak_min_flow_C": 44.89705910079908
   },
   {
    "pick": "lowest_energy",
@@ -209,6 +215,9 @@
    "mass_overhead_pct": 8.626023426522668,
    "volume_overhead_pct": 7.501875468867203,
    "recovery_min": 98.46666666666667,
+   "charge_held_min": 0.0,
+   "charge_late_min": 0.0,
+   "charge_left_pct": 0.0,
    "T_limit_C": 45.0,
    "T_margin_C": 2.6334795686962593,
    "feasible": true,
@@ -224,7 +233,10 @@
    "R0_worst_mOhm": 2.0482614415621354,
    "T_peak_worst_C": 44.18298433484216,
    "worst_fail_reason": "",
-   "robust": true
+   "robust": true,
+   "flow_min_g_s_per_cell": 0.165,
+   "aux_min_pct": 0.06432843492317952,
+   "T_peak_min_flow_C": 44.907409861604435
   },
   {
    "pick": "balanced",
@@ -274,6 +286,9 @@
    "mass_overhead_pct": 5.710081793693305,
    "volume_overhead_pct": 7.501875468867203,
    "recovery_min": 43.0,
+   "charge_held_min": 0.0,
+   "charge_late_min": 0.0,
+   "charge_left_pct": 0.0,
    "T_limit_C": 45.0,
    "T_margin_C": 2.019825704899745,
    "feasible": true,
@@ -289,7 +304,10 @@
    "R0_worst_mOhm": 2.0482614415621354,
    "T_peak_worst_C": 44.8281326356194,
    "worst_fail_reason": "",
-   "robust": true
+   "robust": true,
+   "flow_min_g_s_per_cell": 0.5026,
+   "aux_min_pct": 0.11376218523877879,
+   "T_peak_min_flow_C": 44.97380194790446
   }
  ],
  "notes": [
@@ -391,6 +409,9 @@
    "mass_overhead_pct": 0.0,
    "volume_overhead_pct": 7.501875468867203,
    "recovery_min": null,
+   "charge_held_min": 0.0,
+   "charge_late_min": 0.0,
+   "charge_left_pct": 0.0,
    "T_limit_C": 45.0,
    "T_margin_C": -9.220083641418285,
    "feasible": false,
@@ -406,7 +427,10 @@
    "R0_worst_mOhm": null,
    "T_peak_worst_C": null,
    "worst_fail_reason": "",
-   "robust": false
+   "robust": false,
+   "flow_min_g_s_per_cell": null,
+   "aux_min_pct": null,
+   "T_peak_min_flow_C": null
   },
   {
    "design": "sealed (no cooling), RT42",
@@ -455,6 +479,9 @@
    "mass_overhead_pct": 2.9159416328293646,
    "volume_overhead_pct": 7.501875468867203,
    "recovery_min": null,
+   "charge_held_min": 0.0,
+   "charge_late_min": 0.0,
+   "charge_left_pct": 0.0,
    "T_limit_C": 45.0,
    "T_margin_C": -4.030534622100731,
    "feasible": false,
@@ -470,7 +497,10 @@
    "R0_worst_mOhm": null,
    "T_peak_worst_C": null,
    "worst_fail_reason": "",
-   "robust": false
+   "robust": false,
+   "flow_min_g_s_per_cell": null,
+   "aux_min_pct": null,
+   "T_peak_min_flow_C": null
   },
   {
    "design": "sealed (no cooling), FOAM",
@@ -519,6 +549,9 @@
    "mass_overhead_pct": 1.017188941684662,
    "volume_overhead_pct": 7.501875468867203,
    "recovery_min": null,
+   "charge_held_min": 0.0,
+   "charge_late_min": 0.0,
+   "charge_left_pct": 0.0,
    "T_limit_C": 45.0,
    "T_margin_C": -8.958863369214328,
    "feasible": false,
@@ -534,7 +567,10 @@
    "R0_worst_mOhm": null,
    "T_peak_worst_C": null,
    "worst_fail_reason": "",
-   "robust": false
+   "robust": false,
+   "flow_min_g_s_per_cell": null,
+   "aux_min_pct": null,
+   "T_peak_min_flow_C": null
   },
   {
    "design": "air 1.6 g/s, no filler",
@@ -583,6 +619,9 @@
    "mass_overhead_pct": 1.4079166306695463,
    "volume_overhead_pct": 7.501875468867203,
    "recovery_min": 27.533333333333335,
+   "charge_held_min": 0.0,
+   "charge_late_min": 0.0,
+   "charge_left_pct": 0.0,
    "T_limit_C": 45.0,
    "T_margin_C": 3.8793134714423445,
    "feasible": true,
@@ -598,7 +637,10 @@
    "R0_worst_mOhm": 2.0482614415621354,
    "T_peak_worst_C": 42.542372105871095,
    "worst_fail_reason": "",
-   "robust": true
+   "robust": true,
+   "flow_min_g_s_per_cell": 0.8077,
+   "aux_min_pct": 0.09038753510794946,
+   "T_peak_min_flow_C": 44.89705910079908
   },
   {
    "design": "air 3.2 g/s, no filler",
@@ -647,6 +689,9 @@
    "mass_overhead_pct": 1.4079166306695463,
    "volume_overhead_pct": 7.501875468867203,
    "recovery_min": 15.666666666666666,
+   "charge_held_min": 0.0,
+   "charge_late_min": 0.0,
+   "charge_left_pct": 0.0,
    "T_limit_C": 45.0,
    "T_margin_C": 5.3798918538637395,
    "feasible": true,
@@ -662,7 +707,10 @@
    "R0_worst_mOhm": null,
    "T_peak_worst_C": null,
    "worst_fail_reason": "",
-   "robust": true
+   "robust": true,
+   "flow_min_g_s_per_cell": null,
+   "aux_min_pct": null,
+   "T_peak_min_flow_C": null
   },
   {
    "design": "air 6.5 g/s, no filler",
@@ -711,6 +759,9 @@
    "mass_overhead_pct": 1.4079166306695463,
    "volume_overhead_pct": 7.501875468867203,
    "recovery_min": 10.2,
+   "charge_held_min": 0.0,
+   "charge_late_min": 0.0,
+   "charge_left_pct": 0.0,
    "T_limit_C": 45.0,
    "T_margin_C": 6.276853238429624,
    "feasible": true,
@@ -726,7 +777,10 @@
    "R0_worst_mOhm": null,
    "T_peak_worst_C": null,
    "worst_fail_reason": "",
-   "robust": true
+   "robust": true,
+   "flow_min_g_s_per_cell": null,
+   "aux_min_pct": null,
+   "T_peak_min_flow_C": null
   },
   {
    "design": "bottom 0.22 g/s, no filler",
@@ -775,6 +829,9 @@
    "mass_overhead_pct": 5.710081793693305,
    "volume_overhead_pct": 7.501875468867203,
    "recovery_min": 73.26666666666667,
+   "charge_held_min": 0.0,
+   "charge_late_min": 0.0,
+   "charge_left_pct": 0.0,
    "T_limit_C": 45.0,
    "T_margin_C": 0.1951944084197521,
    "feasible": true,
@@ -790,7 +847,10 @@
    "R0_worst_mOhm": 2.0482614415621354,
    "T_peak_worst_C": 47.042715084470956,
    "worst_fail_reason": "hot",
-   "robust": false
+   "robust": false,
+   "flow_min_g_s_per_cell": null,
+   "aux_min_pct": null,
+   "T_peak_min_flow_C": null
   },
   {
    "design": "bottom 0.22 g/s, RT42",
@@ -839,6 +899,9 @@
    "mass_overhead_pct": 8.626023426522668,
    "volume_overhead_pct": 7.501875468867203,
    "recovery_min": 98.46666666666667,
+   "charge_held_min": 0.0,
+   "charge_late_min": 0.0,
+   "charge_left_pct": 0.0,
    "T_limit_C": 45.0,
    "T_margin_C": 2.6334795686962593,
    "feasible": true,
@@ -854,7 +917,10 @@
    "R0_worst_mOhm": 2.0482614415621354,
    "T_peak_worst_C": 44.18298433484216,
    "worst_fail_reason": "",
-   "robust": true
+   "robust": true,
+   "flow_min_g_s_per_cell": 0.165,
+   "aux_min_pct": 0.06432843492317952,
+   "T_peak_min_flow_C": 44.907409861604435
   },
   {
    "design": "bottom 0.22 g/s, FOAM",
@@ -903,6 +969,9 @@
    "mass_overhead_pct": 6.727270735377966,
    "volume_overhead_pct": 7.501875468867203,
    "recovery_min": 74.3,
+   "charge_held_min": 0.0,
+   "charge_late_min": 0.0,
+   "charge_left_pct": 0.0,
    "T_limit_C": 45.0,
    "T_margin_C": 0.25777710038204305,
    "feasible": true,
@@ -918,7 +987,10 @@
    "R0_worst_mOhm": 2.0482614415621354,
    "T_peak_worst_C": 46.971799222611025,
    "worst_fail_reason": "hot",
-   "robust": false
+   "robust": false,
+   "flow_min_g_s_per_cell": null,
+   "aux_min_pct": null,
+   "T_peak_min_flow_C": null
   },
   {
    "design": "bottom 0.22 g/s, chiller 15 \u00b0C, no filler",
@@ -967,6 +1039,9 @@
    "mass_overhead_pct": 7.117998424362851,
    "volume_overhead_pct": 7.501875468867203,
    "recovery_min": 0.0,
+   "charge_held_min": 0.0,
+   "charge_late_min": 0.0,
+   "charge_left_pct": 0.0,
    "T_limit_C": 45.0,
    "T_margin_C": 9.992146776324603,
    "feasible": true,
@@ -982,7 +1057,10 @@
    "R0_worst_mOhm": null,
    "T_peak_worst_C": null,
    "worst_fail_reason": "",
-   "robust": true
+   "robust": true,
+   "flow_min_g_s_per_cell": null,
+   "aux_min_pct": null,
+   "T_peak_min_flow_C": null
   },
   {
    "design": "bottom 0.22 g/s, chiller 15 \u00b0C, RT42",
@@ -1031,6 +1109,9 @@
    "mass_overhead_pct": 10.033940057192217,
    "volume_overhead_pct": 7.501875468867203,
    "recovery_min": 0.0,
+   "charge_held_min": 0.0,
+   "charge_late_min": 0.0,
+   "charge_left_pct": 0.0,
    "T_limit_C": 45.0,
    "T_margin_C": 9.99202427028996,
    "feasible": true,
@@ -1046,7 +1127,10 @@
    "R0_worst_mOhm": null,
    "T_peak_worst_C": null,
    "worst_fail_reason": "",
-   "robust": true
+   "robust": true,
+   "flow_min_g_s_per_cell": null,
+   "aux_min_pct": null,
+   "T_peak_min_flow_C": null
   },
   {
    "design": "bottom 0.22 g/s, chiller 15 \u00b0C, FOAM",
@@ -1095,6 +1179,9 @@
    "mass_overhead_pct": 8.135187366047512,
    "volume_overhead_pct": 7.501875468867203,
    "recovery_min": 0.0,
+   "charge_held_min": 0.0,
+   "charge_late_min": 0.0,
+   "charge_left_pct": 0.0,
    "T_limit_C": 45.0,
    "T_margin_C": 9.992089110629763,
    "feasible": true,
@@ -1110,7 +1197,10 @@
    "R0_worst_mOhm": null,
    "T_peak_worst_C": null,
    "worst_fail_reason": "",
-   "robust": true
+   "robust": true,
+   "flow_min_g_s_per_cell": null,
+   "aux_min_pct": null,
+   "T_peak_min_flow_C": null
   },
   {
    "design": "bottom 0.54 g/s, no filler",
@@ -1159,6 +1249,9 @@
    "mass_overhead_pct": 5.710081793693305,
    "volume_overhead_pct": 7.501875468867203,
    "recovery_min": 43.0,
+   "charge_held_min": 0.0,
+   "charge_late_min": 0.0,
+   "charge_left_pct": 0.0,
    "T_limit_C": 45.0,
    "T_margin_C": 2.019825704899745,
    "feasible": true,
@@ -1174,7 +1267,10 @@
    "R0_worst_mOhm": 2.0482614415621354,
    "T_peak_worst_C": 44.8281326356194,
    "worst_fail_reason": "",
-   "robust": true
+   "robust": true,
+   "flow_min_g_s_per_cell": 0.5026,
+   "aux_min_pct": 0.11376218523877879,
+   "T_peak_min_flow_C": 44.97380194790446
   },
   {
    "design": "bottom 0.54 g/s, RT42",
@@ -1223,6 +1319,9 @@
    "mass_overhead_pct": 8.626023426522668,
    "volume_overhead_pct": 7.501875468867203,
    "recovery_min": 56.733333333333334,
+   "charge_held_min": 0.0,
+   "charge_late_min": 0.0,
+   "charge_left_pct": 0.0,
    "T_limit_C": 45.0,
    "T_margin_C": 3.6010886114224263,
    "feasible": true,
@@ -1238,7 +1337,10 @@
    "R0_worst_mOhm": null,
    "T_peak_worst_C": null,
    "worst_fail_reason": "",
-   "robust": true
+   "robust": true,
+   "flow_min_g_s_per_cell": null,
+   "aux_min_pct": null,
+   "T_peak_min_flow_C": null
   },
   {
    "design": "bottom 0.54 g/s, FOAM",
@@ -1287,6 +1389,9 @@
    "mass_overhead_pct": 6.727270735377966,
    "volume_overhead_pct": 7.501875468867203,
    "recovery_min": 43.63333333333333,
+   "charge_held_min": 0.0,
+   "charge_late_min": 0.0,
+   "charge_left_pct": 0.0,
    "T_limit_C": 45.0,
    "T_margin_C": 2.0607301070610333,
    "feasible": true,
@@ -1302,7 +1407,10 @@
    "R0_worst_mOhm": null,
    "T_peak_worst_C": null,
    "worst_fail_reason": "",
-   "robust": true
+   "robust": true,
+   "flow_min_g_s_per_cell": null,
+   "aux_min_pct": null,
+   "T_peak_min_flow_C": null
   },
   {
    "design": "bottom 0.54 g/s, chiller 15 \u00b0C, no filler",
@@ -1351,6 +1459,9 @@
    "mass_overhead_pct": 7.117998424362851,
    "volume_overhead_pct": 7.501875468867203,
    "recovery_min": 0.0,
+   "charge_held_min": 0.0,
+   "charge_late_min": 0.0,
+   "charge_left_pct": 0.0,
    "T_limit_C": 45.0,
    "T_margin_C": 9.9931634444402,
    "feasible": false,
@@ -1366,7 +1477,10 @@
    "R0_worst_mOhm": null,
    "T_peak_worst_C": null,
    "worst_fail_reason": "",
-   "robust": false
+   "robust": false,
+   "flow_min_g_s_per_cell": null,
+   "aux_min_pct": null,
+   "T_peak_min_flow_C": null
   },
   {
    "design": "bottom 0.54 g/s, chiller 15 \u00b0C, RT42",
@@ -1415,6 +1529,9 @@
    "mass_overhead_pct": 10.033940057192217,
    "volume_overhead_pct": 7.501875468867203,
    "recovery_min": 0.0,
+   "charge_held_min": 0.0,
+   "charge_late_min": 0.0,
+   "charge_left_pct": 0.0,
    "T_limit_C": 45.0,
    "T_margin_C": 9.993060476085532,
    "feasible": false,
@@ -1430,7 +1547,10 @@
    "R0_worst_mOhm": null,
    "T_peak_worst_C": null,
    "worst_fail_reason": "",
-   "robust": false
+   "robust": false,
+   "flow_min_g_s_per_cell": null,
+   "aux_min_pct": null,
+   "T_peak_min_flow_C": null
   },
   {
    "design": "bottom 0.54 g/s, chiller 15 \u00b0C, FOAM",
@@ -1479,6 +1599,9 @@
    "mass_overhead_pct": 8.135187366047512,
    "volume_overhead_pct": 7.501875468867203,
    "recovery_min": 0.0,
+   "charge_held_min": 0.0,
+   "charge_late_min": 0.0,
+   "charge_left_pct": 0.0,
    "T_limit_C": 45.0,
    "T_margin_C": 9.993131224930096,
    "feasible": false,
@@ -1494,7 +1617,10 @@
    "R0_worst_mOhm": null,
    "T_peak_worst_C": null,
    "worst_fail_reason": "",
-   "robust": false
+   "robust": false,
+   "flow_min_g_s_per_cell": null,
+   "aux_min_pct": null,
+   "T_peak_min_flow_C": null
   },
   {
    "design": "fins 0.22 g/s, no filler",
@@ -1543,6 +1669,9 @@
    "mass_overhead_pct": 13.678061836889848,
    "volume_overhead_pct": 7.501875468867203,
    "recovery_min": 73.16666666666667,
+   "charge_held_min": 0.0,
+   "charge_late_min": 0.0,
+   "charge_left_pct": 0.0,
    "T_limit_C": 45.0,
    "T_margin_C": 0.7948833742681245,
    "feasible": true,
@@ -1558,7 +1687,10 @@
    "R0_worst_mOhm": 2.0482614415621354,
    "T_peak_worst_C": 46.334970464053754,
    "worst_fail_reason": "hot",
-   "robust": false
+   "robust": false,
+   "flow_min_g_s_per_cell": null,
+   "aux_min_pct": null,
+   "T_peak_min_flow_C": null
   },
   {
    "design": "fins 0.22 g/s, chiller 15 \u00b0C, no filler",
@@ -1607,6 +1739,9 @@
    "mass_overhead_pct": 15.085978467559395,
    "volume_overhead_pct": 7.501875468867203,
    "recovery_min": 0.0,
+   "charge_held_min": 0.0,
+   "charge_late_min": 0.0,
+   "charge_left_pct": 0.0,
    "T_limit_C": 45.0,
    "T_margin_C": 9.992396994208377,
    "feasible": true,
@@ -1622,7 +1757,10 @@
    "R0_worst_mOhm": null,
    "T_peak_worst_C": null,
    "worst_fail_reason": "",
-   "robust": true
+   "robust": true,
+   "flow_min_g_s_per_cell": null,
+   "aux_min_pct": null,
+   "T_peak_min_flow_C": null
   },
   {
    "design": "fins 0.54 g/s, no filler",
@@ -1671,6 +1809,9 @@
    "mass_overhead_pct": 13.678061836889848,
    "volume_overhead_pct": 7.501875468867203,
    "recovery_min": 41.13333333333333,
+   "charge_held_min": 0.0,
+   "charge_late_min": 0.0,
+   "charge_left_pct": 0.0,
    "T_limit_C": 45.0,
    "T_margin_C": 2.6341771193216346,
    "feasible": true,
@@ -1686,7 +1827,10 @@
    "R0_worst_mOhm": null,
    "T_peak_worst_C": null,
    "worst_fail_reason": "",
-   "robust": true
+   "robust": true,
+   "flow_min_g_s_per_cell": null,
+   "aux_min_pct": null,
+   "T_peak_min_flow_C": null
   },
   {
    "design": "fins 0.54 g/s, chiller 15 \u00b0C, no filler",
@@ -1735,6 +1879,9 @@
    "mass_overhead_pct": 15.085978467559395,
    "volume_overhead_pct": 7.501875468867203,
    "recovery_min": 0.0,
+   "charge_held_min": 0.0,
+   "charge_late_min": 0.0,
+   "charge_left_pct": 0.0,
    "T_limit_C": 45.0,
    "T_margin_C": 9.99337954984054,
    "feasible": false,
@@ -1750,7 +1897,10 @@
    "R0_worst_mOhm": null,
    "T_peak_worst_C": null,
    "worst_fail_reason": "",
-   "robust": false
+   "robust": false,
+   "flow_min_g_s_per_cell": null,
+   "aux_min_pct": null,
+   "T_peak_min_flow_C": null
   }
  ]
 }

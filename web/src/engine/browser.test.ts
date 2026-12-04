@@ -18,11 +18,12 @@ class FakeWorker {
     if (fn === "init") value = "0.5.6";
     else if (fn === "check_study") value = JSON.stringify({ ok: true, designs: 5, mode: "fast", within_limits: true, problems: [] });
     else if (fn === "evaluate") value = `row${args[1]}${args[2] ? "-worst" : ""}`;
+    else if (fn === "evaluate_design") value = `probe-${String(args[1])}`;
     else if (fn === "finish") {
       const rechecks = JSON.parse(String(args[2])) as Record<string, string>;
       value = Object.keys(rechecks).length
         ? JSON.stringify({ ok: true, results: { rows: JSON.parse(String(args[1])), rechecks } })
-        : JSON.stringify({ ok: true, need: [3, 1] });
+        : JSON.stringify({ ok: true, need: [3, 1, "flow:{}"] });
     } else value = JSON.stringify({ ok: false, error: "unknown", errors: [] });
     setTimeout(() => this.onmessage?.({ data: { id, ok: true, value } } as MessageEvent), 1);
   }
@@ -57,12 +58,12 @@ describe("the in-browser engine", () => {
       new AbortController().signal,
     )) as unknown as { rows: string[]; rechecks: Record<string, string> };
     expect(out.rows).toEqual(["row0", "row1", "row2", "row3", "row4"]); // in design order
-    expect(out.rechecks).toEqual({ "3": "row3-worst", "1": "row1-worst" });
+    expect(out.rechecks).toEqual({ "3": "row3-worst", "1": "row1-worst", "flow:{}": "probe-flow:{}" });
     const evaluated = calls.filter((c) => c.fn === "evaluate" && c.args[2] === false);
     expect(new Set(evaluated.map((c) => c.worker)).size).toBe(3); // all three workers took designs
     expect(seen[0]).toBe("loading");
     expect(seen).toContain("designs 5/5");
-    expect(seen).toContain("re-check 2/2");
+    expect(seen).toContain("re-check 3/3");
   });
 
   it("turns a Python-side error into a message with its field errors", async () => {

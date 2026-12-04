@@ -9,11 +9,13 @@ A study runs in steps that JavaScript schedules across the workers:
 1. ``check_study(doc)``: validate it and count its designs.
 2. ``evaluate(doc, i)`` for each design, in any worker, in any order.
 3. ``finish(doc, rows, rechecks, elapsed_s)`` with every design's row. It
-   either returns the results document, or asks for designs to be re-checked
-   at worst-case resistance (``{"need": [i, ...]}``); JavaScript runs
-   ``evaluate(doc, i, worst=True)`` for those and calls ``finish`` again with
-   the re-checks added. The answer is the same as run_module_study's, since
-   both end in module_study_result.
+   either returns the results document, or asks for more runs at worst-case
+   resistance (``{"need": [...]}``): a number is a design to re-check, run
+   with ``evaluate(doc, i, worst=True)``; a text is a design at another flow,
+   for the least flow a pick passes at (v0.7.5), run with
+   ``evaluate_design(doc, key)``. JavaScript adds each answer to ``rechecks``
+   under its number or text and calls ``finish`` again. The answer is the
+   same as run_module_study's, since both end in module_study_result.
 
 Rows cross between workers as JSON text written by Python's json module,
 which round-trips floats exactly (NaN included), so the results document is
@@ -126,9 +128,26 @@ def evaluate(doc_json: str, i: int, worst: bool = False) -> str:
     return _dump(_eval_args(args))
 
 
+def _design_key(d) -> str:
+    """A design at another flow as text: the key JavaScript files its row under."""
+    return "flow:" + json.dumps(
+        {"topology": d.topology, "flow_g_s": d.flow_g_s, "inlet_C": d.inlet_C, "filler": d.filler, "gap_mm": d.gap_mm},
+        sort_keys=True,
+    )
+
+
+def evaluate_design(doc_json: str, key: str) -> str:
+    """A design at another flow (a key from finish's "need"), at worst-case resistance (v0.7.5)."""
+    from .module_design import ModuleDesign, _eval_args, recheck_args
+
+    _spec, study, _designs = _build(doc_json)
+    d = ModuleDesign(**json.loads(key.removeprefix("flow:")))
+    return _dump(_eval_args(recheck_args(study, d)))
+
+
 class _NeedRecheck(Exception):
     def __init__(self, idx):
-        self.idx = [int(i) for i in idx]
+        self.idx = [i if isinstance(i, str) else int(i) for i in idx]
 
 
 def finish(doc_json: str, rows_json, rechecks_json, elapsed_s: float) -> str:
@@ -149,7 +168,9 @@ def finish(doc_json: str, rows_json, rechecks_json, elapsed_s: float) -> str:
     if len(rows_json) != len(designs):
         return _error(f"expected {len(designs)} designs, got {len(rows_json)}")
     rows = [json.loads(r) for r in rows_json]
-    done = {int(k): json.loads(v) for k, v in dict(rechecks_json).items()}
+    got = dict(rechecks_json)
+    done = {int(k): json.loads(v) for k, v in got.items() if not str(k).startswith("flow:")}
+    probed = {k: json.loads(v) for k, v in got.items() if str(k).startswith("flow:")}
 
     def recheck(idx):
         missing = [i for i in idx if int(i) not in done]
@@ -157,12 +178,19 @@ def finish(doc_json: str, rows_json, rechecks_json, elapsed_s: float) -> str:
             raise _NeedRecheck(missing)
         return [done[int(i)] for i in idx]
 
+    def probe(ds):
+        keys = [_design_key(d) for d in ds]
+        missing = [k for k in keys if k not in probed]
+        if missing:
+            raise _NeedRecheck(missing)
+        return [probed[k] for k in keys]
+
     try:
-        result = module_study_result(study, rows, recheck)
+        result = module_study_result(study, rows, recheck, probe=probe)
     except _NeedRecheck as e:
         return _dump({"ok": True, "need": e.idx})
     doc = StudyRun(spec, study, result, float(elapsed_s)).to_json()
     return json.dumps({"ok": True, "results": doc}, allow_nan=False, default=_plain)
 
 
-__all__ = ["check_cell", "check_study", "evaluate", "finish", "library", "version"]
+__all__ = ["check_cell", "check_study", "evaluate", "evaluate_design", "finish", "library", "version"]
