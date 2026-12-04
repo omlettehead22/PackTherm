@@ -10,6 +10,7 @@ Your own prismatic and pouch cells from a datasheet. Details in [docs/STUDY_FILE
 - **New: how good the lumped model is on flat cells** (`validation/check_flat_lumped.py`, never tuned on them): against the three fitted flat circuits, its heat is 0.85–1.11 of theirs at 25 °C. Colder, the default rise is too gentle for the Turnigy and the LFP (down to 0.21 and 0.29); from a 0 °C resistance the LFP is 0.93–1.21 and the CALB 0.64–1.04, while the Turnigy stays low at −10 °C (0.32).
 - **New: an example**, the EVE LF280K (280 Ah LFP) from its datasheet (`docs/examples/user_cell_eve_lf280k.yaml`, also on the site). ASSUMPTION: its DC resistance, as the sheet gives only the 1 kHz AC impedance, and its charge rate from 45 to 55 °C.
 - **Changed: the site's cell form** puts a flat cell's sizes first, drops the sizes its shape doesn't take, and has a table for the charge map. `packtherm cells` shows a flat cell's sizes, its conductivities across and along its layers, and the charge map in words. Worst-case resistances print to three figures (a big cell's 0.72 mΩ printed as 1).
+- **Fixed: the API server answered every request with an error** when installed fresh: opentelemetry-api 1.46 (released this week) breaks FastAPI 0.165's telemetry. The `api` and `dev` extras now take opentelemetry-api below 1.46; the Docker image builds and serves again.
 - **Tests:** `tests/test_user_flat_cells.py` (the CALB from its datasheet, the LF280K, the checks, the cold resistance, a study with your own flat cell), the site's cell document.
 
 ## 0.7.5
