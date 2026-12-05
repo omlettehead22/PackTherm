@@ -63,6 +63,17 @@ def _thesis(args) -> None:
         print(f"Wrote {args.out}")
 
 
+def _band(lo: float, hi: float) -> str:
+    """A charge-map band's temperatures in words (v0.8.0)."""
+    if math.isinf(lo) and math.isinf(hi):
+        return "at any temperature"
+    if math.isinf(lo):
+        return f"up to {hi:g} degC"
+    if math.isinf(hi):
+        return f"from {lo:g} degC"
+    return f"from {lo:g} to {hi:g} degC"
+
+
 def _cell_file(path: str) -> None:
     """Show a user-defined cell as PackTherm understands it."""
     from .user_cells import ENTROPIC, cell_from_spec, read_cell_file, validate_cell
@@ -74,7 +85,14 @@ def _cell_file(path: str) -> None:
         ("model", c.model_label),
         (
             "format",
-            f"{spec['format']} ({c.diameter * 1e3:g} x {c.height * 1e3:g} mm)" if spec["format"] else c.form_factor,
+            (
+                f"{spec['format']} ({c.thickness * 1e3:g} x {c.width * 1e3:g} x {c.height * 1e3:g} mm, thickness x "
+                f"width x height; {c.tab_share:.0%} of the resistance in the tabs)"
+            )
+            if c.is_flat
+            else f"{spec['format']} ({c.diameter * 1e3:g} x {c.height * 1e3:g} mm)"
+            if spec["format"]
+            else c.form_factor,
         ),
         (
             "chemistry",
@@ -97,7 +115,23 @@ def _cell_file(path: str) -> None:
                 f"(activation energy {c.Ea_R / 1e3:g} kJ/mol)"
             ),
         ),
-        ("thermal", f"cp {c.cp:.0f} J/kgK, k radial {c.k_radial:.2f}, axial {c.k_axial:.1f} W/mK"),
+        (
+            "thermal",
+            f"cp {c.cp:.0f} J/kgK, k "
+            + ("through the thickness" if c.is_flat else "radial")
+            + f" {c.k_radial:.2f}, "
+            + ("along the layers" if c.is_flat else "axial")
+            + f" {c.k_axial:.1f} W/mK",
+        ),
+        (
+            "charge map",
+            "none (charges at any temperature)"
+            if c.charge_bands is None
+            else ", ".join(
+                f"{'any rate' if r is None else f'{r:g}C'} " + _band(lo, hi) for lo, hi, r in c.charge_bands
+            )
+            + ("" if c.charge_map is not None else " (from the charging temperatures)"),
+        ),
         (
             "limits",
             ", ".join(

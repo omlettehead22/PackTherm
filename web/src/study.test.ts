@@ -49,9 +49,21 @@ describe("study documents", () => {
   it("writes a user-defined cell inline, without empty keys", () => {
     const f = initialForm(s);
     f.cellSource = "own";
-    f.ownCell = { ...f.ownCell, ...(cells[1].cell as Record<string, Json>) };
+    f.ownCell = { ...f.ownCell, ...(cells[1].cell as unknown as Record<string, Json>) };
     expect(studyFromForm(f, s).cell).toEqual(cells[1].cell);
     expect(ownCellDoc({ ...f.ownCell, source: null }, s)).not.toHaveProperty("source");
+  });
+
+  it("writes a flat cell with its own sizes only (v0.8.0)", () => {
+    const f = initialForm(s);
+    f.cellSource = "own";
+    f.ownCell = { ...f.ownCell, diameter_mm: 21, ...(cells[2].cell as unknown as Record<string, Json>) };
+    const doc = ownCellDoc(f.ownCell, s);
+    expect(doc).toEqual(cells[2].cell); // the example file, charge map and all
+    expect(doc).not.toHaveProperty("diameter_mm"); // a can's size, left from before, is dropped
+    const can = ownCellDoc({ ...f.ownCell, format: "21700", diameter_mm: null }, s);
+    expect(can).not.toHaveProperty("thickness_mm");
+    expect(can).not.toHaveProperty("width_mm");
   });
 });
 
