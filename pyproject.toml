@@ -11,12 +11,12 @@ requires-python = ">=3.10"
 dependencies = ["numpy>=1.24", "scipy>=1.10", "pandas>=2.0", "matplotlib>=3.7", "pyyaml>=6.0", "ht>=1.0", "fluids>=1.0"]
 
 [project.optional-dependencies]
-api = ["fastapi>=0.110", "uvicorn>=0.29", "opentelemetry-api<1.46"]  # 1.46 breaks FastAPI 0.165's telemetry (every request 500s)
+api = ["fastapi>=0.110", "uvicorn>=0.29", "opentelemetry-api!=1.46.0"]  # 1.46.0 broke FastAPI 0.165.1 (every request 500s); fixed in 1.46.1
 search = ["pymoo>=0.6.1"]  # v0.6.14: design search (packtherm.search)
 sensitivity = ["SALib>=1.5"]  # v0.6.15: which inputs matter most (packtherm.sensitivity); needs numpy 2
 bpx = ["bpx>=1.1"]  # v0.6.16: read BPX cell files (packtherm.bpx)
 bpx-fit = ["bpx>=1.1", "pybamm>=26.3"]  # v0.6.16: derive a BPX cell's circuit in PyBaMM (packtherm.bpx_fit)
-dev = ["pytest>=7", "ruff>=0.4", "fastapi>=0.110", "uvicorn>=0.29", "opentelemetry-api<1.46", "httpx2>=2.0", "pymoo>=0.6.1", "SALib>=1.5", "bpx>=1.1", "pybamm>=26.3"]
+dev = ["pytest>=7", "ruff>=0.4", "fastapi>=0.110", "uvicorn>=0.29", "opentelemetry-api!=1.46.0", "httpx2>=2.0", "pymoo>=0.6.1", "SALib>=1.5", "bpx>=1.1", "pybamm>=26.3"]
 
 [project.urls]
 Repository = "https://github.com/omlettehead22/packtherm"
