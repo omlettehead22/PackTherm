@@ -177,3 +177,22 @@ def test_tab_sweep_table_matches_its_results():
             assert _num(col) == pytest.approx(r["T_peak_C"], abs=0.051), (cells[0], c_rate, share)
         checked += 1
     assert checked == 6
+
+
+def test_storage_example_matches_its_study():
+    """docs/STORAGE.md (v0.8.1): the LFP peak-shaving table against the committed results."""
+    text = (ROOT / "docs" / "STORAGE.md").read_text(encoding="utf-8")
+    m = re.search(r"\(examples/storage/(module_\S+_results\.json)\)", text)
+    rows = {r["design"]: r for r in json.loads((EX / "storage" / m.group(1)).read_text(encoding="utf-8"))["designs"]}
+    checked = 0
+    for line in text.splitlines():
+        cells = [c.strip() for c in line.strip("|").split("|")]
+        if not line.startswith("| ") or cells[0] not in rows:
+            continue
+        r = rows[cells[0]]
+        assert _num(cells[1]) == pytest.approx(r["T_peak_C"], abs=0.051), cells[0]
+        assert _num(cells[4]) == pytest.approx(r["mass_overhead_pct"], abs=0.051), cells[0]
+        assert _num(cells[6]) == pytest.approx(r["capacity_after_pct"], abs=0.051), cells[0]
+        assert cells[-1].startswith("yes") == bool(r["feasible"]), cells[0]
+        checked += 1
+    assert checked == len(rows)

@@ -44,7 +44,10 @@
     ]
    ],
    "name": "three peaks 1C",
-   "rest_h": 3.0
+   "rest_h": 3.0,
+   "cycle": "A",
+   "days": 3,
+   "cycles_per_day": 1
   },
   "requirements": {
    "T_max_C": null,
