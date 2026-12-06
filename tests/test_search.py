@@ -146,3 +146,10 @@ def test_search_is_refused_where_it_cannot_run():
     doc = {"packtherm_study": 1, "cell": "M50", "duty": {"type": "constant", "c_rate": 1.0}, "search": {}}
     out = json.loads(browser.check_study(json.dumps(doc)))
     assert not out["ok"] and "command line" in out["error"]
+
+
+def test_file_stem_keeps_the_sign_of_the_ambient():
+    """v0.8.2: -5 and 5 degC studies get different names."""
+    base = {"packtherm_study": 1, "cell": "M50", "duty": {"type": "wltc"}}
+    cold, warm = (file_stem(validate({**base, "ambient_C": a})) for a in (-5, 5))
+    assert cold.endswith("_m5c") and warm.endswith("_5c")

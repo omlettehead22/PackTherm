@@ -11,7 +11,7 @@ export const BRIEFS = {
   examples: {
     line: "Not sure where to start? Pick an example: it fills in every section below, and you can change anything.",
     more: [
-      "The examples are the studies in PackTherm's README, all with the LG M50, a 21700 cylindrical cell with an NMC 811 cathode: a motorway trip in the heat with a rapid charge, a steady 1.5C discharge, and city driving (WLTC).",
+      "Most examples use the LG M50, a 21700 cylindrical cell with an NMC 811 cathode: a motorway trip in the heat with a rapid charge, a steady 1.5C discharge, city driving (WLTC), and four questions about phase-change material. The last is a stack of prismatic cells.",
       "A good way to learn what moves the answer: run an example, then change one thing (the ambient temperature, the duty or a limit) and run it again.",
     ],
   },
@@ -48,7 +48,7 @@ export const BRIEFS = {
     more: [
       "Cooling: none (sealed), forced air past the cells, a cold plate under them, or a ribbon tube wrapped along their sides with coolant inside. Flows are per cell. A chiller can cool the coolant below ambient, at the cost of its electricity.",
       "Flat cells (pouch and prismatic) stand face to face in a stack. They can't take a ribbon; instead, fin plates can sit between them: thin aluminium sheets bonded to the cells' faces that carry heat down to a cold plate. Forced air runs through the gaps between their faces.",
-      "Packing sets how cans are laid out: hex packs them tighter than square. What fills the gaps between the cells, and how wide they are, is set in the next section.",
+      "Packing sets how cylindrical cells are laid out: hex packs them tighter than square. What fills the gaps between the cells, and how wide they are, is set in the next section.",
     ],
   },
   pcm: {

@@ -73,7 +73,7 @@ def test_braking_is_limited_but_not_owed():
     T = -5.0 + 273.15  # below the M50's charging range: braking is not allowed
     for regen, owed in ((False, True), (True, False)):
         duty = DutyCycle("cold drive", steps=steps, soc0=0.9, soc_limits=(0.1, 1.0), regen=regen)
-        res, load = simulate_cell(
+        _, load = simulate_cell(
             m50, duty.profile(m50), duty.event_duration() + 600, 10.0, T,
             pcm_thickness=0.0, soc0=0.9, soc_limits=(0.1, 1.0), T_initial=T, charger=True, regen=regen,
         )  # fmt: skip
@@ -81,6 +81,7 @@ def test_braking_is_limited_but_not_owed():
         assert a["current_A"].min() >= 0.0  # held back either way
         assert load.charge_held_s == pytest.approx(30.0, abs=1.0)
         assert (load.charge_owed_As > 0) is owed
+        assert ("braking" in " ".join(charge_map_notes(m50, load))) is regen
     # A WLTC is braking, a road trip's charge is a charge.
     from packtherm.ev import Pack, Vehicle, road_trip_duty, wltc_duty
 

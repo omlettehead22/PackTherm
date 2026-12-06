@@ -401,6 +401,13 @@ def charge_map_notes(cell: Cell, load) -> list[str]:
     if s["charge_held_min"] <= 0.0:
         return []
     which = "its datasheet's charge map" if cell.charge_map is not None else "its charging temperatures"
+    if getattr(load, "regen", False):  # v0.8.2: a drive cycle's braking
+        return [
+            (
+                f"The charger held the braking current back for {s['charge_held_min']:.0f} min ({which}, at the "
+                "cell's mean temperature): the friction brakes take the rest."
+            )
+        ]
     out = [
         (
             f"The charger held the current back for {s['charge_held_min']:.0f} min ({which}, at the cell's mean "

@@ -65,6 +65,7 @@ How PackTherm grew from an MSc thesis model to a module design tool. Results on 
 | **v0.7.5** | The least flow each pick passes at worst case (a bisection in log flow), on the CLI, the API and the site: the M50 road trip's air pick passes at 0.17 g/s of its 0.3 |
 | **v0.8.0** | Your own prismatic and pouch cells from a datasheet (charge map, cold resistance); the lumped model within 0.85–1.11 of the fitted flat circuits' heat at 25 °C |
 | **v0.8.1** | Storage duties: peak shaving after the DOE protocol and daily cycling; the 280 Ah LFP needs little cooling at 30 °C, but sealed it overheats over three days and can't recharge |
+| **v0.8.2** | Audit of v0.7.0–v0.8.1: braking on a cold drive no longer counts as charge owed, the single-cell advisor weighs PCM on flat cells right, results below freezing get their own names |
 | **v0.6.13** | Battery life from NREL's BLAST-Lite ageing models: capacity left after 8 years of the duty once a day, parked at the ambient between; road trip at 35 °C 46–52 % sealed, 55–57 % for the cooled designs that pass |
 
 ## v0.3.1: single-cell design advisor

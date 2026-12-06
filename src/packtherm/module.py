@@ -562,7 +562,7 @@ class Module:
 
             object.__setattr__(self, "cooling", _replace(self.cooling, gap_mm=self.layout.gap_mm))
         if isinstance(self.cooling, AirFlow) and self.filler is not None:
-            raise ValueError("Forced air needs open gaps between the cans: use no filler (filler=None).")
+            raise ValueError("Forced air needs open gaps between the cells: use no filler (filler=None).")
         if isinstance(self.cooling, SideRibbon) and self.layout.gap_mm < self.cooling.min_gap_mm:
             raise ValueError(
                 f"A side ribbon needs at least {self.cooling.min_gap_mm:g} mm between cans "

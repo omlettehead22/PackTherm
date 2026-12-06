@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.8.2
+
+An audit of everything since v0.7.0, with fixes for what it found.
+
+- **Fixed: braking on a cold drive could fail a design as "not charged".** On a WLTC the negative current is braking. The charger (v0.7.4) held it back below the cell's charging range, as it should, but then counted it as charge owed: on an M50 at −5 °C every design failed with 1.06 % of the capacity "not charged", and on the 280 Ah LFP at 5 °C the charger "made up" the held-back braking by charging the cell at standstills during the drive. Braking is now held to the map and nothing is owed (the friction brakes take the rest); the note says the braking was held back. Road trips and storage duties charge as before. No committed result changes: none of the examples' drives brake outside a charging range.
+- **Fixed: the single-cell advisor's PCM and casing mass for flat cells** (`packtherm design --level cell` with a pouch or prismatic cell) was worked out as a cylinder of the cell's thickness, about a third of the real mass on the CALB; it now takes the layers on both large faces, as the model has them.
+- **Fixed: results of studies below freezing** were named like those at the same temperature above it (−5 and 5 °C both `_5c`); below freezing the name now says `_m5c`.
+- **Changed: the site's wording** no longer says PackTherm takes only cylindrical cells (its welcome, the footer, the examples' brief, "between the cells" for fillers and gaps).
+- **Checked, no change:** the full test suite, the site's tests and build, the example studies, a user flat cell on a storage duty, the least-flow search, the storage duties' daily timings and the docs' numbers.
+- **Tests:** the sleeve masses against the model's geometry, braking held back but not owed, the sign of the ambient in file names.
+
 ## 0.8.1
 
 Stationary storage duties, for the LFP cells first. Details in [docs/STORAGE.md](docs/STORAGE.md).

@@ -447,7 +447,7 @@ def _eval_args(args):
 @dataclass
 class ModuleStudyResult(StudyResult):
     mass_axis_label: ClassVar[str] = "Mass added per cell (filler + cooling hardware), % of cell mass"
-    filler_axis_label: ClassVar[str] = "Filler between the cans"
+    filler_axis_label: ClassVar[str] = "Filler between the cells"
     kind_names: ClassVar[dict[str, str]] = {"natural": "no cooling", "air": "forced air", "liquid": "liquid"}
     search: Any = None  # packtherm.search.SearchLog when the designs came from a search (v0.6.14)
 

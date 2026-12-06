@@ -28,7 +28,7 @@ interface Props {
 const FALLBACK_LABELS = {
   mass_axis: "Mass added per cell (filler + cooling hardware), % of cell mass",
   energy_axis: "Fan, pump and chiller energy, % of energy moved by the cell",
-  filler: "Filler between the cans",
+  filler: "Filler between the cells",
   kinds: { natural: "no cooling", air: "forced air", liquid: "liquid" } as Record<string, string>,
 };
 

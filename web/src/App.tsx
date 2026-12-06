@@ -164,7 +164,7 @@ export function App() {
       </main>
       <footer className="footer">
         <p>
-          PackTherm models cylindrical-cell modules; results are estimates with the labelled assumptions in each results
+          PackTherm models modules of cylindrical and flat cells; results are estimates with the labelled assumptions in each results
           file.{" "}
           {ENGINE === "browser" ? (
             "Studies run on your computer: nothing you enter is sent anywhere."
