@@ -11,6 +11,7 @@ Stationary storage duties, for the LFP cells first. Details in [docs/STORAGE.md]
 - **New: an example**, the fitted 280 Ah LFP peak shaving for three days at 30 °C (`docs/examples/storage/`): sealed, it reaches 63 °C over the days and its charge map then stops the recharge; any cooling keeps it under 38 °C (air at 1.6 g/s, or a cold plate at 0.27 g/s); what fails is being ready again within 3 hours, an EV limit stricter than peak shaving needs; a chiller leaves 87 % of the capacity after 8 years against 84 %.
 - **Changed:** the charger's note no longer says it made up the charge in 0 minutes when it didn't, and the charge left is no more than the SOC window has room for (a sealed stack held back over several days read 104 %).
 - **Not built in:** frequency regulation (a measured signal can be given as a `segments` duty). The example takes 1 h 45 min in normal mode (three days of 2D runs), so it is not offered on the site; the duties are.
+- **Changed: the committed example results** list the new duty keys at their defaults in the study they record, as a results file lists every duty key; nothing was rerun and no result changes.
 - **Tests:** `tests/test_storage.py` (each peak-shaving day, daily cycling, several days, study files and the flow scaling), the example's table against its results.
 
 ## 0.8.0
