@@ -166,6 +166,9 @@ class DutyCycle:
     # Rest simulated after the event to measure recovery (cool-down and PCM
     # re-solidification) before the next event.
     rest_after_s: float = 3 * 3600.0
+    # v0.8.2: a drive cycle's negative current is braking. The charge map limits it, but what it holds
+    # back is not owed: the friction brakes take it, and nothing is made up afterwards.
+    regen: bool = False
 
     @classmethod
     def constant(cls, c_rate: float, mode: str = "discharge", soc0: float | None = None, soc_limits=(0.0, 1.0), **kw):
@@ -200,7 +203,6 @@ class DutyCycle:
         return 3600.0 * window / self.c_rate * 1.05
 
 
-
 READY_K = 1.0  # within this of ambient, a cell is ready again
 READY_WARM_C = 25.0  # in a cooler ambient, warmth up to this is no harm (v0.6.8)
 
@@ -217,6 +219,7 @@ def ready_again(T_K, T_amb_K: float, T_peak_C: float, T_limit_C: float) -> np.nd
     excess = T_K - T_amb_K
     warm_ok = (T_K - 273.15 <= READY_WARM_C) & (excess <= max(T_limit_C - T_peak_C, 0.0))
     return (excess < READY_K) | warm_ok
+
 
 @dataclass(frozen=True)
 class Requirements:
@@ -274,14 +277,22 @@ def pcm_label(grade: str | None, mm: float) -> str:
 
 def _sleeve_masses(study: DesignStudy, grade: str | None, pcm_mm: float) -> tuple[float, float]:
     """PCM and casing mass per cell [kg]."""
-    r_c = study.cell.radius
+    cell = study.cell
+    r_c = cell.radius
     r_p = r_c + pcm_mm * 1e-3
     r_o = r_p + study.case_thickness_mm * 1e-3
-    L = study.cell.height
+    L = cell.height
     rho_pcm = PCM_LIBRARY[grade].rho if grade else 0.0
-    m_pcm = rho_pcm * math.pi * (r_p**2 - r_c**2) * L
-    m_case = study.case_density * math.pi * (r_o**2 - r_p**2) * L
-    return m_pcm, m_case
+    if cell.is_flat:  # layers on both large faces, as the model has them (v0.8.2: was a cylinder)
+
+        def shell(a: float, b: float) -> float:
+            return 2 * cell.width * L * (b - a)
+    else:
+
+        def shell(a: float, b: float) -> float:
+            return math.pi * (b**2 - a**2) * L
+
+    return rho_pcm * shell(r_c, r_p), study.case_density * shell(r_p, r_o)
 
 
 # ---------------------------------------------------------------------------
@@ -318,6 +329,7 @@ def evaluate_design(
         base=base,
         T_initial=T_amb,
         charger=True,  # v0.7.4: the charge map
+        regen=duty.regen,
     )
     a = load.arrays()
     dt = np.diff(res.t)

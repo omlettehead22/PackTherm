@@ -282,6 +282,7 @@ def evaluate_module_design(study: ModuleStudy, d: ModuleDesign, R0: float | None
         "electrical_dt": res_.electrical_dt,
         "exact_volumes": res_.exact_volumes,
         "charger": True,  # v0.7.4: the charge map
+        "regen": duty.regen,
     }
     r = simulate_module(cell, module, duty.profile(cell), duration, req.T_env_C, position="outlet", **kw)
     res = r.res
@@ -351,9 +352,7 @@ def evaluate_module_design(study: ModuleStudy, d: ModuleDesign, R0: float | None
 
         park = req.T_env_C if study.life_park_C is None else study.life_park_C
         T_cell = 0.5 * (res.T_max + res.T_min) - KELVIN  # the cell's mean, roughly
-        life = capacity_after(
-            cell, res.t, np.interp(res.t, a["t"], a["soc"]), T_cell, park, years=study.life_years
-        )
+        life = capacity_after(cell, res.t, np.interp(res.t, a["t"], a["soc"]), T_cell, park, years=study.life_years)
     charged = charge_map_summary(cell, r.load)
     cap_min = study.capacity_min_pct
     life_ok = cap_min is None or life is None or life.capacity_pct >= cap_min

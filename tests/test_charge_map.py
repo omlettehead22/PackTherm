@@ -64,3 +64,26 @@ def test_below_the_map_the_charge_is_left_undone():
 def test_a_mild_charge_is_untouched():
     _, load = _charge(LFP, 20.0, charger=True, c_rate=0.5)
     assert charge_map_summary(LFP, load)["charge_held_min"] == 0.0
+
+
+def test_braking_is_limited_but_not_owed():
+    """v0.8.2: a drive cycle's braking current is held to the map, but nothing it holds back is owed or made up."""
+    m50 = CELLS["M50"]
+    steps = ((60.0, 1.0), (30.0, -0.5), (60.0, 0.0), (60.0, 1.0))  # drive, brake, stand, drive
+    T = -5.0 + 273.15  # below the M50's charging range: braking is not allowed
+    for regen, owed in ((False, True), (True, False)):
+        duty = DutyCycle("cold drive", steps=steps, soc0=0.9, soc_limits=(0.1, 1.0), regen=regen)
+        res, load = simulate_cell(
+            m50, duty.profile(m50), duty.event_duration() + 600, 10.0, T,
+            pcm_thickness=0.0, soc0=0.9, soc_limits=(0.1, 1.0), T_initial=T, charger=True, regen=regen,
+        )  # fmt: skip
+        a = load.arrays()
+        assert a["current_A"].min() >= 0.0  # held back either way
+        assert load.charge_held_s == pytest.approx(30.0, abs=1.0)
+        assert (load.charge_owed_As > 0) is owed
+    # A WLTC is braking, a road trip's charge is a charge.
+    from packtherm.ev import Pack, Vehicle, road_trip_duty, wltc_duty
+
+    pack = Pack.for_energy(m50, 75, 400)
+    assert wltc_duty(m50, pack, Vehicle(), cycles=1).regen
+    assert not road_trip_duty(m50, pack, Vehicle()).regen
