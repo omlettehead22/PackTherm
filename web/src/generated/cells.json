@@ -36,5 +36,41 @@
    "T_max_discharge_C": 60,
    "source": "Lithium Werks 26650 Power Cell datasheet (080322); DC resistance from the A123 ANR26650M1 datasheet"
   }
+ },
+ {
+  "label": "EVE LF280K (LFP prismatic)",
+  "file": "user_cell_eve_lf280k.yaml",
+  "cell": {
+   "name": "EVE LF280K (datasheet)",
+   "format": "prismatic",
+   "chemistry": "LFP",
+   "thickness_mm": 72.0,
+   "width_mm": 173.6,
+   "height_mm": 204.6,
+   "capacity_Ah": 280,
+   "V_nominal": 3.2,
+   "mass_g": 5220,
+   "DCIR_mOhm": 0.5,
+   "DCIR_max_mOhm": 0.6,
+   "max_charge_A": 280,
+   "max_discharge_A": 280,
+   "T_min_charge_C": 0,
+   "T_max_charge_C": 55,
+   "T_min_discharge_C": -20,
+   "T_max_discharge_C": 55,
+   "charge_map": [
+    [
+     0,
+     45,
+     1.0
+    ],
+    [
+     45,
+     55,
+     0.5
+    ]
+   ],
+   "source": "EVE LF280K product specification, version A (2021-01-16); DC resistance assumed (see the file)"
+  }
  }
 ]

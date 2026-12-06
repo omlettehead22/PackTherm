@@ -1,4 +1,4 @@
-"""User-defined cylindrical cells from datasheet values.
+"""User-defined cells from datasheet values: cylindrical, and from v0.8.0 prismatic and pouch.
 
 A cell is described by what a datasheet gives: size, mass, capacity, nominal
 voltage, DC resistance and limits. It uses the lumped resistance model (as the
@@ -55,6 +55,10 @@ from .cells import (
 
 # Nominal can sizes [mm] (diameter, height). Override with diameter_mm and height_mm.
 FORMATS = {"18650": (18.4, 65.0), "21700": (21.1, 70.1), "26650": (26.2, 65.2), "4680": (46.0, 80.0)}
+# Flat cells (v0.8.0): no nominal size; give thickness_mm, width_mm and height_mm.
+FLAT_FORMATS = ("prismatic", "pouch")
+FLAT_SIZE = ("thickness_mm", "width_mm", "height_mm")
+TAB_SHARE_FLAT = 0.05  # the library's flat cells' assumption (v0.7.3)
 CHEMISTRIES = ("NMC", "NCA", "LFP")
 ENTROPIC = ("NMC", "LFP")  # chemistries with an entropic heat profile
 # Plausibility per chemistry: nominal voltage error band and usual band [V],
@@ -77,10 +81,15 @@ OPT_NUM = (int, float, type(None))
 _opt_pos = _optional(_pos)
 
 
-@_rule(choices=list(FORMATS))
+@_rule(choices=[*FORMATS, *FLAT_FORMATS])
 def _format(x):
     """A format name; YAML reads an unquoted 21700 as a number, so numbers count too."""
-    return None if x is None or str(x) in FORMATS else f"must be one of: {', '.join(FORMATS)}"
+    ok = x is None or str(x) in FORMATS or str(x).lower() in FLAT_FORMATS
+    return None if ok else f"must be one of: {', '.join([*FORMATS, *FLAT_FORMATS])}"
+
+
+def _share(x):
+    return None if x is None or 0 <= x < 0.5 else "must be from 0 up to (not including) 0.5"
 
 
 @_rule(choices=list(CHEMISTRIES))
@@ -94,6 +103,12 @@ CELL_KEYS = {
     "format": ((str, int, type(None)), None, _format),
     "diameter_mm": (OPT_NUM, None, _opt_pos),
     "height_mm": (OPT_NUM, None, _opt_pos),
+    # v0.8.0: flat cells (format: prismatic or pouch)
+    "thickness_mm": (OPT_NUM, None, _opt_pos),
+    "width_mm": (OPT_NUM, None, _opt_pos),
+    # v0.8.0: the tabs' share of the resistance (flat cells; v0.7.3) and the charge map (v0.7.4)
+    "tab_share": (OPT_NUM, None, _share),
+    "charge_map": ((list, type(None)), None, None),
     "chemistry": (str, "NMC", _chemistry),
     "capacity_Ah": (NUM, None, _pos),
     "V_nominal": (NUM, None, _pos),
@@ -111,6 +126,9 @@ CELL_KEYS = {
     "k_radial_W_mK": (OPT_NUM, None, _opt_pos),
     "k_axial_W_mK": (OPT_NUM, None, _opt_pos),
     "Ea_kJ_mol": (OPT_NUM, None, _optional(_nonneg)),
+    # v0.8.0: a DC resistance in the cold (at T_cold_C), from which the rise in the cold is worked out
+    "DCIR_cold_mOhm": (OPT_NUM, None, _opt_pos),
+    "T_cold_C": (NUM, 0.0, None),
     "entropic": (bool, True, None),
     # v0.6.16: the cell's own reversible heat, dU/dT by state of charge (e.g. from a BPX file),
     # instead of the chemistry's
@@ -145,15 +163,38 @@ def validate_cell(doc: Any, where: str = "cell.") -> tuple[dict, list[str]]:
     for k in REQUIRED:
         if k not in doc:
             errors.append(f"{where}{k}: required")
-    if spec.get("format") is None and (spec.get("diameter_mm") is None or spec.get("height_mm") is None):
-        errors.append(f"{where}format: give a format ({', '.join(FORMATS)}) or both diameter_mm and height_mm")
+    flat = str(spec.get("format") or "").lower() in FLAT_FORMATS
+    if flat:
+        for k in FLAT_SIZE:
+            if spec.get(k) is None:
+                errors.append(f"{where}{k}: required for a {str(spec['format']).lower()} cell")
+        if spec.get("diameter_mm") is not None:
+            errors.append(f"{where}diameter_mm: a flat cell has no diameter (give thickness_mm and width_mm)")
+    elif spec.get("format") is None and (spec.get("diameter_mm") is None or spec.get("height_mm") is None):
+        errors.append(
+            f"{where}format: give a format ({', '.join(FORMATS)}) or both diameter_mm and height_mm; "
+            f"or {' or '.join(FLAT_FORMATS)} with {', '.join(FLAT_SIZE)}"
+        )
+    else:
+        for k in ("thickness_mm", "width_mm", "tab_share"):
+            if spec.get(k) is not None:
+                errors.append(f"{where}{k}: only for flat cells (format: {' or '.join(FLAT_FORMATS)})")
     _check_entropic_table(spec, where, errors)
+    _check_charge_map(spec, where, errors)
     if errors:
         raise CellError("Invalid cell:\n  " + "\n  ".join(errors))
 
     spec["chemistry"] = spec["chemistry"].upper()
     if spec["format"] is not None:
         spec["format"] = str(spec["format"])
+    if flat:
+        spec["format"] = spec["format"].lower()
+        if spec["tab_share"] is None:
+            spec["tab_share"] = TAB_SHARE_FLAT
+        warnings = _plausibility_flat(spec, where, errors)
+        if errors:
+            raise CellError("Implausible cell (check the units):\n  " + "\n  ".join(errors))
+        return spec, warnings
     d, h = FORMATS.get(spec["format"] or "", (None, None))
     spec["diameter_mm"] = spec["diameter_mm"] if spec["diameter_mm"] is not None else d
     spec["height_mm"] = spec["height_mm"] if spec["height_mm"] is not None else h
@@ -197,17 +238,63 @@ class TableDUdT:
         return self.V_K[k - 1] + (self.V_K[k] - self.V_K[k - 1]) * (s - a) / (b - a)
 
 
+def _check_charge_map(s: dict, where: str, errors: list[str]) -> None:
+    """The charge map (v0.8.0 in cell files; v0.7.4): [from degC, to degC, max C or null] bands."""
+    m = s.get("charge_map")
+    if m is None:
+        return
+    ok = isinstance(m, list) and m and all(
+        isinstance(b, list)
+        and len(b) == 3
+        and all(isinstance(v, NUM) and not isinstance(v, bool) for v in b[:2])
+        and (b[2] is None or (isinstance(b[2], NUM) and not isinstance(b[2], bool) and b[2] >= 0))
+        and b[0] < b[1]
+        for b in m
+    )
+    if not ok:
+        errors.append(
+            f"{where}charge_map: a list of [from degC, to degC, max C] bands, from below to above, "
+            "max C at least 0 or null for any current (e.g. [[0, 10, 0.2], [10, 45, 1.0]])"
+        )
+
+
+# Flat cells (v0.8.0): sizes [mm] no prismatic or pouch Li-ion cell is outside. Width covers blade cells
+# (about 960 mm long, standing on a long edge); the resistance goes lower than for cans, as big
+# prismatic cells reach 0.1-0.3 mOhm.
+FLAT_RANGE = {"thickness_mm": (2.0, 100.0), "width_mm": (20.0, 1200.0), "height_mm": (20.0, 400.0)}
+R_RANGE = {"can": (0.5, 500.0), "flat": (0.05, 500.0)}
+
+
+def _plausibility_flat(s: dict, where: str, errors: list[str]) -> list[str]:
+    """As _plausibility, for a prismatic or pouch cell (v0.8.0)."""
+    for k, (lo, hi) in FLAT_RANGE.items():
+        if not lo <= s[k] <= hi:
+            hint = " (sizes are in millimetres)" if s[k] < lo else ""
+            errors.append(f"{where}{k}: {s[k]:g} mm is outside {lo:g}-{hi:g} mm for a flat cell{hint}")
+    if s["thickness_mm"] > min(s["width_mm"], s["height_mm"]):
+        errors.append(f"{where}thickness_mm: {s['thickness_mm']:g} mm is more than the width or height (swapped?)")
+    if errors:
+        return []
+    vol_cm3 = s["thickness_mm"] * s["width_mm"] * s["height_mm"] / 1000.0
+    return _plausibility_common(s, vol_cm3, "flat", where, errors)
+
+
 def _plausibility(s: dict, where: str, errors: list[str]) -> list[str]:
     """Errors for values no real cylindrical Li-ion cell has (usually a unit slip); warnings for unusual ones."""
-    warn: list[str] = []
     dia, hgt = s["diameter_mm"], s["height_mm"]
     if not 8 <= dia <= 60:
         errors.append(f"{where}diameter_mm: {dia:g} mm is outside 8-60 mm for a cylindrical cell")
     if not 30 <= hgt <= 200:
         errors.append(f"{where}height_mm: {hgt:g} mm is outside 30-200 mm for a cylindrical cell")
     if errors:
-        return warn
+        return []
     vol_cm3 = math.pi * (dia / 20) ** 2 * (hgt / 10)
+    return _plausibility_common(s, vol_cm3, "can", where, errors)
+
+
+def _plausibility_common(s: dict, vol_cm3: float, shape: str, where: str, errors: list[str]) -> list[str]:
+    """The checks a can and a flat cell share, on the cell's outer volume."""
+    warn: list[str] = []
     rho = s["mass_g"] / vol_cm3
     if not 1.5 <= rho <= 4.0:
         hint = " (mass_g is in grams)" if rho < 1.5 else ""
@@ -232,10 +319,20 @@ def _plausibility(s: dict, where: str, errors: list[str]) -> list[str]:
         errors.append(f"{where}capacity_Ah: gives {wh_l:.0f} Wh/L, outside 100-{ck['whl_err']} Wh/L for {chem}{hint}")
     elif wh_l > ck["whl_warn"]:
         warn.append(f"{where}capacity_Ah: {wh_l:.0f} Wh/L is above any production {chem} cell (about {ck['whl_warn']})")
+    if s.get("DCIR_cold_mOhm") is not None:
+        if s.get("Ea_kJ_mol") is not None:
+            errors.append(f"{where}DCIR_cold_mOhm: give this or Ea_kJ_mol, not both")
+        if not -40 <= s["T_cold_C"] <= 15:
+            errors.append(f"{where}T_cold_C: {s['T_cold_C']:g} degC is outside -40 to 15 degC")
+        elif s["DCIR_cold_mOhm"] <= s["DCIR_mOhm"]:
+            errors.append(f"{where}DCIR_cold_mOhm: {s['DCIR_cold_mOhm']:g} is not above DCIR_mOhm at 25 degC")
+        elif cold_Ea(s) / 1e3 > 80:
+            errors.append(f"{where}DCIR_cold_mOhm: gives {cold_Ea(s) / 1e3:.0f} kJ/mol, above 80 (in milliohms?)")
     r = s["DCIR_mOhm"]
-    if not 0.5 <= r <= 500:
-        hint = " (DCIR_mOhm is in milliohms)" if r < 0.5 else ""
-        errors.append(f"{where}DCIR_mOhm: {r:g} mOhm is outside 0.5-500{hint}")
+    r_lo, r_hi = R_RANGE[shape]
+    if not r_lo <= r <= r_hi:
+        hint = " (DCIR_mOhm is in milliohms)" if r < r_lo else ""
+        errors.append(f"{where}DCIR_mOhm: {r:g} mOhm is outside {r_lo:g}-{r_hi:g}{hint}")
     rmax = s["DCIR_max_mOhm"]
     if rmax is not None and rmax < r:
         errors.append(f"{where}DCIR_max_mOhm: {rmax:g} is below DCIR_mOhm ({r:g})")
@@ -254,6 +351,12 @@ def _plausibility(s: dict, where: str, errors: list[str]) -> list[str]:
             "set entropic: false to silence this"
         )
     return warn
+
+
+def cold_Ea(s: dict) -> float:
+    """Ea (J/mol) from the DC resistance at 25 degC and at T_cold_C (v0.8.0): R(T) = R25 exp(Ea/R (1/T - 1/T25))."""
+    T = s["T_cold_C"] + 273.15
+    return 8.314462618 * math.log(s["DCIR_cold_mOhm"] / s["DCIR_mOhm"]) / (1 / T - 1 / 298.15)
 
 
 def _milli(x: float) -> float:
@@ -305,13 +408,27 @@ def cell_from_spec(spec: dict, base: str | Path | None = None) -> Cell:
     kw = dict(LUMPED_SLOW["LFP" if chem == "LFP" else "NMC"])  # the slow losses (v0.6.11)
     if spec["Ea_kJ_mol"] is not None:
         kw["Ea_R"] = spec["Ea_kJ_mol"] * 1e3
+    elif spec.get("DCIR_cold_mOhm") is not None:  # v0.8.0
+        kw["Ea_R"] = cold_Ea(spec)
+    if spec["format"] in FLAT_FORMATS:  # v0.8.0: a slab, its layers across the thickness
+        kw |= {
+            "diameter": 0.0,
+            "thickness": _milli(spec["thickness_mm"]),
+            "width": _milli(spec["width_mm"]),
+            "tab_share": float(spec["tab_share"]),
+        }
+        form = spec["format"]
+    else:
+        kw["diameter"] = _milli(spec["diameter_mm"])
+        form = spec["format"] or f"{spec['diameter_mm']:g} x {spec['height_mm']:g} mm"
+    if spec.get("charge_map") is not None:
+        kw["charge_map"] = tuple((float(lo), float(hi), None if c is None else float(c)) for lo, hi, c in spec["charge_map"])
     return Cell(
         name=spec["name"],
-        form_factor=spec["format"] or f"{spec['diameter_mm']:g} x {spec['height_mm']:g} mm",
+        form_factor=form,
         chemistry=f"{spec['chemistry']} / graphite",
         capacity_Ah=cap,
         V_nominal=float(spec["V_nominal"]),
-        diameter=_milli(spec["diameter_mm"]),
         height=_milli(spec["height_mm"]),
         mass=_milli(spec["mass_g"]),
         R0_25C=r0,
@@ -369,7 +486,11 @@ def cell_summary(spec: dict) -> dict:
     return {
         "name": c.name,
         "model": c.model_label,
-        "diameter_mm": c.diameter * 1e3,
+        **(
+            {"shape": "flat", "thickness_mm": c.thickness * 1e3, "width_mm": c.width * 1e3, "tab_share": c.tab_share}
+            if c.is_flat
+            else {"shape": "cylinder", "diameter_mm": c.diameter * 1e3}
+        ),
         "height_mm": c.height * 1e3,
         "energy_Wh": wh,
         "energy_density_Wh_L": wh / (c.volume * 1e3),
@@ -386,4 +507,5 @@ def cell_summary(spec: dict) -> dict:
         "entropic_heat": spec["entropic"] and spec["chemistry"] in ENTROPIC,
         "max_charge_C": c.max_charge_C,
         "max_discharge_C": c.max_discharge_C,
+        "charge_map": c.charge_bands,  # v0.8.0: the datasheet's, or one band from its charging temperatures
     }

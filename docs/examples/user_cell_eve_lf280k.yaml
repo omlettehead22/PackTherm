@@ -1,0 +1,28 @@
+# EVE LF280K, a 280 Ah LFP prismatic cell, from its datasheet (v0.8.0): EVE Energy, LF280K product
+# specification, file LF280K-72174, version A, 2021-01-16.
+name: EVE LF280K (datasheet)
+format: prismatic
+chemistry: LFP
+thickness_mm: 72.0   # at 100 % charge (72.0 +/- 1.0 at 30 %)
+width_mm: 173.6
+height_mm: 204.6     # the body; 207.5 to the terminals
+capacity_Ah: 280
+V_nominal: 3.2
+mass_g: 5220
+# ASSUMPTION: the sheet gives only the 1 kHz AC impedance, at most 0.25 mOhm, which is lower than the DC
+# resistance a study needs. 0.5 mOhm is the 10 s DC resistance PackTherm fitted on a 280 Ah LFP can of this
+# size (the TEMPEST cell, LFP280: 0.49 mOhm at 25 degC); 0.6 allows for the spread between cells.
+DCIR_mOhm: 0.5
+DCIR_max_mOhm: 0.6
+max_charge_A: 280     # 1C, at 0-45 degC only
+max_discharge_A: 280  # 1C
+T_min_charge_C: 0
+T_max_charge_C: 55
+T_min_discharge_C: -20
+T_max_discharge_C: 55
+# The sheet's maximum charge (1C) holds at 0-45 degC; it allows charging to 55 degC without a rate.
+# ASSUMPTION: its standard charge, 0.5C, from 45 to 55 degC.
+charge_map:
+  - [0, 45, 1.0]
+  - [45, 55, 0.5]
+source: EVE LF280K product specification, version A (2021-01-16); DC resistance assumed (see the file)

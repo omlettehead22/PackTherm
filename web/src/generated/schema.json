@@ -455,7 +455,9 @@
      "18650",
      "21700",
      "26650",
-     "4680"
+     "4680",
+     "prismatic",
+     "pouch"
     ]
    },
    "diameter_mm": {
@@ -475,6 +477,38 @@
     "default": null,
     "min": 0,
     "exclusive": true
+   },
+   "thickness_mm": {
+    "type": [
+     "number",
+     "null"
+    ],
+    "default": null,
+    "min": 0,
+    "exclusive": true
+   },
+   "width_mm": {
+    "type": [
+     "number",
+     "null"
+    ],
+    "default": null,
+    "min": 0,
+    "exclusive": true
+   },
+   "tab_share": {
+    "type": [
+     "number",
+     "null"
+    ],
+    "default": null
+   },
+   "charge_map": {
+    "type": [
+     "list",
+     "null"
+    ],
+    "default": null
    },
    "chemistry": {
     "type": [
@@ -608,6 +642,21 @@
     ],
     "default": null,
     "min": 0
+   },
+   "DCIR_cold_mOhm": {
+    "type": [
+     "number",
+     "null"
+    ],
+    "default": null,
+    "min": 0,
+    "exclusive": true
+   },
+   "T_cold_C": {
+    "type": [
+     "number"
+    ],
+    "default": 0.0
    },
    "entropic": {
     "type": [

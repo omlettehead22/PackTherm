@@ -107,9 +107,41 @@ export const LABELS: Record<string, Label> = {
 
   // -- a user-defined cell
   "cell.name": { label: "Name" },
-  "cell.format": { label: "Format", help: "Or give both sizes." },
+  "cell.format": {
+    label: "Format",
+    help: "A can size (or give both sizes), or prismatic or pouch with the cell's thickness, width and height.",
+  },
   "cell.diameter_mm": { label: "Diameter", unit: "mm", empty: "From the format" },
-  "cell.height_mm": { label: "Height", unit: "mm", empty: "From the format" },
+  "cell.height_mm": { label: "Height", unit: "mm", empty: "From the format (a can's)" },
+  "cell.thickness_mm": {
+    label: "Thickness",
+    unit: "mm",
+    empty: "For a prismatic or pouch cell",
+    help: "Across the layers: the thin side.",
+  },
+  "cell.width_mm": {
+    label: "Width",
+    unit: "mm",
+    empty: "For a prismatic or pouch cell",
+    help: "The face's side along the stack's floor.",
+  },
+  "cell.tab_share": {
+    label: "Tabs' share of the resistance",
+    empty: "0.05 (5 %)",
+    help: "Its heat goes in at the top, where the terminals are.",
+  },
+  "cell.charge_map": {
+    label: "Charge map",
+    empty: "One band from the charging temperatures",
+    help: "From the datasheet: the most charge current at each cell temperature. None outside the bands.",
+  },
+  "cell.DCIR_cold_mOhm": {
+    label: "DC resistance in the cold",
+    unit: "mΩ",
+    empty: "Not given",
+    help: "At the temperature below; sets how fast resistance rises in the cold (instead of the activation energy).",
+  },
+  "cell.T_cold_C": { label: "Temperature of the cold resistance", unit: "°C" },
   "cell.chemistry": { label: "Chemistry" },
   "cell.capacity_Ah": { label: "Capacity", unit: "Ah" },
   "cell.V_nominal": { label: "Nominal voltage", unit: "V" },
@@ -168,6 +200,8 @@ export const CHOICE_LABELS: Record<string, string> = {
   ribbon: "Side ribbon",
   fins: "Fin plates between cells",
   FOAM: "Foam pad (no PCM)",
+  prismatic: "Prismatic",
+  pouch: "Pouch",
   hex: "Hexagonal",
   square: "Square",
   event: "During the event only",
