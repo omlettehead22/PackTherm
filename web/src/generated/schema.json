@@ -53,7 +53,9 @@
      "constant",
      "wltc",
      "roadtrip",
-     "segments"
+     "segments",
+     "peak_shaving",
+     "daily"
     ]
    },
    "c_rate": {
@@ -152,6 +154,35 @@
     ],
     "default": null
    },
+   "cycle": {
+    "type": [
+     "string"
+    ],
+    "default": "A",
+    "choices": [
+     "A",
+     "B",
+     "C"
+    ]
+   },
+   "days": {
+    "type": [
+     "integer"
+    ],
+    "default": 3,
+    "min": 0,
+    "exclusive": true
+   },
+   "cycles_per_day": {
+    "type": [
+     "integer"
+    ],
+    "default": 1,
+    "choices": [
+     1,
+     2
+    ]
+   },
    "rest_h": {
     "type": [
      "number"
@@ -191,6 +222,23 @@
     "soc_max",
     "soc_min",
     "steps"
+   ],
+   "peak_shaving": [
+    "cycle",
+    "days",
+    "pack_kWh",
+    "rest_h",
+    "soc_max",
+    "soc_min"
+   ],
+   "daily": [
+    "c_rate",
+    "cycles_per_day",
+    "days",
+    "pack_kWh",
+    "rest_h",
+    "soc_max",
+    "soc_min"
    ]
   }
  },

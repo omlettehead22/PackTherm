@@ -151,19 +151,23 @@ A derived circuit is not measured. For the LG M50 a derivation like this gave ab
 
 | Key | Used by | Default | Meaning |
 |---|---|---|---|
-| `type` | all | required | `constant`, `wltc`, `roadtrip` or `segments` |
+| `type` | all | required | `constant`, `wltc`, `roadtrip`, `segments`, or for stationary storage (v0.8.1) `peak_shaving` or `daily` |
 | `rest_h` | all | 3 | Rest simulated after the event, for recovery |
 | `pack_kWh` | all | 60 | Pack size: sets the EV duties' current, and sizes pack-level cooling hardware |
 | `c_rate` | constant | 1.0 | Current, in C (> 0) |
 | `direction` | constant | `discharge` | `discharge` or `charge` |
 | `soc0` | constant, segments | null | Starting SOC (0–1); null: the top of the SOC window for a discharge, the bottom for a charge (segments: 1) |
-| `soc_min`, `soc_max` | constant, segments | 0, 1 | Current stops when SOC leaves this window (`soc_min` < `soc_max`) |
+| `soc_min`, `soc_max` | constant, segments, peak_shaving, daily | 0, 1 | Current stops when SOC leaves this window (`soc_min` < `soc_max`) |
 | `cycles` | wltc | 3 | WLTC Class 3b cycles back to back |
 | `speed_kmh` | roadtrip | 130 | Motorway speed, driven from 90 % to 10 %, then a rapid charge to 80 % |
 | `charge_c_rate` | roadtrip | null | Rapid-charge rate; null: the cell's maximum charge rate |
 | `pack_V` | wltc, roadtrip | 350 | Pack voltage, for the series count |
 | `steps` | segments | required | `[[duration_s, c_rate], ...]`; positive discharges, negative charges, 0 rests |
 | `name` | segments | `custom segments` | Label for the duty |
+| `cycle` | peak_shaving | `A` | After the DOE storage protocol's peak-shaving cycles: `A` discharges for 6 h from 13:00, `B` for 4 h from 14:00, `C` for 2 h from 15:00, across the SOC window at a constant current; each day starts full at 08:00 and recharges over 12 h from 20:00 |
+| `c_rate` | daily | 1 | The current both ways, each cycle a discharge across the SOC window, a rest, a charge back and a rest |
+| `cycles_per_day` | daily | 1 | 1 or 2 |
+| `days` | peak_shaving, daily | 3 | Days run back to back, from full, so the stack settles into its daily rhythm; the peak and spread are the worst over all of them |
 
 ## `requirements`
 
@@ -277,5 +281,7 @@ It uses Morris screening (SALib): each input moves across its range one level at
 Each design's `fail_reason` lists what it fails, joined by ` · `: `hot` (peak over the limit), `uneven` (in-cell spread over the limit), `slow` (not ready again in time), `spread` (cell-to-cell over the limit), `ages` (less capacity left than `capacity_min_pct`), `not charged` (the charge map left over 1 % of the charge undone, v0.7.4) and `short`, when the cell reached its voltage cut-off and delivered less than 80% of the discharge the duty asks for. A run like that understates the heat, so it fails whatever the cooling, and `rating_warning` says how much was delivered. `rating_warning` also holds datasheet-rating breaches, which are warnings only.
 
 **The least flow (v0.7.5).** After the picks are re-checked at worst-case resistance, each pick cooled by a flow (air or coolant) is run again at lower flows, bisecting in log flow from a tenth of its own, to find the least flow per cell at which it still passes every limit at worst-case resistance (within about 4 %: seven runs per pick, the picks side by side). Three columns, on the picks' rows only: `flow_min_g_s_per_cell`, and at that flow `aux_min_pct` (fan, pump and chiller energy) and `T_peak_min_flow_C` (the peak at worst case). It sizes a pump or fan; it doesn't change the picks, and the least flow is not always the least energy (a slower flow can keep the pump or chiller on for longer). Searches find it too; the single-cell advisor (`packtherm design`) doesn't. In Python, `run_module_study(..., least_flow=False)` skips it.
+
+**Storage duties (v0.8.1).** `peak_shaving` is shaped after the three peak-shaving cycles of the US DOE energy-storage performance protocol (PNNL-22010 Rev. 2 / SAND2016-3078 R, April 2016): a 6, 4 or 2 hour discharge window from 13:00, 14:00 or 15:00 and a 12-hour recharge. It is built from the protocol's description, not its data, and simplified: constant current, not constant power (close on LFP's flat voltage); one discharge a day; and, an assumption, the recharge from 20:00 to 08:00. `daily` is plain cycling. Both are segment duties underneath (`packtherm.storage`). Because their currents are far gentler than an EV's, a storage duty scales the default air and coolant flows by its RMS current against 1C (down to a tenth of them) and says so in the notes; flows given in the study are used as given. Frequency regulation is not built in: a measured regulation signal can be given as a `segments` duty.
 
 **The charger (v0.7.4).** In a study the charge follows the cell's charge map, as a battery management system would: while charging, the current is held to what the map allows at the cell's mean temperature, and the charge held back is made up once the duty asks for no current (the rest after it), at up to the charge current asked for. A cell's map is its datasheet's where PackTherm has one (the 280 Ah LFP: 0.2C from 0 to 10 °C, 1C to 45, 0.2C to 50, 0.1C to 55, nothing outside), otherwise one band from its charging temperatures (no charging below `T_min_charge_C` or above `T_max_charge_C`, any current between). Three columns say what it did: `charge_held_min` (minutes it held the current back), `charge_late_min` (minutes it spent making up the charge after the duty) and `charge_left_pct` (the share of the capacity never made up by the end of the run). A design that leaves more than 1 % fails as `not charged`, and `rating_warning` says how long the charger held back. A design that keeps its cells in the map's best band charges on time; one that lets them get too hot or stay too cold charges late. Replays of measured tests (fitting, validation) and single-cell runs (`packtherm cell`) charge as asked.

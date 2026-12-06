@@ -374,6 +374,8 @@ def charge_map_summary(cell: Cell, load) -> dict:
     held = getattr(load, "charge_held_s", 0.0)
     makeup = getattr(load, "charge_makeup_s", 0.0)
     owed = getattr(load, "charge_owed_Ah", 0.0)
+    if owed > 0 and hasattr(load, "soc"):  # held back over several days: no more than the SOC window has room for
+        owed = min(owed, max(load.soc_limits[1] - load.soc, 0.0) * cell.capacity_Ah)
     return {
         "charge_held_min": held / 60.0,
         "charge_late_min": makeup / 60.0,
@@ -390,13 +392,18 @@ def charge_map_notes(cell: Cell, load) -> list[str]:
     out = [
         (
             f"The charger held the current back for {s['charge_held_min']:.0f} min ({which}, at the cell's mean "
-            f"temperature) and made up the charge in {s['charge_late_min']:.0f} min after the duty."
+            f"temperature)"
+            + (
+                f" and made up the charge in {s['charge_late_min']:.0f} min after the duty."
+                if s["charge_late_min"] > 0
+                else "."
+            )
         )
     ]
     if s["charge_left_pct"] > 100.0 * CHARGE_LEFT_MAX:
         out.append(
             f"{s['charge_left_pct']:.0f} % of the capacity was still not charged at the end: the cell stayed "
-            f"where {which} allow{'s' if cell.charge_map is None else ''} little or no charging."
+            f"where {which} allow{'' if cell.charge_map is None else 's'} little or no charging."
         )
     return out
 

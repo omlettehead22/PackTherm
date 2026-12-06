@@ -1,0 +1,10 @@
+# v0.8.1: the fitted 280 Ah LFP cell in a stack, peak shaving for three days in a container held at 30 degC.
+# Cycle A after the DOE storage protocol: a 6-hour discharge from 13:00, a 12-hour recharge overnight
+# (packtherm.storage). ASSUMPTION: 30 degC, the warm end of what a container's air conditioning holds.
+packtherm_study: 1
+name: lfp280 peak shaving 30C
+cell: LFP280
+ambient_C: 30
+duty: {type: peak_shaving, cycle: A, days: 3, soc_min: 0.05, soc_max: 0.95}
+design_space:
+  fillers: [none, FOAM]

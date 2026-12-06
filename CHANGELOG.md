@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.8.1
+
+Stationary storage duties, for the LFP cells first. Details in [docs/STORAGE.md](docs/STORAGE.md).
+
+- **New: peak shaving** (`type: peak_shaving`, `cycle: A`, `B` or `C`), shaped after the US DOE energy-storage protocol's peak-shaving cycles (PNNL-22010 Rev. 2 / SAND2016-3078 R): a 6, 4 or 2 hour discharge from 13:00, 14:00 or 15:00 and a 12-hour recharge. Built from the protocol's description, not its data, and simplified: constant current, one discharge a day, and (an assumption) the recharge from 20:00 to 08:00.
+- **New: daily cycling** (`type: daily`): once or twice a day across the SOC window at `c_rate`, with rests.
+- **New: several days.** Both run `days` days back to back (3 by default), from full, so the stack settles into its daily rhythm.
+- **New: flows for gentle duties.** A storage duty scales the default air and coolant flows by its RMS current against 1C, down to a tenth (peak shaving A: 0.092C), and says so; the energy-scaled defaults alone gave a 280 Ah cell 8–32 g/s of air per cell and a fan using 16 % of the energy.
+- **New: an example**, the fitted 280 Ah LFP peak shaving for three days at 30 °C (`docs/examples/storage/`): sealed, it reaches 63 °C over the days and its charge map then stops the recharge; any cooling keeps it under 38 °C (air at 1.6 g/s, or a cold plate at 0.27 g/s); what fails is being ready again within 3 hours, an EV limit stricter than peak shaving needs; a chiller leaves 87 % of the capacity after 8 years against 84 %.
+- **Changed:** the charger's note no longer says it made up the charge in 0 minutes when it didn't, and the charge left is no more than the SOC window has room for (a sealed stack held back over several days read 104 %).
+- **Not built in:** frequency regulation (a measured signal can be given as a `segments` duty). The example takes 1 h 45 min in normal mode (three days of 2D runs), so it is not offered on the site; the duties are.
+- **Tests:** `tests/test_storage.py` (each peak-shaving day, daily cycling, several days, study files and the flow scaling), the example's table against its results.
+
 ## 0.8.0
 
 Your own prismatic and pouch cells from a datasheet. Details in [docs/STUDY_FILES.md](docs/STUDY_FILES.md#flat-cells-from-a-datasheet).

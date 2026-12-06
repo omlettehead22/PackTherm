@@ -91,7 +91,7 @@ NUM = (int, float)
 OPT_NUM = (int, float, type(None))
 
 DUTY_KEYS = {
-    "type": (str, None, _choice("constant", "wltc", "roadtrip", "segments")),
+    "type": (str, None, _choice("constant", "wltc", "roadtrip", "segments", "peak_shaving", "daily")),
     # constant
     "c_rate": (NUM, 1.0, _pos),
     "direction": (str, "discharge", _choice("discharge", "charge")),
@@ -109,6 +109,10 @@ DUTY_KEYS = {
     # segments: [[duration_s, c_rate], ...], positive C-rate discharges
     "steps": (list, None, None),
     "name": (str, None, None),
+    # v0.8.1: storage (packtherm.storage)
+    "cycle": (str, "A", _choice("A", "B", "C")),
+    "days": (int, 3, _pos),
+    "cycles_per_day": (int, 1, _choice(1, 2)),
     # all
     "rest_h": (NUM, 3.0, _nonneg),
 }
@@ -118,6 +122,8 @@ DUTY_USES = {
     "wltc": {"cycles", "pack_kWh", "pack_V"},
     "roadtrip": {"speed_kmh", "charge_c_rate", "pack_kWh", "pack_V"},
     "segments": {"steps", "name", "soc0", "soc_min", "soc_max", "pack_kWh"},
+    "peak_shaving": {"cycle", "days", "soc_min", "soc_max", "pack_kWh"},
+    "daily": {"c_rate", "cycles_per_day", "days", "soc_min", "soc_max", "pack_kWh"},
 }
 
 REQ_KEYS = {
@@ -159,6 +165,34 @@ def _flat_cell_space(cell, sp: dict) -> tuple[dict, tuple[str, ...]]:
             notes.append(
                 f"{cell.name} holds {scale:.3g} times an LG M50's energy, so the default {what} flows are scaled "
                 f"to it: {', '.join(f'{q:g}' for q in sp[key])} g/s per cell."
+            )
+    return sp, tuple(notes)
+
+
+STORAGE_FLOW_FLOOR = 0.1  # of the defaults: the least a gentle storage duty scales them to (v0.8.1)
+
+
+def _storage_space(duty, sp: dict, defaults: dict) -> tuple[dict, tuple[str, ...]]:
+    """A storage duty's default flows (v0.8.1): scaled by its RMS current against the 1C the defaults
+    were chosen for (with EV duties in mind), down to STORAGE_FLOW_FLOOR of them.
+
+    The heat to carry away grows with the current squared, but the flow it takes grows more slowly
+    (a slower flow also leaves the coolant more time to warm): scaling by the current itself keeps
+    the grid around the least flow a 0.1-0.5C duty needs. Flows given in the study are used as given.
+    """
+    steps = duty.steps
+    total = sum(d for d, _ in steps)
+    rms = (sum(d * c * c for d, c in steps) / total) ** 0.5 if total > 0 else 1.0
+    scale = max(min(rms, 1.0), STORAGE_FLOW_FLOOR)
+    if scale >= 1.0:
+        return sp, ()
+    sp, notes = dict(sp), []
+    for key, what in (("air_flows_g_s", "air"), ("coolant_flows_g_s", "coolant")):
+        if sp[key] == defaults[key]:
+            sp[key] = [float(f"{q * scale:.2g}") for q in sp[key]]
+            notes.append(
+                f"The duty's RMS current is {rms:.2g}C, so the default {what} flows are scaled by "
+                f"{scale:.2g} for it: {', '.join(f'{q:g}' for q in sp[key])} g/s per cell."
             )
     return sp, tuple(notes)
 
@@ -356,7 +390,7 @@ def validate(doc: Any, base_dir: str | Path | None = None) -> dict:
     duty, raw_duty = spec["duty"], doc.get("duty") or {}
     if isinstance(raw_duty, dict):
         if "type" not in raw_duty:
-            errors.append("duty.type: required (constant, wltc, roadtrip or segments)")
+            errors.append("duty.type: required (constant, wltc, roadtrip, segments, peak_shaving or daily)")
         elif duty.get("type") in DUTY_USES:
             # A key left at its default (null included) sets nothing, so it is not flagged: results
             # files list every duty key, and must read back as the same study.
@@ -369,6 +403,13 @@ def validate(doc: Any, base_dir: str | Path | None = None) -> dict:
                 errors.append(f"duty.{k}: not used by a {duty['type']} duty")
             if duty["type"] == "segments":
                 _check_steps(raw_duty.get("steps"), errors)
+            if duty["type"] == "daily" and not errors:
+                from .storage import daily_steps
+
+                try:
+                    daily_steps(duty["c_rate"], duty["cycles_per_day"], duty["soc_max"] - duty["soc_min"])
+                except ValueError as e:
+                    errors.append(f"duty.c_rate: {e}")
         if duty.get("soc_min", 0) >= duty.get("soc_max", 1):
             errors.append("duty.soc_min: must be below duty.soc_max")
 
@@ -521,6 +562,13 @@ def _duty(spec: dict, cell):
             soc_limits=(d["soc_min"], d["soc_max"]),
             rest_after_s=rest,
         )
+    if d["type"] in ("peak_shaving", "daily"):  # v0.8.1
+        from .storage import daily_duty, peak_shaving_duty
+
+        window = (d["soc_min"], d["soc_max"])
+        if d["type"] == "peak_shaving":
+            return peak_shaving_duty(d["cycle"], d["days"], window, rest_after_s=rest)
+        return daily_duty(d["c_rate"], d["cycles_per_day"], d["days"], window, rest_after_s=rest)
     pack = Pack.for_energy(cell, d["pack_kWh"], d["pack_V"])
     if d["type"] == "wltc":
         return wltc_duty(cell, pack, Vehicle(), cycles=d["cycles"], rest_after_s=rest)
@@ -543,6 +591,10 @@ def file_stem(spec: dict) -> str:
         stem = f"{cell}_wltc{d['cycles']}"
     elif d["type"] == "roadtrip":
         stem = f"{cell}_roadtrip_{d['speed_kmh']:g}kmh"
+    elif d["type"] == "peak_shaving":
+        stem = f"{cell}_peak_shaving_{d['cycle']}_{d['days']}d"
+    elif d["type"] == "daily":
+        stem = f"{cell}_daily_{d['c_rate']:g}C_x{d['cycles_per_day']}_{d['days']}d"
     else:  # v0.6.21: a named segments duty is named in the file, so two such studies don't collide
         stem = f"{cell}_{d['name']}" if d.get("name") else f"{cell}_segments"
     stem = f"module_{stem}_{spec['ambient_C']:g}C" + ("_search" if "search" in spec else "")
@@ -567,7 +619,13 @@ class StudySpec:
         s = self.spec
         cell = get_cell(s["cell"]) if isinstance(s["cell"], str) else self.cell()
         r, sp, o = s["requirements"], s["design_space"], s["options"]
-        sp, remarks = _flat_cell_space(cell, sp)
+        flat_sp, remarks = _flat_cell_space(cell, sp)
+        duty = _duty(s, cell)
+        if s["duty"]["type"] in ("peak_shaving", "daily"):  # v0.8.1
+            defaults = {k: flat_sp[k] if sp[k] == SPACE_KEYS[k][1] else None for k in ("air_flows_g_s", "coolant_flows_g_s")}
+            flat_sp, more = _storage_space(duty, flat_sp, defaults)
+            remarks += more
+        sp = flat_sp
         req = Requirements(
             T_max_C=r["T_max_C"],
             dT_cell_max_C=r["dT_cell_max_C"],
@@ -576,7 +634,7 @@ class StudySpec:
         )
         return ModuleStudy(
             cell,
-            _duty(s, cell),
+            duty,
             req,
             topologies=tuple(sp["topologies"]),
             air_flows_g_s=tuple(sp["air_flows_g_s"]),

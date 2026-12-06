@@ -45,6 +45,12 @@ export const LABELS: Record<string, Label> = {
     help: "Each segment: a duration and a current. Positive discharges, negative charges, 0 rests.",
   },
   "duty.name": { label: "Duty name", empty: "custom segments" },
+  "duty.cycle": {
+    label: "Peak-shaving cycle",
+    help: "After the DOE storage protocol: A discharges for 6 h from 13:00, B for 4 h from 14:00, C for 2 h from 15:00; each recharges over 12 h overnight.",
+  },
+  "duty.days": { label: "Days", help: "Run back to back, so the stack settles into its daily rhythm." },
+  "duty.cycles_per_day": { label: "Cycles a day", help: "Each a discharge across the window and a charge back, with rests." },
 
   // -- requirements
   "requirements.T_max_C": {
@@ -192,6 +198,13 @@ export const CHOICE_LABELS: Record<string, string> = {
   wltc: "WLTC city driving",
   roadtrip: "Motorway road trip",
   segments: "Custom segments",
+  peak_shaving: "Storage: peak shaving",
+  daily: "Storage: daily cycling",
+  A: "A: 6 h from 13:00",
+  B: "B: 4 h from 14:00",
+  C: "C: 2 h from 15:00",
+  "1": "Once",
+  "2": "Twice",
   discharge: "Discharge",
   charge: "Charge",
   none: "None",
