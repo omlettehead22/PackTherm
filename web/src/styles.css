@@ -1063,3 +1063,72 @@ input[type="radio"] {
   padding: 0.2rem 0.75rem 0.2rem 0;
   border-bottom: 1px solid var(--grid);
 }
+
+/* -- the library at a glance (v0.9.0.1) */
+.library {
+  margin-top: 0.75rem;
+}
+.library > summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+.library__table {
+  border-collapse: collapse;
+  font-size: 0.88rem;
+  margin-top: 0.5rem;
+}
+.library__table th,
+.library__table td {
+  text-align: left;
+  vertical-align: top;
+  padding: 0.35rem 0.75rem 0.35rem 0;
+  border-bottom: 1px solid var(--grid);
+}
+.library__table thead th {
+  color: var(--text-secondary);
+  font-weight: 600;
+}
+.library__table tbody th {
+  font-weight: 600;
+  min-width: 9rem;
+}
+.library__table tbody th .muted {
+  display: block;
+  font-weight: 400;
+}
+/* On a phone, each cell as a short block rather than five narrow columns. */
+@media (max-width: 640px) {
+  .library__table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+  }
+  .library__table,
+  .library__table tbody,
+  .library__table tr,
+  .library__table th,
+  .library__table td {
+    display: block;
+  }
+  .library__table tr {
+    padding: 0.5rem 0;
+    border-bottom: 1px solid var(--grid);
+  }
+  .library__table th,
+  .library__table td {
+    border: 0;
+    padding: 0.05rem 0;
+  }
+  .library__table td:nth-child(2),
+  .library__table td:nth-child(3),
+  .library__table td:nth-child(4) {
+    display: inline;
+  }
+  .library__table td:nth-child(3)::before,
+  .library__table td:nth-child(4)::before {
+    content: " · ";
+    color: var(--text-muted);
+  }
+}

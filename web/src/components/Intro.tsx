@@ -3,7 +3,7 @@ const REPO = "https://github.com/omlettehead22/PackTherm";
 
 const FACTS: { value: string; what: string }[] = [
   { value: "0.65 K", what: "median error on 48 blind tests of a measured cell, from 25 to −20 °C" },
-  { value: "5 cells", what: "checked against measured data, from LFP to NMC 811" },
+  { value: "8 cells", what: "checked against measured data: cylindrical, prismatic and pouch, from LFP to NMC 811" },
   { value: "4 cells", what: "judged in every design: interior and wall, coolant inlet and outlet" },
 ];
 
