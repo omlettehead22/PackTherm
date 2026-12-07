@@ -102,6 +102,30 @@ def check_cell(cell_json: str) -> str:
     return _dump({"ok": True, "cell": spec, "derived": _clean(cell_summary(spec)), "warnings": warnings})
 
 
+def profile_cell(cell_json: str) -> str:
+    """A cell's profile (v0.9.0), as POST /cells/profile gives it: your own cell's definition, or a library key
+    as a JSON string."""
+    from .profile import cell_profile
+    from .user_cells import CellError, cell_from_spec, validate_cell
+
+    doc = json.loads(cell_json)
+    if isinstance(doc, str):
+        from .cells import get_cell
+
+        try:
+            return _dump({"ok": True, **cell_profile(get_cell(doc), doc.upper())})
+        except (KeyError, ValueError) as e:
+            return _error(str(e.args[0] if e.args else e))
+    try:
+        spec, _ = validate_cell(doc, "")
+    except CellError as e:
+        lines = str(e).splitlines()
+        return _error(lines[0].rstrip(":"), [x.strip() for x in lines[1:]])
+    except ValueError as e:
+        return _error(str(e))
+    return _dump({"ok": True, **cell_profile(cell_from_spec(spec), None, spec)})
+
+
 def check_study(doc_json: str) -> str:
     """A study validated and its designs counted, as POST /studies/check gives it (no limits here)."""
     from .study import StudyError
@@ -193,4 +217,4 @@ def finish(doc_json: str, rows_json, rechecks_json, elapsed_s: float) -> str:
     return json.dumps({"ok": True, "results": doc}, allow_nan=False, default=_plain)
 
 
-__all__ = ["check_cell", "check_study", "evaluate", "evaluate_design", "finish", "library", "version"]
+__all__ = ["check_cell", "check_study", "evaluate", "evaluate_design", "finish", "library", "profile_cell", "version"]

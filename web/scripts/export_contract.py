@@ -11,6 +11,8 @@ src/generated/library.json  the cell library (GET /cells), so the public site's
                             form shows before the in-browser engine has loaded
 src/generated/pcm.json      the phase-change materials (packtherm.materials), shown
                             in the setup's PCM section
+src/generated/profiles.json every library cell's profile (packtherm.profile, v0.9.0),
+                            loaded when the cell's profile is opened
 
 tests/test_web.py fails if these are out of date, so the app cannot drift from
 the study format.
@@ -42,12 +44,19 @@ CELLS = [
 ]
 
 
+def _unversioned(p: dict) -> dict:
+    """A profile without the version that made it, so a version bump alone leaves the file as it is."""
+    return {k: v for k, v in p.items() if k != "packtherm"}
+
+
 def contract() -> dict[str, str]:
     """File name -> its text."""
     import yaml
 
+    from packtherm.cells import CELLS as LIBRARY
     from packtherm.cells import library_summary
     from packtherm.materials import pcm_summary
+    from packtherm.profile import cell_profile
     from packtherm.study import schema
 
     presets = []
@@ -65,6 +74,8 @@ def contract() -> dict[str, str]:
         "cells.json": dump(cells),
         "library.json": dump(library_summary()),
         "pcm.json": dump(pcm_summary()),
+        "profiles.json": json.dumps({k: _unversioned(cell_profile(c, k)) for k, c in LIBRARY.items()}, separators=(",", ":"), ensure_ascii=False)
+        + "\n",
     }
 
 

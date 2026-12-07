@@ -66,6 +66,7 @@ How PackTherm grew from an MSc thesis model to a module design tool. Results on 
 | **v0.8.0** | Your own prismatic and pouch cells from a datasheet (charge map, cold resistance); the lumped model within 0.85–1.11 of the fitted flat circuits' heat at 25 °C |
 | **v0.8.1** | Storage duties: peak shaving after the DOE protocol and daily cycling; the 280 Ah LFP needs little cooling at 30 °C, but sealed it overheats over three days and can't recharge |
 | **v0.8.2** | Audit of v0.7.0–v0.8.1: braking on a cold drive no longer counts as charge owed, the single-cell advisor weighs PCM on flat cells right, results below freezing get their own names |
+| **v0.9.0** | Cell profiles, worked out by running each cell's model: on the CLI, the API and the site. The slow losses raise a cell's resistance 1.5–2.1 times within 10 minutes; the 280 Ah LFP at 1C and the A123 above 25 °C need checking |
 | **v0.6.13** | Battery life from NREL's BLAST-Lite ageing models: capacity left after 8 years of the duty once a day, parked at the ambient between; road trip at 35 °C 46–52 % sealed, 55–57 % for the cooled designs that pass |
 
 ## v0.3.1: single-cell design advisor

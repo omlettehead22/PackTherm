@@ -58,6 +58,8 @@ print(results["summary"]["text"])
 | `GET /studies/{id}/designs.csv`, `/chart.png` | The designs table and the trade-off chart |
 | `DELETE /studies/{id}` | Cancels a queued or running study; deletes a finished one and its results |
 | `GET /cells` | The cell library; each cell's `group` is `design`, or `comparison` for earlier and lumped versions kept to compare against (v0.6.9) |
+| `GET /cells/{key}/profile` | A library cell's profile (v0.9.0, [PROFILES.md](PROFILES.md)): open-circuit voltage, resistance against temperature, heat by C-rate and temperature, reversible heat, charge map and thermal figures. 404 for an unknown cell |
+| `POST /cells/profile` | Your own cell's profile, from the same definition as `POST /cells/check`. 422 with field errors |
 | `POST /cells/check` | Checks a [user-defined cell](STUDY_FILES.md#user-defined-cells): the cell with defaults, what PackTherm derives from it (energy density, density, cold resistance rise, thermal properties), and warnings. 422 with field errors |
 | `GET /schema` | The study format as data: every key's type, default, allowed values and bounds, which duty keys each duty type uses, the user-defined cell keys, and the cells and fillers names may refer to |
 | `GET /template` | The commented study template (YAML) |

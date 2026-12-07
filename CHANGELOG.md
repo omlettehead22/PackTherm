@@ -1,5 +1,25 @@
 # Changelog
 
+## 0.9.0
+
+Cell profiles: how each cell's model behaves, worked out by running it. Details in [docs/PROFILES.md](docs/PROFILES.md).
+
+- **New: `cell_profile(cell)`** (`packtherm.profile`), for any cell (library, fitted, or your own from a datasheet). It holds:
+  - the open-circuit voltage at up to three temperatures within the cell's tests;
+  - the resistance the heat sees, 10 s and 10 minutes into a 1C discharge, from −20 to 50 °C;
+  - the mean heat by C-rate and temperature, discharging and charging, marked where the voltage limit cut the current, where it is beyond the cell's tests, and where the charge map doesn't allow the charge;
+  - the reversible heat, the charge map, and the thermal figures (how far the middle sits above the surface per watt, and how quickly).
+
+  Your own cell's datasheet resistances are marked on its curve. A cell takes 0.1–0.8 s.
+- **New: `packtherm profile CELL`** writes the profile as one self-contained page, in the fit reports' style (`--json` for the data).
+- **New: on the site**, a **Cell profile** panel under the cell. It has charts with hover values, heat maps as tables, and a download of the data. Library cells' profiles come with the site, loaded only when opened (73 kB). Your own cell's is worked out by the in-browser engine when you ask.
+- **New: on the API**, `GET /cells/{key}/profile` and `POST /cells/profile`.
+- **Found by the profiles** (now in [docs/BACKLOG.md](docs/BACKLOG.md)):
+  - every cell's resistance is 1.5–2.1 times its 10 s value after 10 minutes at 1C;
+  - the 280 Ah LFP, fitted at 0.46C, makes 100 W at 1C and 25 °C, and its middle would settle 48 K above its faces;
+  - the A123's fitted middle branch is larger at 40 °C than at 25 °C.
+- **Tests:** `tests/test_profile.py` covers the data, the page, the command, the engine call and the API. `web/src/profile.test.tsx` covers the panel. The site's exported profiles are checked against the package to 0.1 %.
+
 ## 0.8.2
 
 An audit of everything since v0.7.0, with fixes for what it found.

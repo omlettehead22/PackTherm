@@ -127,9 +127,7 @@ def _cell_file(path: str) -> None:
             "charge map",
             "none (charges at any temperature)"
             if c.charge_bands is None
-            else ", ".join(
-                f"{'any rate' if r is None else f'{r:g}C'} " + _band(lo, hi) for lo, hi, r in c.charge_bands
-            )
+            else ", ".join(f"{'any rate' if r is None else f'{r:g}C'} " + _band(lo, hi) for lo, hi, r in c.charge_bands)
             + ("" if c.charge_map is not None else " (from the charging temperatures)"),
         ),
         (
@@ -180,7 +178,9 @@ def _data(args) -> None:
 
     from .testdata import TestDataError, load_test_data
 
-    columns = {r: getattr(args, r) for r in ("time", "current", "voltage", "temperature", "ambient") if getattr(args, r)}
+    columns = {
+        r: getattr(args, r) for r in ("time", "current", "voltage", "temperature", "ambient") if getattr(args, r)
+    }
     try:
         rec = load_test_data(args.file, columns=columns or None, capacity_Ah=args.capacity)
     except TestDataError as e:
@@ -346,6 +346,31 @@ def _cells(args) -> None:
         "DCIR_25C is the lumped reference; it sets the worst-case re-check. Circuit cells compute "
         "losses from their own R0, charge transfer and slow branch."
     )
+
+
+def _profile(args) -> None:
+    import json
+    import re
+
+    from .profile import profile_of, write_profile
+
+    p = profile_of(args.cell)
+    stem = re.sub(r"[^a-z0-9]+", "_", (p["cell"]["key"] or Path(args.cell).stem).lower()).strip("_")
+    out = Path(args.out or f"profile_{stem}.{'json' if args.json else 'html'}")
+    if args.json:
+        out.write_text(json.dumps(p, indent=1, allow_nan=False) + "\n", encoding="utf-8")
+    else:
+        write_profile(out, p)
+    t = p["thermal"]
+    print(f"{p['cell']['name']}: {p['cell']['model']}")
+    if t["heat_1C_25C_W"] is not None:
+        print(
+            f"  at 1C and 25 degC it makes {t['heat_1C_25C_W']:.3g} W; settled, its middle sits "
+            f"{t['rise_1C_25C_K']:.3g} K above its surface"
+        )
+    for n in p["notes"]:
+        print("  - " + n)
+    print(f"Wrote {out}")
 
 
 def _cell(args) -> None:
@@ -606,8 +631,10 @@ def _bpx(args) -> None:
         from .bpx_fit import FULL, QUICK, derive
 
         settings = QUICK if args.quick else FULL
-        print(f"Deriving the circuit: the file's {settings.model} through pulse tests at "
-              f"{', '.join(f'{t:g}' for t in settings.temperatures_C)} degC in PyBaMM...")
+        print(
+            f"Deriving the circuit: the file's {settings.model} through pulse tests at "
+            f"{', '.join(f'{t:g}' for t in settings.temperatures_C)} degC in PyBaMM..."
+        )
         try:
             report = derive(cell, settings, progress=lambda i, n: print(f"  temperature {i} of {n} done", flush=True))
         except RuntimeError as e:
@@ -698,6 +725,12 @@ def parser() -> argparse.ArgumentParser:
     c.add_argument("file", nargs="?", help="a cell file (.yaml or .json) to check and show")
     c.set_defaults(func=_cells)
 
+    pf = sub.add_parser("profile", help="Write a cell's profile: voltage, resistance, heat, charge map (v0.9.0).")
+    pf.add_argument("cell", help="a library cell (e.g. M50) or a cell file (.yaml or .json)")
+    pf.add_argument("-o", "--out", default=None, help="the page to write (default: profile_<cell>.html)")
+    pf.add_argument("--json", action="store_true", help="write the profile's data as JSON instead")
+    pf.set_defaults(func=_profile)
+
     t = sub.add_parser(
         "data",
         help="Read cell test data (CSV or .mat), check it and list its parts.",
@@ -758,7 +791,9 @@ def parser() -> argparse.ArgumentParser:
         type=float,
         help="a DC resistance from a datasheet: skip deriving the circuit (no PyBaMM) and use the lumped model",
     )
-    bx.add_argument("--quick", action="store_true", help="fewer pulse tests (3 temperatures): about a tenth of the time")
+    bx.add_argument(
+        "--quick", action="store_true", help="fewer pulse tests (3 temperatures): about a tenth of the time"
+    )
     bx.set_defaults(func=_bpx)
 
     e = sub.add_parser("cell", help="Electro-thermal run of one cell at constant C-rate.")
