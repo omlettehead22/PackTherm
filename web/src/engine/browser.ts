@@ -2,7 +2,7 @@
 // Workers. One worker answers checks; a study's designs are spread over all
 // of them, then the first one assembles the results (packtherm.browser).
 import { ApiError } from "../api";
-import type { CellCheck, Results, Study, StudyCheck } from "../types";
+import type { CellCheck, CellProfile, Results, Study, StudyCheck } from "../types";
 import { WHEEL_MANIFEST } from "./config";
 
 export type EngineState =
@@ -139,6 +139,12 @@ export class BrowserEngine {
   async checkCell(cell: unknown): Promise<CellCheck> {
     const w = await this.start();
     return parse<CellCheck>(await w.call("check_cell", [JSON.stringify(cell)]));
+  }
+
+  /** Your own cell's profile (v0.9.0), worked out by the engine. */
+  async profileCell(cell: unknown): Promise<CellProfile> {
+    const w = await this.start();
+    return parse<CellProfile>(await w.call("profile_cell", [JSON.stringify(cell)]));
   }
 
   async checkStudy(study: Study): Promise<StudyCheck> {

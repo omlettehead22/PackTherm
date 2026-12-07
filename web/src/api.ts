@@ -1,6 +1,6 @@
 // Calls to the PackTherm API. The app is served by the API server, so every
 // path is same-origin.
-import type { CellCheck, JobStatus, LibraryCell, Limits, Results, Schema, Study, StudyCheck, Submitted } from "./types";
+import type { CellCheck, CellProfile, JobStatus, LibraryCell, Limits, Results, Schema, Study, StudyCheck, Submitted } from "./types";
 
 /** An error the API reported, with its list of specific problems if it gave one. */
 export class ApiError extends Error {
@@ -46,6 +46,7 @@ export const api = {
   limits: () => call<Limits>("/limits"),
   cells: () => call<Record<string, LibraryCell>>("/cells"),
   checkCell: (cell: unknown) => call<CellCheck>("/cells/check", post(cell)),
+  profileCell: (cell: unknown) => call<CellProfile>("/cells/profile", post(cell)),
   checkStudy: (study: Study) => call<StudyCheck>("/studies/check", post(study)),
   submit: (study: Study) => call<Submitted>("/studies", post(study)),
   status: (id: string) => call<JobStatus>(`/studies/${encodeURIComponent(id)}`),

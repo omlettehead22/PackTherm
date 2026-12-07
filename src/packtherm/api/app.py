@@ -161,6 +161,32 @@ def create_app(settings: Settings | None = None, start_scheduler: bool = True) -
             return _error(400, str(e))
         return {"cell": spec, "derived": cell_summary(spec), "warnings": warnings}
 
+    @app.get("/cells/{key}/profile")
+    def cell_profile_get(key: str):
+        """A library cell's profile (v0.9.0): voltage, resistance, heat by C-rate and temperature, charge map."""
+        from ..cells import CELLS
+        from ..profile import cell_profile
+
+        k = key.upper()
+        if k not in CELLS:
+            return _error(404, f"No library cell {key!r}", [f"known: {', '.join(CELLS)}"])
+        return cell_profile(CELLS[k], k)
+
+    @app.post("/cells/profile")
+    async def cell_profile_post(request: Request):
+        """Your own cell's profile (v0.9.0), from the same definition POST /cells/check takes."""
+        from ..profile import cell_profile
+        from ..user_cells import CellError, cell_from_spec, validate_cell
+
+        try:
+            doc = await body_json(request)
+            spec, _ = validate_cell(doc, "")
+        except CellError as e:
+            return _error(422, str(e).splitlines()[0].rstrip(":"), [x.strip() for x in str(e).splitlines()[1:]])
+        except ValueError as e:
+            return _error(400, str(e))
+        return cell_profile(cell_from_spec(spec), None, spec)
+
     # -- studies ----------------------------------------------------------------
     def examine(doc, unlimited: bool):
         """Validate a study and check it against the limits.

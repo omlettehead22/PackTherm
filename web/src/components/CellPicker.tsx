@@ -3,7 +3,8 @@ import { useId } from "react";
 import exampleCells from "../generated/cells.json";
 import { useServerCheck } from "../hooks";
 import { CAN_ONLY, FLAT_ONLY, isFlat, ownCellDoc, type FormState, type Values } from "../study";
-import type { CellCheck, LibraryCell, Schema } from "../types";
+import type { CellCheck, CellProfile, LibraryCell, Schema } from "../types";
+import { CellProfilePanel } from "./CellProfile";
 import { Field } from "./Fields";
 import { SectionBrief } from "./SectionBrief";
 
@@ -30,9 +31,10 @@ interface Props {
   form: FormState;
   update: (f: Partial<FormState>) => void;
   checkCell: (cell: Values) => Promise<CellCheck>;
+  profileCell?: (cell: Values) => Promise<CellProfile>;
 }
 
-export function CellPicker({ schema, cells, form, update, checkCell }: Props) {
+export function CellPicker({ schema, cells, form, update, checkCell, profileCell }: Props) {
   const id = useId();
   const own = form.cellSource === "own";
   const doc = own ? ownCellDoc(form.ownCell, schema) : null;
@@ -96,6 +98,7 @@ export function CellPicker({ schema, cells, form, update, checkCell }: Props) {
                 " For comparison only: an earlier or simpler model of a library cell (a lumped one has no voltage limits, so no cut-off or charge taper). Design with the cell above it."}
             </p>
           )}
+          {lib && <CellProfilePanel libraryKey={form.libraryCell} />}
         </>
       )}
 
@@ -143,6 +146,13 @@ export function CellPicker({ schema, cells, form, update, checkCell }: Props) {
             </div>
           </details>
           <CellCheckView check={check} />
+          {profileCell && (
+            <CellProfilePanel
+              libraryKey={null}
+              ownKey={JSON.stringify(doc)}
+              compute={check.state === "ok" && doc ? () => profileCell(doc) : undefined}
+            />
+          )}
         </>
       )}
     </section>

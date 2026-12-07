@@ -165,7 +165,7 @@ export function Setup({ schema, limits, checks, cells, form, setForm, onRun, onO
         </fieldset>
       </section>
 
-      <CellPicker schema={schema} cells={cells} form={form} update={update} checkCell={checks.checkCell} />
+      <CellPicker schema={schema} cells={cells} form={form} update={update} checkCell={checks.checkCell} profileCell={checks.profileCell} />
 
       <section className="card" aria-labelledby={`${id}-duty`}>
         <h2 id={`${id}-duty`}>Duty</h2>

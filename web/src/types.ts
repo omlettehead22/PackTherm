@@ -164,3 +164,62 @@ export interface Results {
   assumptions: Record<string, Json>;
   designs: Design[];
 }
+
+/** A cell's profile (v0.9.0): packtherm.profile.cell_profile, as GET/POST /cells/.../profile give it. */
+export interface HeatMap {
+  C: number[];
+  W: number[][]; // by temperature, then C-rate
+  current_share: number[][];
+  extrapolated: boolean[][];
+  map_allows?: boolean[][]; // charge only
+}
+
+export interface CellProfile {
+  packtherm_profile: number;
+  packtherm?: string; // the version that made it (left out of the site's copies)
+  cell: {
+    key: string | null;
+    name: string;
+    model: string;
+    chemistry: string;
+    form_factor: string;
+    shape: "flat" | "cylinder";
+    capacity_Ah: number;
+    V_nominal: number;
+    energy_Wh: number;
+    mass_g: number;
+    specific_energy_Wh_kg: number;
+    energy_density_Wh_L: number;
+    max_charge_C: number | null;
+    max_discharge_C: number | null;
+    T_charge_C: (number | null)[];
+    T_discharge_C: (number | null)[];
+    sources: string[];
+    [k: string]: Json;
+  };
+  ocv: { soc: number[]; curves: { T_C: number; V: number[]; hysteresis_V: number }[]; by_temperature: boolean } | null;
+  resistance: {
+    T_C: number[];
+    R_10s_mOhm: (number | null)[];
+    R_10min_mOhm: (number | null)[];
+    R_25C_lumped_mOhm: number;
+    R_range_mOhm: number[];
+    datasheet: { T_C: number; mOhm: number; what: string }[];
+    extrapolated: boolean[];
+  };
+  heat: { T_C: number[]; soc_window: number[]; discharge: HeatMap; charge: HeatMap };
+  entropic: { soc: number[]; dUdT_mV_K: number[]; rev_W_1C_discharge_25C: number[] } | null;
+  charge_map: { T_low_C: number | null; T_high_C: number | null; max_C: number | null }[] | null;
+  thermal: {
+    cp_J_kgK: number;
+    heat_capacity_J_K: number;
+    density_kg_m3: number;
+    k_across_W_mK: number;
+    k_along_W_mK: number;
+    rise_K_per_W: number;
+    settle_s: number;
+    heat_1C_25C_W: number | null;
+    rise_1C_25C_K: number | null;
+  };
+  notes: string[];
+}

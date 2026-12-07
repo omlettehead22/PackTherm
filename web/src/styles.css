@@ -957,3 +957,109 @@ input[type="radio"] {
   white-space: normal;
   min-width: 18rem;
 }
+
+/* -- the cell profile (v0.9.0) */
+.profile {
+  margin-top: 1rem;
+  border-top: 1px solid var(--border);
+  padding-top: 0.75rem;
+}
+.profile > summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+.profile__body {
+  display: grid;
+  gap: 0.75rem;
+}
+.profile__h {
+  font-size: 1rem;
+  margin: 0.75rem 0 0;
+}
+.profile__notes {
+  margin: 0;
+  padding-left: 1.2rem;
+  font-size: 0.9rem;
+  color: var(--text-secondary);
+}
+.small {
+  font-size: 0.85rem;
+  margin: 0;
+}
+.chart__subtitle {
+  font-weight: 600;
+}
+.chart--small {
+  max-width: 40rem;
+}
+.chart__plot--small {
+  min-width: 18rem;
+}
+.chart .crosshair {
+  stroke: var(--axis);
+  stroke-width: 1;
+}
+.chart .datasheet-mark {
+  fill: var(--text-primary);
+  stroke: var(--surface-1);
+  stroke-width: 2;
+}
+.legend__line {
+  display: inline-block;
+  width: 1rem;
+  height: 2px;
+  border-radius: 1px;
+}
+.legend__diamond {
+  display: inline-block;
+  width: 0.5rem;
+  height: 0.5rem;
+  background: var(--text-primary);
+  transform: rotate(45deg);
+}
+.tooltip__row {
+  display: contents;
+}
+.profile__maps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  overflow-x: auto;
+}
+.heat {
+  border-collapse: separate;
+  border-spacing: 2px;
+  font-size: 0.85rem;
+  font-variant-numeric: tabular-nums;
+}
+.heat caption {
+  text-align: left;
+  font-weight: 600;
+  padding-bottom: 0.25rem;
+}
+.heat th {
+  color: var(--text-secondary);
+  font-weight: 500;
+  padding: 0.15rem 0.4rem;
+  white-space: nowrap;
+}
+.heat td {
+  min-width: 3.2rem;
+  padding: 0.3rem 0.4rem;
+  text-align: center;
+  border-radius: 4px;
+  color: var(--text-primary);
+}
+.heat td.heat__barred {
+  text-decoration: line-through;
+}
+.profile__table {
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+.profile__table th,
+.profile__table td {
+  text-align: left;
+  padding: 0.2rem 0.75rem 0.2rem 0;
+  border-bottom: 1px solid var(--grid);
+}
