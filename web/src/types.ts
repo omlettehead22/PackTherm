@@ -139,8 +139,32 @@ export interface Design {
   [key: string]: Json | undefined;
 }
 
+/** Inside a pick (v0.9.1): its outlet cell's run over time, and the temperature across it at its hottest. */
+export interface PickTrace {
+  cell: string;
+  series: {
+    t_min: number[];
+    T_hot_C: (number | null)[];
+    T_cool_C: (number | null)[];
+    C_rate: (number | null)[];
+    T_inlet_hot_C?: (number | null)[];
+    T_coolant_C?: (number | null)[];
+    pcm_melted?: (number | null)[];
+  };
+  field: {
+    across: "radius" | "thickness";
+    x_mm: number[];
+    region: string[];
+    axis: "height_mm" | "angle_deg" | null;
+    y: number[];
+    T_C: (number | null)[][]; // by layer, then outwards
+    t_min: number;
+  } | null;
+}
+
 export interface Pick extends Design {
   pick: string;
+  trace?: Json; // a PickTrace (v0.9.1); older results files lack it
 }
 
 export interface Results {

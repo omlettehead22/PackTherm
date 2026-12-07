@@ -263,8 +263,66 @@ def cell_to_cell_spread(hot: list, cold: list) -> float:
     return float(np.max(np.abs(T_hot - T_cold)))
 
 
-def evaluate_module_design(study: ModuleStudy, d: ModuleDesign, R0: float | None = None, inlet: bool = True) -> dict:
-    """Simulate the outlet cell (and the inlet cell if ``inlet``) of one design."""
+TRACE_POINTS = 160  # v0.9.1: a pick's run over time, at most this many moments
+
+
+def _r(xs, nd: int = 2) -> list:
+    return [None if not np.isfinite(x) else round(float(x), nd) for x in np.asarray(xs, float)]
+
+
+def design_trace(study: ModuleStudy, d: ModuleDesign, r, ri=None) -> dict:
+    """Inside one design (v0.9.1): its outlet cell's run over time, and the temperature across that cell at its
+    hottest moment, as plain data. ``r``: the outlet cell's ModuleResult; ``ri``: the inlet cell's, if it differs."""
+    from .model import CASE, CELL, PCM_REGION
+
+    res, cell = r.res, study.cell
+    t = res.t
+    n = t.size
+    keep = np.unique(np.r_[np.round(np.linspace(0, n - 1, min(n, TRACE_POINTS))).astype(int), int(np.argmax(r.T_top))])
+    a = r.load.arrays()
+    current = np.interp(t, a["t"], a["current_A"]) if a["t"].size else np.zeros(n)
+    series = {
+        "t_min": _r(t[keep] / 60.0, 2),
+        "T_hot_C": _r(r.T_top[keep] - KELVIN),
+        "T_cool_C": _r(res.T_min[keep] - KELVIN),
+        "C_rate": _r(current[keep] / cell.capacity_Ah, 3),
+    }
+    if ri is not None and ri is not r:  # run over the event only: nothing after it
+        Ti = np.interp(t[keep], ri.res.t, ri.T_top) - KELVIN
+        series["T_inlet_hot_C"] = _r(np.where(t[keep] <= ri.res.t[-1] + 1e-9, Ti, np.nan))
+    if r.T_coolant is not None:
+        series["T_coolant_C"] = _r(r.T_coolant[keep] - KELVIN)
+    if d.filler and float(res.pcm_fraction.max()) > 0:
+        series["pcm_melted"] = _r(res.pcm_fraction[keep], 3)
+    field_ = None
+    F = res.T_peak_field
+    if F is not None:
+        cooling = r.module.cooling
+        layers = F.shape[1]
+        if layers > 1 and isinstance(cooling, SideRibbon):
+            axis, y = "angle_deg", (np.arange(layers) + 0.5) * 180.0 / layers
+        elif layers > 1:
+            axis, y = "height_mm", (np.arange(layers) + 0.5) * cell.height * 1e3 / layers
+        else:
+            axis, y = None, np.zeros(1)
+        names = {CELL: "cell", PCM_REGION: "filler", CASE: "case"}
+        field_ = {
+            "across": "thickness" if cell.is_flat else "radius",
+            "x_mm": _r(res.r * 1e3, 3),  # from the cell's centre (or mid-plane) outwards
+            "region": [names.get(int(g), "other") for g in res.region],
+            "axis": axis,  # the second direction: height from the cooled base, or angle from the ribbon's centre
+            "y": _r(y, 2),
+            "T_C": [_r(F[:, j] - KELVIN) for j in range(layers)],  # by layer, then outwards
+            "t_min": round(float(res.t_peak_field or 0.0) / 60.0, 2),
+        }
+    return {"cell": "interior, at the coolant outlet", "series": series, "field": field_}
+
+
+def evaluate_module_design(
+    study: ModuleStudy, d: ModuleDesign, R0: float | None = None, inlet: bool = True, trace: bool = False
+) -> dict:
+    """Simulate the outlet cell (and the inlet cell if ``inlet``) of one design. ``trace`` (v0.9.1): add its run
+    over time and its temperature field at the peak (``design_trace``) as the row's ``trace``."""
     cell = study.cell if R0 is None else with_R0(study.cell, R0)
     duty, req = study.duty, study.requirements
     T_amb = req.T_env_C + KELVIN
@@ -437,6 +495,7 @@ def evaluate_module_design(study: ModuleStudy, d: ModuleDesign, R0: float | None
         # short = the cell could not deliver the duty's current (voltage cut-off)
         "fail_reason": " · ".join(r_ for r_, bad in fails if bad),
         "rating_warning": "; ".join(rating),
+        **({"trace": design_trace(study, d, r, cold[0] if cold else None)} if trace else {}),
     }
 
 
@@ -450,6 +509,7 @@ class ModuleStudyResult(StudyResult):
     filler_axis_label: ClassVar[str] = "Filler between the cells"
     kind_names: ClassVar[dict[str, str]] = {"natural": "no cooling", "air": "forced air", "liquid": "liquid"}
     search: Any = None  # packtherm.search.SearchLog when the designs came from a search (v0.6.14)
+    traces: Any = None  # v0.9.1: pick -> its run over time and field at the peak (design_trace), when kept
 
     def _chiller_text(self) -> str:
         s = self.study
@@ -587,7 +647,8 @@ def run_module_study(
     def report(stage):
         return (lambda done, total: progress(stage, done, total)) if progress else None
 
-    rows = _map(_eval_args, [(study, d) for d in designs], workers, report("designs"))
+    # v0.9.1: each design keeps its trace; the picks' go in the result
+    rows = _map(_eval_args, [(study, d, None, True, True) for d in designs], workers, report("designs"))
 
     def recheck(idx):
         return _map(_eval_args, [recheck_args(study, designs[i]) for i in idx], workers, report("re-check"))
@@ -615,13 +676,16 @@ def module_study_result(
     and the in-browser engine (packtherm.browser), which runs the designs
     elsewhere and passes their rows in.
     """
-    table = pcm_effect(pd.DataFrame(rows))
+    traces = [r.get("trace") for r in rows]  # v0.9.1: kept apart from the table
+    table = pcm_effect(pd.DataFrame([{k: v for k, v in r.items() if k != "trace"} for r in rows]))
     check = robustness and study.R0_worst > study.cell.R0_25C
     picks = select_front(table, recheck, check)
     if probe is not None and check:
         least_flows(table, picks, probe)
         picks = {k: table.loc[p.name] for k, p in picks.items()}
-    return ModuleStudyResult(study, table, picks)
+    out = ModuleStudyResult(study, table, picks)
+    out.traces = {k: traces[p.name] for k, p in picks.items() if p.name < len(traces) and traces[p.name]}
+    return out
 
 
 FLOW_FLOOR = 0.1  # the least flow is looked for down to this share of the pick's (v0.7.5)
@@ -691,6 +755,7 @@ __all__ = [
     "ModuleStudyResult",
     "Resolution",
     "design_of_row",
+    "design_trace",
     "evaluate_module_design",
     "least_flows",
     "module_study_result",

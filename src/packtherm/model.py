@@ -178,6 +178,10 @@ class SimulationResult:
     T_surface: np.ndarray | None = None  # K, outermost node (cell surface if bare) every step
     Q_sinks: dict | None = None  # W, heat into each named sink, every step
     T_sinks: dict | None = None  # K, temperature of each named sink, every step
+    # v0.9.1: the whole field at the moment the cell is hottest (shaped as T: radius x layers for the 2D
+    # models), and that moment [s]
+    T_peak_field: np.ndarray | None = None
+    t_peak_field: float | None = None
 
     @property
     def unconverged_steps(self) -> int:
@@ -298,6 +302,7 @@ def simulate(
     T_min = np.empty(nt + 1)
     T_surf = np.empty(nt + 1)
     T_max[0] = T_min[0] = T_surf[0] = P.T_initial
+    peak_T, peak_field, peak_t = P.T_initial, T.copy(), 0.0
     pcm_frac = np.empty(nt + 1)
     pcm_frac[0] = liquid_fraction(T, grid, P)
     zeros = lambda: np.zeros(nt + 1)
@@ -418,6 +423,8 @@ def simulate(
             T_hist[:, slot[step + 1]] = T
         Tc = T[cell]
         T_max[step + 1] = Tc.max()
+        if T_max[step + 1] > peak_T:  # v0.9.1: keep the field at the hottest moment
+            peak_T, peak_field, peak_t = T_max[step + 1], T.copy(), t[step + 1]
         T_min[step + 1] = Tc.min()
         T_surf[step + 1] = T[-1]
         pcm_frac[step + 1] = liquid_fraction(T, grid, P)
@@ -450,4 +457,6 @@ def simulate(
         T_surface=T_surf,
         Q_sinks={sk.name: Q_sinks[k] for k, sk in enumerate(sinks)},
         T_sinks={sk.name: T_sinks[k] for k, sk in enumerate(sinks)},
+        T_peak_field=peak_field[:, None],
+        t_peak_field=float(peak_t),
     )

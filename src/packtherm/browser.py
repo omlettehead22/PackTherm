@@ -148,7 +148,8 @@ def evaluate(doc_json: str, i: int, worst: bool = False) -> str:
     from .module_design import _eval_args, recheck_args
 
     _spec, study, designs = _build(doc_json)
-    args = recheck_args(study, designs[i]) if worst else (study, designs[i])
+    # v0.9.1: at nominal resistance, a design keeps its trace (the picks' go in the results)
+    args = recheck_args(study, designs[i]) if worst else (study, designs[i], None, True, True)
     return _dump(_eval_args(args))
 
 

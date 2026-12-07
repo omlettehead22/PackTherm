@@ -9,6 +9,7 @@ export interface Series {
   color: string; // a CSS colour, normally var(--series-n)
   y: (number | null)[]; // one per x; null: no value there
   hollow?: boolean[]; // drawn hollow: beyond what the model was fitted on
+  dashed?: boolean;
 }
 
 export interface Mark {
@@ -17,11 +18,20 @@ export interface Mark {
   label: string;
 }
 
+/** A horizontal reference line (a limit, the ambient), labelled at its right end. */
+export interface Ref {
+  y: number;
+  label: string;
+  dashed?: boolean;
+}
+
 interface Props {
   title: string;
   x: number[];
   series: Series[];
   marks?: Mark[];
+  refs?: Ref[];
+  step?: boolean; // drawn as steps (a current held over each interval)
   xLabel: string;
   yLabel: string;
   xFormat?: (v: number) => string;
@@ -30,10 +40,11 @@ interface Props {
   zeroLine?: boolean;
   fromZero?: boolean; // a linear y axis starts at 0 (default), or fits the data
   description: string; // for screen readers: what the chart shows
+  height?: number; // in chart units (the width is 560)
 }
 
 const W = 560;
-const H = 260;
+const H0 = 260;
 const M = { top: 12, right: 16, bottom: 44, left: 56 };
 
 function logTicks(lo: number, hi: number): number[] {
@@ -46,10 +57,15 @@ function logTicks(lo: number, hi: number): number[] {
   return out;
 }
 
-export function LineChart({ title, x, series, marks = [], xLabel, yLabel, xFormat = formatTick, yUnit = "", logY, zeroLine, fromZero = true, description }: Props) {
+export function LineChart({ title, x, series, marks = [], refs = [], step, xLabel, yLabel, xFormat = formatTick, yUnit = "", logY, zeroLine, fromZero = true, description, height }: Props) {
+  const H = height ?? H0;
   const id = useId();
   const [hover, setHover] = useState<number | null>(null);
-  const ys = [...series.flatMap((s) => s.y.filter((v): v is number => v !== null)), ...marks.map((m) => m.y)];
+  const ys = [
+    ...series.flatMap((s) => s.y.filter((v): v is number => v !== null)),
+    ...marks.map((m) => m.y),
+    ...refs.map((r) => r.y),
+  ];
   const x0 = Math.min(...x);
   const x1 = Math.max(...x);
   const sx = (v: number) => M.left + ((v - x0) / (x1 - x0 || 1)) * (W - M.left - M.right);
@@ -87,6 +103,7 @@ export function LineChart({ title, x, series, marks = [], xLabel, yLabel, xForma
         pen = false;
         return;
       }
+      if (pen && step) d += `L${sx(x[i]).toFixed(1)},${sy(s.y[i - 1]!).toFixed(1)} `;
       d += `${pen ? "L" : "M"}${sx(x[i]).toFixed(1)},${sy(v).toFixed(1)} `;
       pen = true;
     });
@@ -110,7 +127,11 @@ export function LineChart({ title, x, series, marks = [], xLabel, yLabel, xForma
         <ul className="legend" aria-label="Legend">
           {series.map((s) => (
             <li key={s.name}>
-              <span className="legend__line" style={{ background: s.color }} aria-hidden="true" />
+              <span
+                className="legend__line"
+                style={{ background: s.dashed ? `repeating-linear-gradient(90deg, ${s.color} 0 4px, transparent 4px 7px)` : s.color }}
+                aria-hidden="true"
+              />
               {s.name}
             </li>
           ))}
@@ -143,10 +164,31 @@ export function LineChart({ title, x, series, marks = [], xLabel, yLabel, xForma
           <text x={(M.left + W - M.right) / 2} y={H - 6} className="axis-label" textAnchor="middle">
             {xLabel}
           </text>
+          {refs.map((r) => (
+            <g key={r.label}>
+              <line
+                x1={M.left}
+                x2={W - M.right}
+                y1={sy(r.y)}
+                y2={sy(r.y)}
+                className={r.dashed ? "ref ref--dashed" : "ref"}
+              />
+              <text x={W - M.right} y={sy(r.y) - 4} className="ref-label" textAnchor="end">
+                {r.label}
+              </text>
+            </g>
+          ))}
           {hover !== null && <line x1={sx(x[hover])} x2={sx(x[hover])} y1={M.top} y2={H - M.bottom} className="crosshair" />}
           {series.map((s) => (
             <g key={s.name}>
-              <path d={path(s)} fill="none" stroke={s.color} strokeWidth={2} strokeLinejoin="round" />
+              <path
+                d={path(s)}
+                fill="none"
+                stroke={s.color}
+                strokeWidth={2}
+                strokeLinejoin="round"
+                strokeDasharray={s.dashed ? "5 4" : undefined}
+              />
               {s.y.map((v, i) =>
                 v !== null && s.hollow?.[i] ? (
                   <circle key={i} cx={sx(x[i])} cy={sy(v)} r={4} fill="var(--surface-1)" stroke={s.color} strokeWidth={2} />

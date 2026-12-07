@@ -4,7 +4,7 @@ A study file describes a whole module design study in one YAML or JSON document.
 
 ```bash
 packtherm template --out study.yaml          # a commented file with every default
-packtherm run study.yaml --out-dir results/  # results JSON, designs CSV, trade-off chart
+packtherm run study.yaml --out-dir results/  # results JSON, designs CSV, trade-off chart, picks chart
 ```
 
 ```python
@@ -272,11 +272,29 @@ It uses Morris screening (SALib): each input moves across its range one level at
 | `created`, `elapsed_s` | When it ran (UTC) and how long it took |
 | `study` | The study as run, with every default filled in. It is a valid study file itself: `packtherm run` and the web app re-run it as it is |
 | `summary` | Cell, duty, mode, number of designs, feasible, on the trade-off front, the temperature limit, and the text summary |
-| `picks` | `lightest`, `lowest_energy`, `balanced` (where they exist), each with every column of its design |
+| `picks` | `lightest`, `lowest_energy`, `balanced` (where they exist), each with every column of its design, and since v0.9.1 its `trace` (below) |
 | `notes` | Warnings (each starting `WARNING:`) and notes (`NOTE:`) from the study |
 | `labels` | The chart's axis titles and the names of the cooling kinds (from 0.5.5) |
 | `assumptions` | Resolution, coolant and air reference points, chiller, wall, resistance margin and pack-level parts |
 | `designs` | Every design, one object per row of the designs CSV |
+
+**Inside the picks (v0.9.1).** Each pick's `trace` follows its hottest cell, the interior cell at the coolant outlet, at nominal resistance, kept from the run that scored it (nothing is re-simulated):
+
+- `series`: up to about 160 moments over the duty and the rest after it.
+  - `t_min`: the time.
+  - `T_hot_C`: the hottest point (its maximum is the design's `T_peak_interior_C`).
+  - `T_cool_C`: the coolest point.
+  - `C_rate`: the current, + discharging.
+  - `T_inlet_hot_C`: the coolant-inlet cell's hottest point, over the event only.
+  - `T_coolant_C`: the coolant or air at the cell.
+  - `pcm_melted`: the share of the PCM melted, where there is PCM.
+- `field`: the temperature across the cell at the moment it is hottest.
+  - `x_mm`: from its centre (or a flat cell's middle plane) outwards, through the cell and on into the filler or gap, with each point's `region`.
+  - `axis` and `y`: the second direction. `height_mm` above a cold plate, or `angle_deg` from a side ribbon's centre. `null` for air or a sealed module, whose model is one-dimensional.
+  - `T_C`: by layer, then outwards.
+  - `t_min`: the moment it was taken.
+
+`packtherm run` draws them as `<stem>_picks.png`, and the site shows them under the picks.
 
 Each design's `fail_reason` lists what it fails, joined by ` · `: `hot` (peak over the limit), `uneven` (in-cell spread over the limit), `slow` (not ready again in time), `spread` (cell-to-cell over the limit), `ages` (less capacity left than `capacity_min_pct`), `not charged` (the charge map left over 1 % of the charge undone, v0.7.4) and `short`, when the cell reached its voltage cut-off and delivered less than 80% of the discharge the duty asks for. A run like that understates the heat, so it fails whatever the cooling, and `rating_warning` says how much was delivered. `rating_warning` also holds datasheet-rating breaches, which are warnings only.
 

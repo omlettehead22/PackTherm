@@ -1,4 +1,5 @@
 // Screen 3: a finished study's results.
+import { PickInside } from "./PickInside";
 import { useId, useMemo, useState } from "react";
 import { api } from "../api";
 import { chartSvg, svgToPng } from "../chart/export";
@@ -83,6 +84,11 @@ export function Results({ source, results, onEdit, onNew }: Props) {
         <>
           <SectionBrief id="picks" />
           <PickCards picks={results.picks} designs={results.designs} />
+          <PickInside
+            picks={results.picks}
+            limitC={s.T_limit_C}
+            ambientC={typeof results.study.ambient_C === "number" ? results.study.ambient_C : 25}
+          />
         </>
       ) : (
         <section className="notice notice--critical" role="status">

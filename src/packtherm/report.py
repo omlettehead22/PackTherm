@@ -232,3 +232,134 @@ def plot_tradeoff(result: StudyResult, path: str | Path | None = None):
     if path is not None:
         fig.savefig(path, dpi=140, facecolor=SURFACE)
     return fig
+
+
+# v0.9.1: inside the picks. One row per pick: its run over time (temperatures above, the current below, and the
+# PCM melted where there is PCM) and the temperature across its cell at the hottest moment.
+SERIES = ("#2a78d6", "#eb6834", "#1baf7a")
+WARM_RAMP = ["#fdf0e8", "#f9cfb6", "#f3a47e", "#eb6834", "#c24e1f", "#8f3612", "#5c2008"]
+
+
+def _none_to_nan(xs) -> np.ndarray:
+    return np.array([np.nan if x is None else x for x in xs], float)
+
+
+def plot_pick_traces(result, path: str | Path | None = None):
+    """The picks' runs over time and their temperature fields at the peak; None when no pick kept a trace."""
+    traces = getattr(result, "traces", None) or {}
+    # One row per design: a design that is two picks shows once, with both names.
+    names: dict[str, list[str]] = {}
+    keys = []
+    for k in result.picks:
+        if k not in traces:
+            continue
+        d = result.picks[k]["design"]
+        if d not in names:
+            keys.append(k)
+            names[d] = []
+        names[d].append(PICK_LABEL.get(k, k))
+    if not keys:
+        return None
+    import matplotlib
+
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    from matplotlib.colors import LinearSegmentedColormap
+
+    cmap = LinearSegmentedColormap.from_list("warm", WARM_RAMP)
+    T_limit = float(result.table.T_limit_C.iloc[0])
+    T_amb = float(result.study.requirements.T_env_C)
+    fig = plt.figure(figsize=(11, 3.6 * len(keys)), facecolor=SURFACE)
+    outer = fig.add_gridspec(len(keys), 2, width_ratios=[1.7, 1], hspace=0.55, wspace=0.25)
+    for n, key in enumerate(keys):
+        tr, row = traces[key], result.picks[key]
+        s = tr["series"]
+        t = _none_to_nan(s["t_min"])
+        has_pcm = "pcm_melted" in s
+        left = outer[n, 0].subgridspec(
+            3 if has_pcm else 2, 1, height_ratios=[3, 1, 1][: 3 if has_pcm else 2], hspace=0.12
+        )
+        ax = fig.add_subplot(left[0])
+        ax.plot(t, _none_to_nan(s["T_hot_C"]), color=SERIES[0], lw=1.8, label="hottest point")
+        ax.plot(t, _none_to_nan(s["T_cool_C"]), color=SERIES[0], lw=1.2, ls="--", label="coolest point")
+        if "T_inlet_hot_C" in s:
+            ax.plot(t, _none_to_nan(s["T_inlet_hot_C"]), color=SERIES[1], lw=1.4, label="coolant-inlet cell, hottest")
+        if "T_coolant_C" in s:
+            air = row.get("cooling_kind") == "air"
+            ax.plot(
+                t,
+                _none_to_nan(s["T_coolant_C"]),
+                color=SERIES[2],
+                lw=1.2,
+                label="air at the cell" if air else "coolant",
+            )
+        ax.axhline(T_limit, color=TEXT, lw=0.9, ls=(0, (5, 3)))
+        ax.text(t[-1], T_limit, f" limit {T_limit:g} °C", va="center", ha="left", fontsize=7.5, color=TEXT)
+        ax.axhline(T_amb, color="#52514e", lw=0.8, ls=":")
+        ax.text(t[-1], T_amb, f" ambient {T_amb:g} °C", va="center", ha="left", fontsize=7.5, color="#52514e")
+        if tr.get("field"):
+            ax.axvline(tr["field"]["t_min"], color=GRID, lw=1.2)
+        ax.set_title(
+            f"{' and '.join(names[row['design']])}: {row['design']} (peak {row['T_peak_C']:.1f} °C)",
+            loc="left", fontsize=9.5, color=TEXT,
+        )  # fmt: skip
+        ax.set_ylabel("°C", fontsize=8)
+        ax.legend(frameon=False, fontsize=7, ncol=2, loc="upper left")
+        ax.tick_params(labelbottom=False)
+        axc = fig.add_subplot(left[1], sharex=ax)
+        axc.plot(t, _none_to_nan(s["C_rate"]), color=TEXT, lw=1.1, drawstyle="steps-post")
+        axc.axhline(0, color=GRID, lw=0.8)
+        axc.set_ylabel("C-rate", fontsize=8)
+        axes = [ax, axc]
+        if has_pcm:
+            axc.tick_params(labelbottom=False)
+            axp = fig.add_subplot(left[2], sharex=ax)
+            axp.fill_between(t, 0, 100 * _none_to_nan(s["pcm_melted"]), color=SERIES[1], alpha=0.35, lw=0)
+            axp.set_ylim(0, 100)
+            axp.set_ylabel("PCM\nmelted %", fontsize=8)
+            axes.append(axp)
+        axes[-1].set_xlabel("Time (min)", fontsize=8)
+        for a in axes:
+            a.set_facecolor(SURFACE)
+            a.grid(color=GRID, lw=0.6)
+            a.spines[["top", "right"]].set_visible(False)
+            a.tick_params(labelsize=7.5)
+
+        axf = fig.add_subplot(outer[n, 1])
+        f = tr.get("field")
+        if f:
+            x = _none_to_nan(f["x_mm"])
+            T = np.array([_none_to_nan(r) for r in f["T_C"]])
+            across = "Across the thickness from the middle (mm)" if f["across"] == "thickness" else "Radius (mm)"
+            if f["axis"] is None:
+                axf.plot(x, T[0], color=SERIES[1], lw=1.8)
+                cell = np.array([g == "cell" for g in f["region"]])
+                if cell.any() and not cell.all():
+                    axf.axvspan(x[cell].max(), x.max(), color=GRID, alpha=0.6, lw=0)
+                    axf.text(x.max(), np.nanmin(T[0]), "filler ", ha="right", va="bottom", fontsize=7, color="#52514e")
+                axf.set_ylabel("°C", fontsize=8)
+                axf.set_xlabel(across, fontsize=8)
+            else:
+                y = _none_to_nan(f["y"])
+                m = axf.pcolormesh(x, y, T, cmap=cmap, shading="nearest")
+                cb = fig.colorbar(m, ax=axf, pad=0.02)
+                cb.set_label("°C", fontsize=8)
+                cb.ax.tick_params(labelsize=7)
+                axf.set_xlabel(across, fontsize=8)
+                axf.set_ylabel(
+                    "Height above the cooled base (mm)" if f["axis"] == "height_mm" else "Angle from the ribbon (°)",
+                    fontsize=8,
+                )
+                edge = [i for i, g in enumerate(f["region"]) if g == "cell"]
+                if edge and edge[-1] < len(x) - 1:
+                    axf.axvline(0.5 * (x[edge[-1]] + x[edge[-1] + 1]), color=TEXT, lw=0.8)
+            axf.set_title(f"Across the cell at its hottest ({f['t_min']:.0f} min)", loc="left", fontsize=9, color=TEXT)
+            axf.tick_params(labelsize=7.5)
+            for sp_ in axf.spines.values():
+                sp_.set_color(GRID)
+        else:
+            axf.axis("off")
+    if path is not None:
+        fig.savefig(path, dpi=110, bbox_inches="tight", facecolor=SURFACE)
+        plt.close(fig)
+    return fig

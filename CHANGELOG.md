@@ -1,5 +1,28 @@
 # Changelog
 
+## 0.9.1
+
+Inside the picks: what each pick's hottest cell does over the duty, and the temperature across it at its peak.
+
+- **New: each pick's run over time.** It follows the interior cell at the coolant outlet, at nominal resistance, over the duty and the rest after it:
+  - its hottest and coolest points;
+  - the coolant-inlet cell's hottest point (over the event);
+  - the coolant, or the air at the cell;
+  - the current;
+  - the share of PCM melted, where there is PCM.
+- **New: the temperature across the cell at its hottest moment.** The field depends on the cooling: radius (or a flat cell's thickness) × height on a cold plate or fin plates, radius × angle with a side ribbon, and across the radius or thickness for air and sealed modules. It runs through the cell and on into the filler.
+- **Where they show:**
+  - the results' picks, as `trace` ([STUDY_FILES.md](docs/STUDY_FILES.md#results-document));
+  - a chart from `packtherm run` (`<stem>_picks.png`);
+  - a new **Inside the picks** section on the site, with hover values. A design that is two picks shows once.
+- **Kept from the sweep**, so runs take no longer: every design keeps its trace as it runs, and only the picks' are written (about 20 kB each).
+- **New: the road trip's picks inside** (README, `docs/examples/module_m50_roadtrip_130kmh_35c_picks.png`): all three are hottest at the end of the rapid charge, 1.0–1.4 K above their motorway peak. The example was rerun for its traces, and every number is unchanged.
+- **Fixed: the charger's notes ended in a full stop**, so a rating warning read "….; 70 % of the capacity…". They no longer end in one.
+- **Changed (models):** the 1D and 2D models keep the whole temperature field at the moment the cell is hottest (`T_peak_field`, `t_peak_field`).
+- **Tests:**
+  - `tests/test_traces.py`: each layout's field and series against its row, a flat cell, the picks' traces and chart, and the engine keeping them at nominal only;
+  - `web/src/inside.test.tsx`.
+
 ## 0.9.0.1
 
 The site makes the flat cells plain to see. Before, nothing at first glance showed that PackTherm has tested prismatic and pouch cells.
