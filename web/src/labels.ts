@@ -87,8 +87,8 @@ export const LABELS: Record<string, Label> = {
     unit: "°C",
     help: "Leave empty for no chiller. Liquid designs also always run on the radiator; set-points at or above ambient are skipped.",
   },
-  "design_space.fillers": { label: "Fillers between the cans", help: "-EG: with expanded graphite." },
-  "design_space.gaps_mm": { label: "Gaps between cans", unit: "mm" },
+  "design_space.fillers": { label: "Fillers between the cells", help: "-EG: with expanded graphite." },
+  "design_space.gaps_mm": { label: "Gaps between cells", unit: "mm" },
   "design_space.packing": { label: "Packing" },
 
   // -- options

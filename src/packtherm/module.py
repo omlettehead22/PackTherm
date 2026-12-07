@@ -437,9 +437,7 @@ class SideRibbon:
         g = self.tube
         ports = max(1, math.floor(g.height_fraction * cell.height / (g.rib_pitch_mm * 1e-3)))
         length = self.coolant.cells_per_channel / g.rows_per_ribbon * layout.pitch(cell) * g.weave_factor
-        return Passage(
-            (g.thickness_mm - 2.0 * g.wall_mm) * 1e-3, (g.rib_pitch_mm - g.rib_mm) * 1e-3, ports, length
-        )
+        return Passage((g.thickness_mm - 2.0 * g.wall_mm) * 1e-3, (g.rib_pitch_mm - g.rib_mm) * 1e-3, ports, length)
 
     def flow(self, cell: Cell, layout: Layout, T_C: float):
         from .channels import channel_flow, glycol50
@@ -564,7 +562,7 @@ class Module:
 
             object.__setattr__(self, "cooling", _replace(self.cooling, gap_mm=self.layout.gap_mm))
         if isinstance(self.cooling, AirFlow) and self.filler is not None:
-            raise ValueError("Forced air needs open gaps between the cans: use no filler (filler=None).")
+            raise ValueError("Forced air needs open gaps between the cells: use no filler (filler=None).")
         if isinstance(self.cooling, SideRibbon) and self.layout.gap_mm < self.cooling.min_gap_mm:
             raise ValueError(
                 f"A side ribbon needs at least {self.cooling.min_gap_mm:g} mm between cans "
@@ -681,7 +679,9 @@ class ModuleResult:
         c = self.module.cooling
         if isinstance(c, (BottomPlate, SideRibbon)):
             if self.cell.is_flat:  # the loop's reference flow is per M50-sized cell (pack_flow_scale)
-                c = replace(c, coolant=replace(c.coolant, flow_ref_g_s=c.coolant.flow_ref_g_s * pack_flow_scale(self.cell)))
+                c = replace(
+                    c, coolant=replace(c.coolant, flow_ref_g_s=c.coolant.flow_ref_g_s * pack_flow_scale(self.cell))
+                )
             return c.pump_power_W_per_cell(self.cell, self.module.layout, c.coolant.property_T_C(self.T_ambient))
         if isinstance(c, AirFlow):
             if self.cell.is_flat:
@@ -784,6 +784,7 @@ def simulate_module(
     electrical_dt: float | None = None,
     exact_volumes: bool = True,
     charger: bool = False,
+    regen: bool = False,
 ) -> ModuleResult:
     """Simulate one cell of the module (the coolant-outlet cell by default).
 
@@ -860,7 +861,14 @@ def simulate_module(
 
         sinks.append(Sink(G_wall, T_amb, "wall"))
     load = ElectroThermalLoad(
-        cell, profile, soc0=soc0, soc_limits=soc_limits, entropic=entropic, max_substep=electrical_dt, charger=charger
+        cell,
+        profile,
+        soc0=soc0,
+        soc_limits=soc_limits,
+        entropic=entropic,
+        max_substep=electrical_dt,
+        charger=charger,
+        regen=regen,
     )
     if isinstance(cooling, BottomPlate) and nz > 0:
         # Full radius x height field (v0.4.8): replaces the quasi-steady axial estimate.

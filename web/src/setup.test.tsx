@@ -119,16 +119,16 @@ describe("the phase-change material section (v0.6.21)", () => {
     render(<App />);
     await screen.findByText(/designs in fast mode/);
     const section = screen.getByRole("heading", { name: "Phase-change material" }).closest("section")!;
-    const table = within(section).getByRole("table", { name: /materials PackTherm can put between the cans/ });
+    const table = within(section).getByRole("table", { name: /materials PackTherm can put between the cells/ });
     const rows = within(table).getAllByRole("row").slice(1);
     expect(rows.map((r) => within(r).getByRole("rowheader").textContent)).toEqual(["RT28HC", "RT31", "OM35", "RT42"]);
     expect(within(rows[0]).getByText("244 kJ/kg")).toBeTruthy();
     expect(within(rows[0]).getByText(/Rolka/)).toBeTruthy();
     expect(within(section).getByText(/stores 14 % less heat/)).toBeTruthy();
-    expect(within(section).getByText("Fillers between the cans")).toBeTruthy();
-    expect(within(section).getByText("Gaps between cans")).toBeTruthy();
+    expect(within(section).getByText("Fillers between the cells")).toBeTruthy();
+    expect(within(section).getByText("Gaps between cells")).toBeTruthy();
     const designs = screen.getByRole("heading", { name: "Designs to compare" }).closest("section")!;
-    expect(within(designs).queryByText("Fillers between the cans")).toBeNull();
+    expect(within(designs).queryByText("Fillers between the cells")).toBeNull();
   });
 });
 

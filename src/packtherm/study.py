@@ -597,7 +597,8 @@ def file_stem(spec: dict) -> str:
         stem = f"{cell}_daily_{d['c_rate']:g}C_x{d['cycles_per_day']}_{d['days']}d"
     else:  # v0.6.21: a named segments duty is named in the file, so two such studies don't collide
         stem = f"{cell}_{d['name']}" if d.get("name") else f"{cell}_segments"
-    stem = f"module_{stem}_{spec['ambient_C']:g}C" + ("_search" if "search" in spec else "")
+    a = spec["ambient_C"]  # v0.8.2: "m5C" below freezing, so -5 and 5 degC don't share a name
+    stem = f"module_{stem}_{'m' if a < 0 else ''}{abs(a):g}C" + ("_search" if "search" in spec else "")
     stem += "_sensitivity" if "sensitivity" in spec else ""
     return re.sub(r"_+", "_", re.sub(r"[^a-z0-9_.]+", "_", stem.lower()))
 

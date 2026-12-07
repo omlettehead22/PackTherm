@@ -12,9 +12,9 @@ export function Intro() {
     <section className="card intro" aria-labelledby="intro-title">
       <h1 id="intro-title">Design the cooling for a battery pack</h1>
       <p className="lede">
-        Give PackTherm a cylindrical cell, a duty and your limits. It simulates air, cold plates, side ribbons,
-        phase-change material and chillers in a packed module, and shows which designs pass, what they add in mass and
-        what they cost to run.
+        Give PackTherm a cell (cylindrical, prismatic or pouch), a duty and your limits. It simulates air, cold plates,
+        side ribbons, fin plates, phase-change material and chillers in a packed module, and shows which designs pass,
+        what they add in mass and what they cost to run.
       </p>
       <ul className="intro__facts">
         {FACTS.map((f) => (

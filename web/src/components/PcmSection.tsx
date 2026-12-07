@@ -24,7 +24,7 @@ export function PcmSection({ headingId, fillers, gaps, values, onChange }: Props
       <h2 id={headingId}>Phase-change material</h2>
       <SectionBrief id="pcm" />
       <p className="pcm-table__title" id={`${headingId}-materials`}>
-        The materials PackTherm can put between the cans
+        The materials PackTherm can put between the cells
       </p>
       <div className="table-scroll">
         <table className="pcm-table" aria-labelledby={`${headingId}-materials`}>

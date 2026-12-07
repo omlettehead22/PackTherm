@@ -246,3 +246,20 @@ def test_a_little_warmth_in_the_cold_is_ready_again():
     hot = ready_again(T[2:], 35 + K, T_peak_C=43.0, T_limit_C=45.0)
     assert list(hot) == [True, False]  # at 35 degC ambient, the 1 K rule as before (26 is below ambient)
     assert not ready_again(np.array([20.0 + K]), 15 + K, T_peak_C=44.0, T_limit_C=45.0)[0]  # 5 K over, 1 K headroom
+
+
+def test_sleeve_masses_follow_the_model_geometry():
+    """v0.8.2: a flat cell's PCM and casing sit on its two large faces, as the model has them."""
+    from types import SimpleNamespace
+
+    from packtherm.cells import get_cell, params_for_cell
+    from packtherm.design import _sleeve_masses
+    from packtherm.materials import PCM_LIBRARY
+
+    for key in ("CALB", "M50"):
+        cell = get_cell(key)
+        g = params_for_cell(cell, 3e-3, 1e-3).geometry
+        study = SimpleNamespace(cell=cell, case_thickness_mm=1.0, case_density=2700.0)
+        m_pcm, m_case = _sleeve_masses(study, "RT42", 3.0)
+        assert m_pcm == pytest.approx(PCM_LIBRARY["RT42"].rho * float(g.shell_volume(g.r_cell, g.r_pcm)))
+        assert m_case == pytest.approx(2700.0 * float(g.shell_volume(g.r_pcm, g.r_case)))

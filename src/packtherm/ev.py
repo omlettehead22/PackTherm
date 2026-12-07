@@ -140,6 +140,7 @@ def wltc_duty(
         steps=steps,
         soc0=soc0,
         soc_limits=(soc_min, 1.0),
+        regen=True,  # its negative current is braking (v0.8.2)
         **kw,
     )
 

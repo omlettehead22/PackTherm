@@ -31,7 +31,7 @@ export function pcmVerdict(d: Design, twin: Design | undefined, ambientC: number
     return dT < 0
       ? "Melts right through before the peak ends: a wider gap (more PCM) or a higher melting point would hold out longer."
       : "Melts right through and then insulates: a wider gap or a higher melting point would help.";
-  if (dT >= 0) return "Melts part-way, but the wax between the cans holds heat in more than it soaks up.";
+  if (dT >= 0) return "Melts part-way, but the wax between the cells holds heat in more than it soaks up.";
   return "Melts part-way through the peak and takes the top off it.";
 }
 

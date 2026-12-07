@@ -80,6 +80,8 @@ class ElectroThermalLoad:
                  current is held to what the map allows at the cell's mean temperature, and the charge
                  held back is made up when the duty next asks for no current (the rest after it), at up
                  to the last charge current asked for. Off for replaying measured tests; studies turn it on.
+    regen      : the duty's negative current is braking (v0.8.2): the charger limits it the same way, but
+                 nothing it holds back is owed or made up.
     max_substep: longest electrical step [s]. A longer thermal step is split
                  into equal electrical substeps at the step's start temperature,
                  so a drive cycle's current is followed at this resolution
@@ -94,6 +96,7 @@ class ElectroThermalLoad:
     entropic: bool = True
     max_substep: float | None = None
     charger: bool = False
+    regen: bool = False
     soc: float = field(init=False)
     log: dict[str, list[float]] = field(init=False, repr=False)
 
@@ -118,9 +121,7 @@ class ElectroThermalLoad:
         self._makeup_A = 0.0
         self.charge_held_s = 0.0
         self.charge_makeup_s = 0.0
-        self.log = {
-            k: [] for k in ("t", "current_A", "soc", "R_ohm", "Q_irr_W", "Q_rev_W", "V", "I_abs_A", "I_req_A")
-        }
+        self.log = {k: [] for k in ("t", "current_A", "soc", "R_ohm", "Q_irr_W", "Q_rev_W", "V", "I_abs_A", "I_req_A")}
 
     def power(self, t: float, dt: float, T_cell: float) -> float:
         h = self.max_substep
@@ -174,6 +175,12 @@ class ElectroThermalLoad:
 
         limit = self.cell.charge_limit_A(T_cell - KELVIN)  # None: no limit; 0: not allowed
         makeup = current == 0.0 and self.charge_owed_As > 0.0
+        if current < 0.0 and self.regen:
+            target = -min(-current, limit) if limit is not None else current
+            q = self._step(t, dt, T_cell, target)
+            if target - current > 1e-12:
+                self.charge_held_s += dt
+            return q
         if current < 0.0:
             self._makeup_A = -current
             target = -min(-current, limit) if limit is not None else current
@@ -324,6 +331,7 @@ def simulate_cell(
     T_initial: float | None = None,
     base=None,
     charger: bool = False,
+    regen: bool = False,
 ):
     """Run an electro-thermal event for one cell in its PCM sleeve and casing.
 
@@ -336,7 +344,9 @@ def simulate_cell(
     P = params_for_cell(cell, pcm_thickness, case_thickness, base=base)
     if T_initial is not None:
         P = P.with_(T_initial=T_initial)
-    load = ElectroThermalLoad(cell, profile, soc0=soc0, soc_limits=soc_limits, entropic=entropic, charger=charger)
+    load = ElectroThermalLoad(
+        cell, profile, soc0=soc0, soc_limits=soc_limits, entropic=entropic, charger=charger, regen=regen
+    )
     res = simulate(P, duration=duration, h=h, T_env=T_env, load=load)
     return res, load
 
@@ -365,7 +375,9 @@ def delivered_share(load: ElectroThermalLoad, until_s: float) -> float:
     return got / asked if asked > 0 else 1.0
 
 
-CHARGE_LEFT_MAX = 0.01  # of the capacity: charge the map held back and never made up, beyond which a duty fails (v0.7.4)
+CHARGE_LEFT_MAX = (
+    0.01  # of the capacity: charge the map held back and never made up, beyond which a duty fails (v0.7.4)
+)
 
 
 def charge_map_summary(cell: Cell, load) -> dict:
@@ -389,6 +401,13 @@ def charge_map_notes(cell: Cell, load) -> list[str]:
     if s["charge_held_min"] <= 0.0:
         return []
     which = "its datasheet's charge map" if cell.charge_map is not None else "its charging temperatures"
+    if getattr(load, "regen", False):  # v0.8.2: a drive cycle's braking
+        return [
+            (
+                f"The charger held the braking current back for {s['charge_held_min']:.0f} min ({which}, at the "
+                "cell's mean temperature): the friction brakes take the rest."
+            )
+        ]
     out = [
         (
             f"The charger held the current back for {s['charge_held_min']:.0f} min ({which}, at the cell's mean "
@@ -479,7 +498,9 @@ def check_fitted_range(cell: Cell, load: ElectroThermalLoad, res, window_s: floa
 
 
 LOW_T_C_RATE = 0.05  # C, held over the window: below it, current in the cold isn't checked against the lower limits
-LOW_T_SLACK_K = 0.05  # K: a dip this small below a lower limit (it reads as the limit, to 0.1 K) is not reported (v0.6.10)
+LOW_T_SLACK_K = (
+    0.05  # K: a dip this small below a lower limit (it reads as the limit, to 0.1 K) is not reported (v0.6.10)
+)
 
 
 def check_limits(cell: Cell, load: ElectroThermalLoad, res, window_s: float = 30.0) -> list[str]:
@@ -532,7 +553,5 @@ def check_limits(cell: Cell, load: ElectroThermalLoad, res, window_s: float = 30
             "(below it, charging can plate lithium)."
         )
     if cell.T_min_discharge_C is not None and T_low_dis < cell.T_min_discharge_C - LOW_T_SLACK_K:
-        warnings.append(
-            f"Discharging at {T_low_dis:.1f} degC, below the {cell.T_min_discharge_C:.0f} degC limit."
-        )
+        warnings.append(f"Discharging at {T_low_dis:.1f} degC, below the {cell.T_min_discharge_C:.0f} degC limit.")
     return warnings
