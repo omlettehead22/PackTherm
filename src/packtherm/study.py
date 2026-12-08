@@ -143,6 +143,8 @@ SPACE_KEYS = {
     "gaps_mm": (list, [2.0], None),
     "packing": (str, "hex", _choice("hex", "square")),
 }
+
+
 def _flat_cell_space(cell, sp: dict) -> tuple[dict, tuple[str, ...]]:
     """A flat cell's design space (v0.7.1): the defaults made for cans, fitted to it.
 
@@ -623,7 +625,9 @@ class StudySpec:
         flat_sp, remarks = _flat_cell_space(cell, sp)
         duty = _duty(s, cell)
         if s["duty"]["type"] in ("peak_shaving", "daily"):  # v0.8.1
-            defaults = {k: flat_sp[k] if sp[k] == SPACE_KEYS[k][1] else None for k in ("air_flows_g_s", "coolant_flows_g_s")}
+            defaults = {
+                k: flat_sp[k] if sp[k] == SPACE_KEYS[k][1] else None for k in ("air_flows_g_s", "coolant_flows_g_s")
+            }
             flat_sp, more = _storage_space(duty, flat_sp, defaults)
             remarks += more
         sp = flat_sp
@@ -739,8 +743,10 @@ class StudyRun:
             return self._sensitivity_json()
         t = res.table
         picks = []
+        traces = getattr(res, "traces", None) or {}
         for key, row in res.picks.items():
-            picks.append({"pick": key, **_row(row)})
+            # v0.9.1: inside the pick, its run over time and its temperature field at the peak
+            picks.append({"pick": key, **_row(row), **({"trace": traces[key]} if key in traces else {})})
         n_feasible = int(t.feasible.sum())
         return {
             "packtherm_results": FORMAT_VERSION,
@@ -858,6 +864,11 @@ class StudyRun:
             paths["search"] = out / f"{stem}_simulated.csv"
             self.result.search.history.to_csv(paths["search"], index=False)
         plot_tradeoff(self.result, paths["chart"])
+        from .report import plot_pick_traces
+
+        picks_png = out / f"{stem}_picks.png"  # v0.9.1: inside the picks
+        if plot_pick_traces(self.result, picks_png) is not None:
+            paths["picks"] = picks_png
         return paths
 
 

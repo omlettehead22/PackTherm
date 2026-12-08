@@ -396,7 +396,8 @@ def charge_map_summary(cell: Cell, load) -> dict:
 
 
 def charge_map_notes(cell: Cell, load) -> list[str]:
-    """Notes on what the charger did (v0.7.4); empty when it never held the current back."""
+    """Notes on what the charger did (v0.7.4); empty when it never held the current back. Each without a full
+    stop, as the rating warnings are joined with "; " (v0.9.1)."""
     s = charge_map_summary(cell, load)
     if s["charge_held_min"] <= 0.0:
         return []
@@ -405,7 +406,7 @@ def charge_map_notes(cell: Cell, load) -> list[str]:
         return [
             (
                 f"The charger held the braking current back for {s['charge_held_min']:.0f} min ({which}, at the "
-                "cell's mean temperature): the friction brakes take the rest."
+                "cell's mean temperature): the friction brakes take the rest"
             )
         ]
     out = [
@@ -413,16 +414,16 @@ def charge_map_notes(cell: Cell, load) -> list[str]:
             f"The charger held the current back for {s['charge_held_min']:.0f} min ({which}, at the cell's mean "
             f"temperature)"
             + (
-                f" and made up the charge in {s['charge_late_min']:.0f} min after the duty."
+                f" and made up the charge in {s['charge_late_min']:.0f} min after the duty"
                 if s["charge_late_min"] > 0
-                else "."
+                else ""
             )
         )
     ]
     if s["charge_left_pct"] > 100.0 * CHARGE_LEFT_MAX:
         out.append(
             f"{s['charge_left_pct']:.0f} % of the capacity was still not charged at the end: the cell stayed "
-            f"where {which} allow{'' if cell.charge_map is None else 's'} little or no charging."
+            f"where {which} allow{'' if cell.charge_map is None else 's'} little or no charging"
         )
     return out
 

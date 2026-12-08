@@ -154,6 +154,7 @@ def _run(P, g1, reg, vol, K, G_cool, G_wall, coolant_T, T_env, load, duration, w
     pcm_vol = vol[pcm].sum()
     C_base = np.where(cell, rho * P.cell.cp, 0.0)
     lu, lu_band = None, None
+    peak_T, peak_field, peak_t = P.T_initial, T.copy(), 0.0  # v0.9.1: the field at the hottest moment
 
     def phase_band(T):
         Tp = T[pcm]
@@ -201,6 +202,8 @@ def _run(P, g1, reg, vol, K, G_cool, G_wall, coolant_T, T_env, load, duration, w
         h_old = h_new
         out["heat"][step + 1] = P_W
         out["T_max"][step + 1] = T[cell].max()
+        if out["T_max"][step + 1] > peak_T:
+            peak_T, peak_field, peak_t = out["T_max"][step + 1], T.copy(), t[step + 1]
         T_lo = T[cell].min()
         if face is not None:
             cooled = cell & (face > 0)
@@ -242,6 +245,8 @@ def _run(P, g1, reg, vol, K, G_cool, G_wall, coolant_T, T_env, load, duration, w
         T_surface=out["T_surf"],
         Q_sinks={"coolant": Q_cool, "wall": Q_wall},
         T_sinks={"coolant": T_cool},
+        T_peak_field=peak_field.reshape(-1, nr).T,
+        t_peak_field=float(peak_t),
     )
     return res, out["T_watch"]
 

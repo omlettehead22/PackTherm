@@ -196,3 +196,28 @@ def test_storage_example_matches_its_study():
         assert cells[-1].startswith("yes") == bool(r["feasible"]), cells[0]
         checked += 1
     assert checked == len(rows)
+
+
+def test_readme_inside_the_picks():
+    """README (v0.9.1): the road trip's picks are hottest at the end of the charge, from their committed traces."""
+    import json
+
+    d = json.loads((ROOT / "docs" / "examples" / "module_m50_roadtrip_130kmh_35c_results.json").read_text())
+    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+    assert "module_m50_roadtrip_130kmh_35c_picks.png" in readme
+    above, spread = [], {}
+    for p in d["picks"]:
+        s = p["trace"]["series"]
+        hot = s["T_hot_C"]
+        i = max(range(len(hot)), key=hot.__getitem__)
+        assert round(s["t_min"][i]) == 166
+        above.append(hot[i] - max(h for t, h in zip(s["t_min"], hot) if t < 106))
+        f = p["trace"]["field"]
+        cell = [k for k, g in enumerate(f["region"]) if g == "cell"]
+        vals = [row[k] for row in f["T_C"] for k in cell]
+        spread[p["pick"]] = max(vals) - min(vals)
+        if "pcm_melted" in s:
+            assert round(100 * max(s["pcm_melted"])) == 34
+    assert f"{min(above):.1f}–{max(above):.1f} K above their motorway peak" in readme
+    assert round(spread["lightest"], 1) == 0.4
+    assert {round(spread["lowest_energy"], 1), round(spread["balanced"], 1)} == {0.6, 0.8}

@@ -1,0 +1,84 @@
+"""Inside the picks (v0.9.1): each design's run over time and its temperature field at the peak."""
+
+import json
+
+import numpy as np
+import pytest
+
+from packtherm.cells import CELLS, LG_M50
+from packtherm.design import DutyCycle, Requirements
+from packtherm.module_design import ModuleDesign, ModuleStudy, evaluate_module_design, run_module_study
+from packtherm.report import plot_pick_traces
+
+DUTY = DutyCycle.constant(1.0, "discharge", soc0=1.0, soc_limits=(0.5, 1.0), rest_after_s=1800)
+
+
+def study(cell=LG_M50, **kw):
+    base = {"topologies": ("none", "air", "ribbon"), "air_flows_g_s": (0.3,), "coolant_flows_g_s": (0.05,), "dt": 4.0}
+    base.update(kw)
+    return ModuleStudy(cell, DUTY, Requirements(T_env_C=25.0), **base)
+
+
+def nums(xs):
+    return np.array([np.nan if x is None else x for x in xs], float)
+
+
+@pytest.mark.parametrize(
+    ("topology", "flow", "filler", "axis"),
+    [("bottom", 0.05, None, "height_mm"), ("ribbon", 0.05, "RT31", "angle_deg"), ("air", 0.3, None, None)],
+)
+def test_trace_matches_the_row(topology, flow, filler, axis):
+    s = study(topologies=(topology,))
+    row = evaluate_module_design(s, ModuleDesign(topology, flow, None, filler), trace=True)
+    tr = row["trace"]
+    json.dumps(tr, allow_nan=False)
+    ser, f = tr["series"], tr["field"]
+    assert len(ser["t_min"]) <= 170 and len(ser["t_min"]) == len(ser["T_hot_C"]) == len(ser["C_rate"])
+    # the hottest point over the run is the row's interior peak, kept at its moment
+    assert np.nanmax(nums(ser["T_hot_C"])) == pytest.approx(row["T_peak_interior_C"], abs=0.01)
+    assert np.nanmax(nums(ser["C_rate"])) == pytest.approx(1.0, abs=1e-3)
+    assert "T_coolant_C" in ser and "T_inlet_hot_C" in ser
+    assert ("pcm_melted" in ser) == bool(filler)
+    assert f["axis"] == axis and len(f["T_C"]) == len(f["y"]) and len(f["T_C"][0]) == len(f["x_mm"])
+    cell = [i for i, g in enumerate(f["region"]) if g == "cell"]
+    field_max = max(max(nums(layer)[cell]) for layer in f["T_C"])
+    # the field is taken when the cell is hottest anywhere: at or above its hottest top or surface point
+    assert field_max >= row["T_peak_interior_C"] - 0.05
+    assert 0 < f["t_min"] <= ser["t_min"][-1]
+
+
+def test_flat_cell_field_runs_through_the_thickness():
+    s = study(CELLS["CALB"], topologies=("bottom",))
+    tr = evaluate_module_design(s, ModuleDesign("bottom", 0.5, None, None), trace=True)["trace"]
+    assert tr["field"]["across"] == "thickness" and tr["field"]["axis"] == "height_mm"
+    assert tr["field"]["x_mm"][-1] < CELLS["CALB"].thickness * 1e3  # half the cell, from its middle plane
+
+
+def test_without_trace_rows_are_as_before():
+    s = study(topologies=("air",))
+    assert "trace" not in evaluate_module_design(s, ModuleDesign("air", 0.3))
+
+
+def test_picks_keep_their_traces_and_draw(tmp_path):
+    r = run_module_study(study(), workers=1)
+    assert r.picks and set(r.traces) == set(r.picks)
+    assert "trace" not in r.table.columns
+    for k, p in r.picks.items():
+        assert np.nanmax(nums(r.traces[k]["series"]["T_hot_C"])) == pytest.approx(p["T_peak_interior_C"], abs=0.01)
+    assert plot_pick_traces(r, tmp_path / "p.png") is not None and (tmp_path / "p.png").stat().st_size > 20_000
+
+
+def test_engine_keeps_traces_at_nominal_only():
+    from packtherm import browser
+
+    doc = json.dumps(
+        {
+            "packtherm_study": 1,
+            "cell": "M50",
+            "mode": "fast",
+            "duty": {"type": "constant", "c_rate": 1},
+            "design_space": {"topologies": ["air"], "fillers": ["none"], "air_flows_g_s": [0.3]},
+        }
+    )
+    assert "trace" in json.loads(browser.evaluate(doc, 0))
+    assert "trace" not in json.loads(browser.evaluate(doc, 0, True))
