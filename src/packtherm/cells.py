@@ -981,6 +981,39 @@ CELLS["LFP280"] = LFP_280
 COMPARISON = frozenset({"M50-DERIVED", "M50-LUMPED", "30T-LUMPED", "HG2-LUMPED", "A123-LUMPED", "CALB-LUMPED", "TURNIGY-LUMPED", "LFP280-LUMPED"})
 
 
+# v0.9.0.1: what each library cell's model rests on, in a line, for the site's library table (figures from
+# README "Validation", docs/FITTING.md, docs/FLAT_CELLS.md and docs/VALIDATION.md).
+EVIDENCE: dict[str, str] = {
+    "M50": "Circuit derived from a physics model, its resistance scaled to measured 2C pulses; predicts measured 1C "
+    "discharges' core to 0.7–1.4 K (25 °C only)",
+    "MJ1": "Datasheet values (lumped resistance); not checked against tests",
+    "PF": "Measured tests: 48 blind tests from 25 to −20 °C, surface temperature within 0.65 K (median)",
+    "30T": "Fitted from its tests at six temperatures (McMaster); 82 held-out checks, 25.6 mV median, 68 % within 1 K",
+    "HG2": "Fitted from its tests (McMaster); 74 held-out checks, 34.7 mV median, 93 % within 1 K",
+    "A123": "Fitted from its drive profiles at seven temperatures (−12 to 45 °C); warm profiles within 4–7 mV",
+    "CALB": "Fitted from open tests at 10, 25 and 40 °C (Univ. Trieste); 9 held-out checks, 10.3 mV median, all "
+    "within 1 K",
+    "TURNIGY": "Fitted from open tests at −10 to 40 °C (McMaster); 67 held-out checks, 10.9 mV median; within 1.1 K "
+    "at 25 and 40 °C, too warm in the cold",
+    "LFP280": "Fitted from open tests at 15 to 35 °C (Univ. Bath), at 0.46C; one held-out charge, 25 mV, within 1 K",
+}
+
+
+def cell_type(c: Cell) -> str:
+    """cylindrical, prismatic or pouch (v0.9.0.1)."""
+    if not c.is_flat:
+        return "cylindrical"
+    return "pouch" if "pouch" in c.form_factor.lower() else "prismatic"
+
+
+def _evidence(key: str) -> str:
+    if key in EVIDENCE:
+        return EVIDENCE[key]
+    base = key.split("-")[0]
+    kind = "derived circuit" if key.endswith("-DERIVED") else "lumped model"
+    return f"For comparison: the {kind} of the {base}, kept to compare against"
+
+
 def library_summary() -> dict[str, dict]:
     """The cell library in brief, as the API's GET /cells and the web app show it."""
     return {
@@ -1000,6 +1033,10 @@ def library_summary() -> dict[str, dict]:
                 if c.is_flat
                 else f"{c.diameter * 1e3:g} x {c.height * 1e3:g}"
             ),
+            # v0.9.0.1: cylindrical, prismatic or pouch; the chemistry; what the model rests on
+            "type": cell_type(c),
+            "chemistry": c.chemistry,
+            "evidence": _evidence(k),
         }
         for k, c in CELLS.items()
     }

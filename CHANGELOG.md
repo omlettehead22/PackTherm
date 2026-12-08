@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.9.0.1
+
+The site makes the flat cells plain to see. Before, nothing at first glance showed that PackTherm has tested prismatic and pouch cells.
+
+- **Changed: the cell list is grouped by type**: cylindrical, prismatic and pouch cells, then the comparison models.
+- **New: the library at a glance**, under the cell picker. It lists each cell to design with: its type, capacity and chemistry, and what its model rests on (for example, the CALB: "fitted from open tests at 10, 25 and 40 °C; 9 held-out checks, 10.3 mV median, all within 1 K"). The figures are those in the README's validation. A picked cell's line says the same.
+- **Changed: the welcome counts 8 cells checked against measured data, cylindrical, prismatic and pouch** (was 5: the flat cells weren't counted).
+- **Changed: `GET /cells`** gives each cell's `type`, `chemistry` and `evidence`.
+- **Tests:** `tests/test_library.py` (every cell to design with has its line), `web/src/library.test.tsx`.
+
 ## 0.9.0
 
 Cell profiles: how each cell's model behaves, worked out by running it. Details in [docs/PROFILES.md](docs/PROFILES.md).

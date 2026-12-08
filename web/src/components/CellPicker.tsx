@@ -13,6 +13,13 @@ const REQUIRED_ORDER = ["name", "format", "chemistry", "capacity_Ah", "V_nominal
 const FLAT_ORDER = ["name", "format", "thickness_mm", "width_mm", "height_mm", "chemistry", "capacity_Ah", "V_nominal",
   "mass_g", "DCIR_mOhm"];
 
+// v0.9.0.1: the library by type, so the flat cells are as plain to see as the cans.
+const TYPES = [
+  ["cylindrical", "Cylindrical cells"],
+  ["prismatic", "Prismatic cells"],
+  ["pouch", "Pouch cells"],
+] as const;
+
 const DERIVED: [string, string, (v: number) => string][] = [
   ["energy_Wh", "Energy", (v) => `${v.toFixed(1)} Wh`],
   ["specific_energy_Wh_kg", "Specific energy", (v) => `${v.toFixed(0)} Wh/kg`],
@@ -69,13 +76,20 @@ export function CellPicker({ schema, cells, form, update, checkCell, profileCell
           <div className="field">
             <label htmlFor={`${id}-lib`}>Library cell</label>
             <select id={`${id}-lib`} value={form.libraryCell} onChange={(e) => update({ libraryCell: e.target.value })}>
-              {Object.entries(cells)
-                .filter(([, c]) => c.group !== "comparison")
-                .map(([k, c]) => (
-                  <option key={k} value={k}>
-                    {k}: {c.name}
-                  </option>
-                ))}
+              {TYPES.map(([t, label]) => {
+                const of = Object.entries(cells).filter(([, c]) => c.group !== "comparison" && (c.type ?? "cylindrical") === t);
+                return (
+                  of.length > 0 && (
+                    <optgroup key={t} label={label}>
+                      {of.map(([k, c]) => (
+                        <option key={k} value={k}>
+                          {k}: {c.name}
+                        </option>
+                      ))}
+                    </optgroup>
+                  )
+                );
+              })}
               {Object.values(cells).some((c) => c.group === "comparison") && (
                 <optgroup label="For comparison only (not for design)">
                   {Object.entries(cells)
@@ -91,14 +105,17 @@ export function CellPicker({ schema, cells, form, update, checkCell, profileCell
           </div>
           {lib && (
             <p className="muted">
-              {lib.format}
+              {lib.type && lib.type !== "cylindrical" ? `${lib.type[0].toUpperCase()}${lib.type.slice(1)} ` : ""}
+              {lib.format === lib.type ? "" : lib.format}
               {lib.size_mm ? ` (${lib.size_mm} mm)` : ""}, {lib.capacity_Ah} Ah, {lib.V_nominal} V, {lib.mass_g.toFixed(1)} g, DC resistance{" "}
-              {lib.DCIR_25C_mOhm.toFixed(0)} mΩ. Model: {lib.model}.
+              {lib.DCIR_25C_mOhm < 10 ? lib.DCIR_25C_mOhm.toFixed(2) : lib.DCIR_25C_mOhm.toFixed(0)} mΩ
+              {lib.chemistry ? `, ${lib.chemistry}` : ""}. Model: {lib.model}.{lib.evidence && lib.group !== "comparison" ? ` ${lib.evidence}.` : ""}
               {lib.group === "comparison" &&
                 " For comparison only: an earlier or simpler model of a library cell (a lumped one has no voltage limits, so no cut-off or charge taper). Design with the cell above it."}
             </p>
           )}
           {lib && <CellProfilePanel libraryKey={form.libraryCell} />}
+          <LibraryTable cells={cells} />
         </>
       )}
 
@@ -156,6 +173,62 @@ export function CellPicker({ schema, cells, form, update, checkCell, profileCell
         </>
       )}
     </section>
+  );
+}
+
+/** The library at a glance (v0.9.0.1): each cell to design with, its type, and what its model rests on. */
+function LibraryTable({ cells }: { cells: Record<string, LibraryCell> }) {
+  const design = Object.entries(cells).filter(([, c]) => c.group !== "comparison");
+  const count = (t: string) => design.filter(([, c]) => (c.type ?? "cylindrical") === t).length;
+  const words = TYPES.map(([t]) => [count(t), t] as const)
+    .filter(([n]) => n > 0)
+    .map(([n, t]) => `${n} ${t}`);
+  return (
+    <details className="library">
+      <summary>
+        The library: {words.slice(0, -1).join(", ")}
+        {words.length > 1 ? " and " : ""}
+        {words[words.length - 1]} cells to design with
+      </summary>
+      <div className="table-scroll">
+        <table className="library__table">
+          <thead>
+            <tr>
+              <th scope="col">Cell</th>
+              <th scope="col">Type</th>
+              <th scope="col">Capacity</th>
+              <th scope="col">Chemistry</th>
+              <th scope="col">What its model rests on</th>
+            </tr>
+          </thead>
+          <tbody>
+            {TYPES.flatMap(([t]) =>
+              design
+                .filter(([, c]) => (c.type ?? "cylindrical") === t)
+                .map(([k, c]) => (
+                  <tr key={k}>
+                    <th scope="row">
+                      {k}
+                      <span className="muted"> {c.name}</span>
+                    </th>
+                    <td>
+                      {t}
+                      {c.format !== t ? ` (${c.format})` : ""}
+                    </td>
+                    <td>{+c.capacity_Ah.toPrecision(3)} Ah</td>
+                    <td>{c.chemistry ?? ""}</td>
+                    <td>{c.evidence ?? c.model}</td>
+                  </tr>
+                )),
+            )}
+          </tbody>
+        </table>
+      </div>
+      <p className="muted small">
+        Each also has an earlier or simpler model kept for comparison, listed apart in the cell list. How each was
+        checked: <a href="https://github.com/omlettehead22/PackTherm#validation">validation</a>.
+      </p>
+    </details>
   );
 }
 

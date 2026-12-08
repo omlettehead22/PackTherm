@@ -9,7 +9,10 @@
   "DCIR_25C_mOhm": 30.0,
   "mass_g": 68.0,
   "shape": "can",
-  "size_mm": "21.1 x 70.15"
+  "size_mm": "21.1 x 70.15",
+  "type": "cylindrical",
+  "chemistry": "NMC811 / graphite-SiOx",
+  "evidence": "Circuit derived from a physics model, its resistance scaled to measured 2C pulses; predicts measured 1C discharges' core to 0.7–1.4 K (25 °C only)"
  },
  "M50-DERIVED": {
   "name": "LG INR21700 M50 (derived circuit, v0.6.8)",
@@ -21,7 +24,10 @@
   "DCIR_25C_mOhm": 30.0,
   "mass_g": 68.0,
   "shape": "can",
-  "size_mm": "21.1 x 70.15"
+  "size_mm": "21.1 x 70.15",
+  "type": "cylindrical",
+  "chemistry": "NMC811 / graphite-SiOx",
+  "evidence": "For comparison: the derived circuit of the M50, kept to compare against"
  },
  "M50-LUMPED": {
   "name": "LG INR21700 M50 (lumped DCIR)",
@@ -33,7 +39,10 @@
   "DCIR_25C_mOhm": 30.0,
   "mass_g": 68.0,
   "shape": "can",
-  "size_mm": "21.1 x 70.15"
+  "size_mm": "21.1 x 70.15",
+  "type": "cylindrical",
+  "chemistry": "NMC811 / graphite-SiOx",
+  "evidence": "For comparison: the lumped model of the M50, kept to compare against"
  },
  "MJ1": {
   "name": "LG INR18650 MJ1",
@@ -45,7 +54,10 @@
   "DCIR_25C_mOhm": 60.0,
   "mass_g": 46.800000000000004,
   "shape": "can",
-  "size_mm": "18.3 x 65.1"
+  "size_mm": "18.3 x 65.1",
+  "type": "cylindrical",
+  "chemistry": "NMC811 / graphite-Si",
+  "evidence": "Datasheet values (lumped resistance); not checked against tests"
  },
  "PF": {
   "name": "Panasonic NCR18650PF",
@@ -57,7 +69,10 @@
   "DCIR_25C_mOhm": 46.0,
   "mass_g": 47.0,
   "shape": "can",
-  "size_mm": "18.5 x 65.3"
+  "size_mm": "18.5 x 65.3",
+  "type": "cylindrical",
+  "chemistry": "NCA / graphite",
+  "evidence": "Measured tests: 48 blind tests from 25 to −20 °C, surface temperature within 0.65 K (median)"
  },
  "30T-LUMPED": {
   "name": "Samsung INR21700 30T (lumped DCIR)",
@@ -69,7 +84,10 @@
   "DCIR_25C_mOhm": 14.3,
   "mass_g": 65.0,
   "shape": "can",
-  "size_mm": "21.22 x 70.3"
+  "size_mm": "21.22 x 70.3",
+  "type": "cylindrical",
+  "chemistry": "Li-ion (cathode not stated by the source)",
+  "evidence": "For comparison: the lumped model of the 30T, kept to compare against"
  },
  "30T": {
   "name": "Samsung INR21700 30T",
@@ -81,7 +99,10 @@
   "DCIR_25C_mOhm": 14.260368773060923,
   "mass_g": 65.0,
   "shape": "can",
-  "size_mm": "21.22 x 70.3"
+  "size_mm": "21.22 x 70.3",
+  "type": "cylindrical",
+  "chemistry": "Li-ion (cathode not stated by the source)",
+  "evidence": "Fitted from its tests at six temperatures (McMaster); 82 held-out checks, 25.6 mV median, 68 % within 1 K"
  },
  "HG2-LUMPED": {
   "name": "LG INR18650-HG2 (lumped DCIR)",
@@ -93,7 +114,10 @@
   "DCIR_25C_mOhm": 28.299999999999997,
   "mass_g": 45.0,
   "shape": "can",
-  "size_mm": "18.3 x 65"
+  "size_mm": "18.3 x 65",
+  "type": "cylindrical",
+  "chemistry": "NMC / graphite + SiO",
+  "evidence": "For comparison: the lumped model of the HG2, kept to compare against"
  },
  "HG2": {
   "name": "LG INR18650-HG2",
@@ -105,7 +129,10 @@
   "DCIR_25C_mOhm": 28.531127742238763,
   "mass_g": 45.0,
   "shape": "can",
-  "size_mm": "18.3 x 65"
+  "size_mm": "18.3 x 65",
+  "type": "cylindrical",
+  "chemistry": "NMC / graphite + SiO",
+  "evidence": "Fitted from its tests (McMaster); 74 held-out checks, 34.7 mV median, 93 % within 1 K"
  },
  "A123-LUMPED": {
   "name": "A123 ANR26650M1B (lumped DCIR)",
@@ -117,7 +144,10 @@
   "DCIR_25C_mOhm": 13.4,
   "mass_g": 76.0,
   "shape": "can",
-  "size_mm": "26 x 65"
+  "size_mm": "26 x 65",
+  "type": "cylindrical",
+  "chemistry": "LFP / graphite",
+  "evidence": "For comparison: the lumped model of the A123, kept to compare against"
  },
  "A123": {
   "name": "A123 ANR26650M1B",
@@ -129,7 +159,10 @@
   "DCIR_25C_mOhm": 13.364728916661804,
   "mass_g": 76.0,
   "shape": "can",
-  "size_mm": "26 x 65"
+  "size_mm": "26 x 65",
+  "type": "cylindrical",
+  "chemistry": "LFP / graphite",
+  "evidence": "Fitted from its drive profiles at seven temperatures (−12 to 45 °C); warm profiles within 4–7 mV"
  },
  "CALB-LUMPED": {
   "name": "CALB L148N58A (lumped DCIR)",
@@ -141,7 +174,10 @@
   "DCIR_25C_mOhm": 1.55,
   "mass_g": 926.0,
   "shape": "flat",
-  "size_mm": "148.24 x 26.66 x 105.9"
+  "size_mm": "148.24 x 26.66 x 105.9",
+  "type": "prismatic",
+  "chemistry": "NMC811 / graphite",
+  "evidence": "For comparison: the lumped model of the CALB, kept to compare against"
  },
  "CALB": {
   "name": "CALB L148N58A",
@@ -153,7 +189,10 @@
   "DCIR_25C_mOhm": 1.5517132133046478,
   "mass_g": 926.0,
   "shape": "flat",
-  "size_mm": "148.24 x 26.66 x 105.9"
+  "size_mm": "148.24 x 26.66 x 105.9",
+  "type": "prismatic",
+  "chemistry": "NMC811 / graphite",
+  "evidence": "Fitted from open tests at 10, 25 and 40 °C (Univ. Trieste); 9 held-out checks, 10.3 mV median, all within 1 K"
  },
  "TURNIGY-LUMPED": {
   "name": "Turnigy Graphene 5000mAh 65C (lumped DCIR)",
@@ -165,7 +204,10 @@
   "DCIR_25C_mOhm": 3.57,
   "mass_g": 138.0,
   "shape": "flat",
-  "size_mm": "51 x 10.5 x 144"
+  "size_mm": "51 x 10.5 x 144",
+  "type": "pouch",
+  "chemistry": "LiPo (cathode not stated by the source)",
+  "evidence": "For comparison: the lumped model of the TURNIGY, kept to compare against"
  },
  "TURNIGY": {
   "name": "Turnigy Graphene 5000mAh 65C",
@@ -177,7 +219,10 @@
   "DCIR_25C_mOhm": 3.569141398713107,
   "mass_g": 138.0,
   "shape": "flat",
-  "size_mm": "51 x 10.5 x 144"
+  "size_mm": "51 x 10.5 x 144",
+  "type": "pouch",
+  "chemistry": "LiPo (cathode not stated by the source)",
+  "evidence": "Fitted from open tests at −10 to 40 °C (McMaster); 67 held-out checks, 10.9 mV median; within 1.1 K at 25 and 40 °C, too warm in the cold"
  },
  "LFP280-LUMPED": {
   "name": "280 Ah LFP prismatic (TEMPEST, lumped DCIR)",
@@ -189,7 +234,10 @@
   "DCIR_25C_mOhm": 0.49299999999999994,
   "mass_g": 5420.0,
   "shape": "flat",
-  "size_mm": "173.7 x 71.7 x 204.6"
+  "size_mm": "173.7 x 71.7 x 204.6",
+  "type": "prismatic",
+  "chemistry": "LFP / graphite",
+  "evidence": "For comparison: the lumped model of the LFP280, kept to compare against"
  },
  "LFP280": {
   "name": "280 Ah LFP prismatic (TEMPEST)",
@@ -201,6 +249,9 @@
   "DCIR_25C_mOhm": 0.49287574207898555,
   "mass_g": 5420.0,
   "shape": "flat",
-  "size_mm": "173.7 x 71.7 x 204.6"
+  "size_mm": "173.7 x 71.7 x 204.6",
+  "type": "prismatic",
+  "chemistry": "LFP / graphite",
+  "evidence": "Fitted from open tests at 15 to 35 °C (Univ. Bath), at 0.46C; one held-out charge, 25 mV, within 1 K"
  }
 }

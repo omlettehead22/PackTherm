@@ -69,6 +69,9 @@ export interface LibraryCell {
   mass_g: number;
   shape?: string; // v0.7.1: "can" or "flat"
   size_mm?: string; // v0.7.1: "diameter x height", or "width x thickness x height"
+  type?: string; // v0.9.0.1: "cylindrical", "prismatic" or "pouch"
+  chemistry?: string;
+  evidence?: string; // what the model rests on, in a line
 }
 
 export interface CellCheck {
