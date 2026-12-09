@@ -20,25 +20,51 @@ jobs:
     runs-on: ubuntu-latest
     environment:
       name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+      url: ${{ steps.deployment.outputs.page_url || steps.deployment_retry.outputs.page_url }}
     steps:
+      # v0.9.1.1: two merges close together start two CI runs, and each starts a deploy when it passes. Only the
+      # newest commit on main is deployed, so a run that finishes late can't put older code back on the site.
+      - name: Is this still the newest commit on main?
+        id: newest
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
+        run: |
+          tip=$(gh api repos/${{ github.repository }}/commits/main --jq .sha)
+          if [ "$tip" = "$SHA" ]; then echo "go=true" >> "$GITHUB_OUTPUT"; else
+            echo "go=false" >> "$GITHUB_OUTPUT"; echo "Skipped: $SHA is not main's newest commit ($tip)"; fi
       - uses: actions/checkout@v4
+        if: steps.newest.outputs.go == 'true'
         with:
           ref: ${{ github.event.workflow_run.head_sha || github.sha }}
       - uses: actions/setup-python@v5
+        if: steps.newest.outputs.go == 'true'
         with:
           python-version: "3.12"
       - run: pip install -e .
+        if: steps.newest.outputs.go == 'true'
       - uses: actions/setup-node@v4
+        if: steps.newest.outputs.go == 'true'
         with:
           node-version: 22
           cache: npm
           cache-dependency-path: web/package-lock.json
       - run: npm ci
+        if: steps.newest.outputs.go == 'true'
         working-directory: web
       - run: python web/scripts/build_pages.py --out site
+        if: steps.newest.outputs.go == 'true'
       - uses: actions/upload-pages-artifact@v3
+        if: steps.newest.outputs.go == 'true'
         with:
           path: site
+      # Fetching the artifact sometimes fails on GitHub's side ("Fetching artifact metadata failed"): try again once.
       - id: deployment
+        if: steps.newest.outputs.go == 'true'
+        uses: actions/deploy-pages@v4
+        continue-on-error: true
+      - if: steps.newest.outputs.go == 'true' && steps.deployment.outcome == 'failure'
+        run: sleep 60
+      - id: deployment_retry
+        if: steps.newest.outputs.go == 'true' && steps.deployment.outcome == 'failure'
         uses: actions/deploy-pages@v4
