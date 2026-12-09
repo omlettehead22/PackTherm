@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.9.1.1
+
+The site's deploy.
+
+- **Fixed: the site could be left a version behind.** Merging v0.9.0.1 and v0.9.1 minutes apart started two CI runs, and each started a deploy when it passed. The v0.9.0.1 deploy went through. The v0.9.1 deploy then failed on GitHub's side ("Fetching artifact metadata failed"), so the site kept running the v0.9.0.1 engine until a manual redeploy. Now:
+  - a deploy goes ahead only for main's newest commit, so a run that finishes late can't put older code back on the site;
+  - a failed deploy is retried once, a minute later.
+- **Released:** v0.8.0 to v0.9.1 on GitHub Releases, each with its wheel.
+
 ## 0.9.1
 
 Inside the picks: what each pick's hottest cell does over the duty, and the temperature across it at its peak.
