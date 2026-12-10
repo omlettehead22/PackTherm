@@ -70,6 +70,7 @@ How PackTherm grew from an MSc thesis model to a module design tool. Results on 
 | **v0.9.0.1** | The site shows the library by type: 6 cylindrical, 2 prismatic and 1 pouch cell to design with, each with what its model rests on; the welcome counts the 8 cells checked against measured data |
 | **v0.9.1** | Inside the picks: each pick's hottest cell over the duty (hottest and coolest points, the inlet cell, coolant, current, PCM melted) and the temperature field across it at its peak, kept from the sweep: in the results, a chart from the CLI, and on the site |
 | **v0.9.1.1** | The site deploys only main's newest commit and retries a failed deploy once; v0.8.0 to v0.9.1 released |
+| **v0.9.1.2** | The site's 1.5C example says up front that no design passing is its finding; a stale backlog line fixed |
 | **v0.6.13** | Battery life from NREL's BLAST-Lite ageing models: capacity left after 8 years of the duty once a day, parked at the ambient between; road trip at 35 °C 46–52 % sealed, 55–57 % for the cooled designs that pass |
 
 ## v0.3.1: single-cell design advisor

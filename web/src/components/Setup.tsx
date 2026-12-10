@@ -48,6 +48,7 @@ export function Setup({ schema, limits, checks, cells, form, setForm, onRun, onO
   const check = useServerCheck<Study, StudyCheck>(study, checks.checkStudy);
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<ApiError | null>(null);
+  const [presetNote, setPresetNote] = useState<string | null>(null); // v0.9.1.2: what an example finds
 
   const type = String(form.duty.type);
   const dutyKeys = schema.duty.uses[type] ?? [];
@@ -104,7 +105,10 @@ export function Setup({ schema, limits, checks, cells, form, setForm, onRun, onO
               key={p.file}
               type="button"
               className="button button--secondary"
-              onClick={() => setForm(formFromStudy(schema, p.study as unknown as Record<string, Json>, form))}
+              onClick={() => {
+                setForm(formFromStudy(schema, p.study as unknown as Record<string, Json>, form));
+                setPresetNote("note" in p ? (p.note as string) : null);
+              }}
             >
               {p.label}
             </button>
@@ -124,6 +128,11 @@ export function Setup({ schema, limits, checks, cells, form, setForm, onRun, onO
             </label>
           )}
         </div>
+        {presetNote && (
+          <div className="notice notice--info" role="status">
+            <p>{presetNote}</p>
+          </div>
+        )}
       </section>
 
       <section className="card" aria-labelledby={`${id}-study`}>

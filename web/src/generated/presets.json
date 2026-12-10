@@ -14,7 +14,7 @@
   }
  },
  {
-  "label": "1.5C discharge",
+  "label": "1.5C discharge (none passes)",
   "file": "m50_discharge_1.5c_25c.yaml",
   "study": {
    "packtherm_study": 1,
@@ -25,7 +25,8 @@
     "type": "constant",
     "c_rate": 1.5
    }
-  }
+  },
+  "note": "No design passes this one, and that is the finding: run to empty at its rated 1.5C, the M50 passes 45 °C somewhere whatever cools it (its measured resistance doubled its heat, v0.6.9). The results still compare the designs, and name the coolest. To see designs pass, lower the current to 1C or raise the peak limit."
  },
  {
   "label": "WLTC city driving",
