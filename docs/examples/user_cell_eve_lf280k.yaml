@@ -11,7 +11,7 @@ V_nominal: 3.2
 mass_g: 5220
 # ASSUMPTION: the sheet gives only the 1 kHz AC impedance, at most 0.25 mOhm, which is lower than the DC
 # resistance a study needs. 0.5 mOhm is the 10 s DC resistance PackTherm fitted on a 280 Ah LFP can of this
-# size (the TEMPEST cell, LFP280: 0.49 mOhm at 25 degC); 0.6 allows for the spread between cells.
+# size (the TEMPEST cell, LFP280: 0.50 mOhm at 25 degC); 0.6 allows for the spread between cells.
 DCIR_mOhm: 0.5
 DCIR_max_mOhm: 0.6
 max_charge_A: 280     # 1C, at 0-45 degC only

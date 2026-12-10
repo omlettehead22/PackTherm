@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.9.2
+
+The profiles' two findings (v0.9.0), checked.
+
+- **Changed: a fitted cell's resistances now fall as it warms.** Each temperature is fitted on its own tests, so a branch could come out larger at a warmer temperature: the A123's 10-minute resistance was 33 mΩ at 25 °C and 37 at 35. After the last round, the fit now replays 10 minutes at 1C at each temperature; if the total rises anywhere by more than 3 %, each fitted resistance is made one-way (the closest one-way sequence through its fitted values), and the report lists what moved. Every fitted cell was refitted and compared:
+  - **LG HG2:** checks 34.7 → 27.1 mV median, 93 → 96 % within 1 K. Its 40 °C checks gain most (12–59 → 5–25 mV); its 10 °C checks are 1–5 mV worse.
+  - **A123:** 18.6 → 18.8 mV. Its 10-minute resistance is now 37 mΩ at 25 °C and 34 at 30–45 °C (a 2 % rise is left, from the state-of-charge factor). Its 10 s resistance at 25 °C is 16.4 mΩ (was 13.4): with no pulse tests that part was never pinned.
+  - **280 Ah LFP:** 25.2 → 26.1 mV on its one check.
+  - **CALB, Turnigy, Samsung 30T, Panasonic:** their totals already fell, so their fits are unchanged.
+- **Changed: the 280 Ah LFP's thermal properties are measured ones.** It used the wound LFP cells' figures (0.35 W/m K across the layers, 31 along, 1100 J/kg K). It now uses those measured on a 280 Ah prismatic LFP cell (0.91 across, 19.4 along the height, 1020 J/kg K; Zhang, Zhang and Kong 2024). At 1C its middle sits 18 K above its faces, not 48. On a cold plate under it, it runs 1.5–2.5 K warmer and spreads 4–7 K more, since less heat travels up its height.
+- **Checked: the 280 Ah LFP against that paper's adiabatic 0.5C charge.** The paper measured 15.1 W on average. The fitted cell makes 17.0 W (13 % more), the lumped one 16.6 W. That is within the 0.5C the cell was fitted on. No open test above 0.5C was found, so its 1C figures stay marked as unchecked.
+- **Changed: the HG2, A123 and 280 Ah lumped cells** carry their refitted circuits' 10 s resistance (27.6, 16.4 and 0.50 mΩ).
+- **Rerun:** the tab sweep, the flat-cell lumped check and the storage example. The lumped check's cold columns for the 280 Ah cell moved a lot (0.93–1.21 → 0.38–1.37). Below 15 °C its circuit is itself an extrapolation, so neither is evidence.
+- **Fixed:** PROFILES.md said every cell's 10-minute resistance is 1.5–2.1 times its 10 s value; the two lumped LFP cells are 2.3 times. The README's "Next" row still named cell profiles, done in v0.9.0.
+- **Tests:** `tests/test_monotone.py` (the one-way sequence; every fitted cell's resistance falls as it warms, within 3 %).
+STORAGE_PLACEHOLDER
+
 ## 0.9.1.2
 
 A tidy-up.

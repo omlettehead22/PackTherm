@@ -71,6 +71,7 @@ How PackTherm grew from an MSc thesis model to a module design tool. Results on 
 | **v0.9.1** | Inside the picks: each pick's hottest cell over the duty (hottest and coolest points, the inlet cell, coolant, current, PCM melted) and the temperature field across it at its peak, kept from the sweep: in the results, a chart from the CLI, and on the site |
 | **v0.9.1.1** | The site deploys only main's newest commit and retries a failed deploy once; v0.8.0 to v0.9.1 released |
 | **v0.9.1.2** | The site's 1.5C example says up front that no design passing is its finding; a stale backlog line fixed |
+| **v0.9.2** | The profiles' findings checked: fitted resistances made to fall as a cell warms (HG2 checks 34.7 → 27.1 mV; A123 and 280 Ah LFP about 1 mV worse); the 280 Ah LFP on a measured 280 Ah LFP's conductivity (middle 18 K above its faces at 1C, not 48) and within 13 % of a published adiabatic 0.5C charge's heat; above 0.5C it stays unchecked |
 | **v0.6.13** | Battery life from NREL's BLAST-Lite ageing models: capacity left after 8 years of the duty once a day, parked at the ambient between; road trip at 35 °C 46–52 % sealed, 55–57 % for the cooled designs that pass |
 
 ## v0.3.1: single-cell design advisor

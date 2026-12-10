@@ -32,13 +32,17 @@ matches measurements, read the fit report and [VALIDATION.md](VALIDATION.md).
 ## What the profiles show
 
 - **The slow losses matter.** Ten minutes into a 1C discharge at 25 °C, every library cell's resistance is 1.5 to
-  2.1 times its 10 s value: the M50 34 → 55 mΩ, the CALB 1.6 → 2.5 mΩ, the 280 Ah LFP 0.55 → 1.14 mΩ. A
+  2.3 times its 10 s value: the M50 34 → 55 mΩ, the CALB 1.6 → 2.5 mΩ, the 280 Ah LFP 0.56 → 1.08 mΩ. A
   datasheet's DC resistance, read over seconds, understates a drive's heat by that much. The lumped model's slow
   branch (v0.6.11) is there for this reason.
-- **The 280 Ah LFP at 1C is beyond its tests.** It was fitted at 0.46C. At 1C and 25 °C its model makes 100 W.
-  Once settled, its middle would sit 48 K above its faces: through its 72 mm, at 0.35 W/m K across the layers. It
-  takes about an hour to settle, so a 1 h discharge never gets there. Both figures are the model carried past its
-  data, so they are marked in the profile and listed in [BACKLOG.md](BACKLOG.md).
-- **The A123's slow resistance stops falling above 25 °C.** At 10 minutes it is 33 mΩ at 25 and 30 °C, and
-  36–37 mΩ at 35–40 °C. Its fitted middle branch is larger at 40 °C than at 25 °C. This is a quirk of the fit by
-  temperature, now listed in the backlog.
+- **The 280 Ah LFP at 1C is beyond its tests.** It was fitted at 0.46C. At 1C and 25 °C its model makes 95 W,
+  and once settled its middle sits 18 K above its faces, settling in about 20 minutes. v0.9.0 gave 100 W and 48 K:
+  that used 0.35 W/m K across the layers, an NMC can's figure. Measured on a 280 Ah LFP cell, it is 0.91 W/m K
+  across and 19.4 along the height, with a heat capacity of 1020 J/kg K [Zhang2024], which v0.9.2 uses. The
+  heat at 1C is still the model carried past its data: no open test of this cell above 0.5C was found, so it
+  stays marked in the profile and in studies.
+- **The A123's slow resistance now falls as it warms, nearly.** v0.9.0 found it 33 mΩ at 25 and 30 °C and
+  36–37 mΩ at 35–40 °C: fitted one temperature at a time, its middle branch came out larger at 40 °C than at
+  25 °C. v0.9.2's fitting makes each resistance fall as the cell warms ([FITTING.md](FITTING.md#resistance-that-falls-as-the-cell-warms-v092)).
+  It is now 37 mΩ at 25 °C and 34 mΩ at 30–45 °C, within 3 % from step to step; what is left is the
+  state-of-charge factor and the open-circuit curve, not the fitted branches.

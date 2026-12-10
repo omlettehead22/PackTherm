@@ -128,9 +128,9 @@ DCIR_mOhm: 1.55
 |---|---|---|---|
 | CALB L148N58A (NMC) | 0.93–1.11 | 0.61–1.01 | 0.64–1.04 (22 kJ/mol) |
 | Turnigy 5 Ah pouch | 0.85–1.09 | 0.21–0.81 | 0.32–1.02 (32 kJ/mol) |
-| 280 Ah LFP | 0.87–1.09 | 0.29–1.00 | 0.93–1.21 (44 kJ/mol) |
+| 280 Ah LFP | 0.90–1.17 | 0.09–0.73 | 0.38–1.37 (50 kJ/mol) |
 
-So at room temperature a flat cell from its datasheet is within about ±15 % of its fitted circuit's heat. In the cold the default rise is too gentle for two of the three: give `DCIR_cold_mOhm` where the datasheet has a resistance in the cold, which brings the LFP within 0.93–1.21. The Turnigy stays low at −10 °C even so (its circuit's losses grow faster than any single activation energy says).
+So at room temperature a flat cell from its datasheet is within about −15 to +17 % of its fitted circuit's heat. In the cold the default rise is too gentle: give `DCIR_cold_mOhm` where the datasheet has a resistance in the cold. The Turnigy stays low at −10 °C even so (its circuit's losses grow faster than any single activation energy says). The 280 Ah LFP's circuit was fitted at 15–35 °C only, so below that it is an extrapolation too, and its columns there compare two extrapolations: refitted in v0.9.2, its middle branch is carried into the cold by a steeper law (127 kJ/mol, was 86), and its cold columns moved from 0.29–1.00 and 0.93–1.21 to those above. Neither is evidence about the real cell in the cold.
 
 ### Cells from BPX files
 

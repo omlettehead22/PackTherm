@@ -111,7 +111,7 @@
   "format": "18650",
   "capacity_Ah": 3.0,
   "V_nominal": 3.6,
-  "DCIR_25C_mOhm": 28.299999999999997,
+  "DCIR_25C_mOhm": 27.599999999999998,
   "mass_g": 45.0,
   "shape": "can",
   "size_mm": "18.3 x 65",
@@ -126,13 +126,13 @@
   "format": "18650",
   "capacity_Ah": 2.7788,
   "V_nominal": 3.6,
-  "DCIR_25C_mOhm": 28.531127742238763,
+  "DCIR_25C_mOhm": 27.563941600570285,
   "mass_g": 45.0,
   "shape": "can",
   "size_mm": "18.3 x 65",
   "type": "cylindrical",
   "chemistry": "NMC / graphite + SiO",
-  "evidence": "Fitted from its tests (McMaster); 74 held-out checks, 34.7 mV median, 93 % within 1 K"
+  "evidence": "Fitted from its tests (McMaster); 74 held-out checks, 27.1 mV median, 96 % within 1 K"
  },
  "A123-LUMPED": {
   "name": "A123 ANR26650M1B (lumped DCIR)",
@@ -141,7 +141,7 @@
   "format": "26650",
   "capacity_Ah": 2.5,
   "V_nominal": 3.3,
-  "DCIR_25C_mOhm": 13.4,
+  "DCIR_25C_mOhm": 16.400000000000002,
   "mass_g": 76.0,
   "shape": "can",
   "size_mm": "26 x 65",
@@ -156,7 +156,7 @@
   "format": "26650",
   "capacity_Ah": 2.5777,
   "V_nominal": 3.3,
-  "DCIR_25C_mOhm": 13.364728916661804,
+  "DCIR_25C_mOhm": 16.40096693477046,
   "mass_g": 76.0,
   "shape": "can",
   "size_mm": "26 x 65",
@@ -231,7 +231,7 @@
   "format": "prismatic",
   "capacity_Ah": 280.0,
   "V_nominal": 3.2,
-  "DCIR_25C_mOhm": 0.49299999999999994,
+  "DCIR_25C_mOhm": 0.502,
   "mass_g": 5420.0,
   "shape": "flat",
   "size_mm": "173.7 x 71.7 x 204.6",
@@ -246,12 +246,12 @@
   "format": "prismatic",
   "capacity_Ah": 302.3,
   "V_nominal": 3.2,
-  "DCIR_25C_mOhm": 0.49287574207898555,
+  "DCIR_25C_mOhm": 0.5023538854469356,
   "mass_g": 5420.0,
   "shape": "flat",
   "size_mm": "173.7 x 71.7 x 204.6",
   "type": "prismatic",
   "chemistry": "LFP / graphite",
-  "evidence": "Fitted from open tests at 15 to 35 °C (Univ. Bath), at 0.46C; one held-out charge, 25 mV, within 1 K"
+  "evidence": "Fitted from open tests at 15 to 35 °C (Univ. Bath), at 0.46C; one held-out charge, 26 mV, within 1 K; above 0.5C unchecked"
  }
 }

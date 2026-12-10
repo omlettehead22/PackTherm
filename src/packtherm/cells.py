@@ -93,6 +93,13 @@ Sources
 [LF280K]      EVE LF280K listings (EVE's sheet as resold): 173.7 x 71.7 x 204.6 mm
               without terminals (207.2 with), 5.42 kg, 280 Ah, 3.2 V, 2.5-3.65 V.
               The usual 280 Ah LFP can; a stand-in for [Gray2026]'s cell.
+[Zhang2024]   Y. Zhang, W. Zhang and W. Kong, "Numerical and experimental study on
+              thermal behavior of prismatic lithium-ion battery for large-capacity
+              energy storage", J. Energy Storage 83 (2024) 110620. A 280 Ah
+              prismatic LFP cell, measured: specific heat 1020 J/kg K (22-60 degC);
+              conductivity 0.911 W/m K through its thickness, 0.923 across its
+              width, 19.4 along its height; an adiabatic 0.5C charge warmed it
+              21.3 K at 15.1 W mean (v0.9.2).
 [LF280-spec]  EVE Energy, LF280 (3.2 V 280 Ah) product specification, version E,
               2019-04-30, appendix table 1: allowable charging current by cell
               temperature (the charge map, v0.7.4).
@@ -745,10 +752,10 @@ LG_HG2_LUMPED = Cell(
     height=65.0e-3,
     # Derived: 3.6 V x 3.0 Ah at 240 Wh/kg [HG2-TI] is 45 g; no mass is stated.
     mass=0.045,
-    # The fitted circuit's 10 s DC resistance at mid charge, 1.5C and 25 degC (HG2 below); it
-    # rises 2x by 0 degC, close to the default Arrhenius law's 20 kJ/mol.
-    R0_25C=0.0283,
-    R0_range=(0.0255, 0.0311),
+    # The fitted circuit's 10 s DC resistance at mid charge, 1.5C and 25 degC (HG2 below; 28.3 mOhm
+    # before v0.9.2); it rises 2x by 0 degC, close to the default Arrhenius law's 20 kJ/mol.
+    R0_25C=0.0276,
+    R0_range=(0.0248, 0.0304),
     # ASSUMPTION: NMC811-family jelly-roll properties, as for the other library cells.
     cp=_CP_JR,
     k_radial=_K_JR,
@@ -791,9 +798,10 @@ A123_26650_LUMPED = Cell(
     height=65.0e-3,
     mass=0.076,
     # The fitted circuit's 10 s DC resistance at mid charge, 1.5C and 25 degC (A123 below; 16.9 mOhm
-    # in v0.6.6, 14.4 in v0.6.7); it rises 2.2x by 5 degC and 8x by -15 degC.
-    R0_25C=0.0134,
-    R0_range=(0.0121, 0.0147),
+    # in v0.6.6, 14.4 in v0.6.7, 13.4 in v0.6.8, 16.4 from v0.9.2: with no pulse tests the 10 s part is not
+    # pinned, and v0.9.2's one-way step moved it); it rises 1.8x by 5 degC and 6.4x by -15 degC.
+    R0_25C=0.0164,
+    R0_range=(0.0148, 0.0180),
     # Whole-cell LFP values, as for user-defined LFP cells (v0.5.4).
     cp=LFP_CP,
     k_radial=LFP_K_RADIAL,
@@ -941,13 +949,16 @@ LFP_280_LUMPED = Cell(
     tab_share=0.05,
     height=204.6e-3,
     mass=5.42,
-    # The fitted circuit's 10 s DC resistance at mid charge, 1.5C and 25 degC (LFP280 below): 0.49 mOhm. The
+    # The fitted circuit's 10 s DC resistance at mid charge, 1.5C and 25 degC (LFP280 below): 0.50 mOhm. The
     # dataset's 0.5C (140 A) pulses read directly: 0.62 mOhm at 25 degC, 0.82 at 15, 0.51 at 35.
-    R0_25C=0.493e-3,
-    R0_range=(0.44e-3, 0.54e-3),
-    cp=LFP_CP,
-    k_radial=LFP_K_RADIAL,
-    k_axial=LFP_K_AXIAL,
+    R0_25C=0.502e-3,
+    R0_range=(0.45e-3, 0.55e-3),
+    # v0.9.2: measured on a 280 Ah prismatic LFP cell [Zhang2024] (was the cylindrical-LFP defaults, 1100 J/kg K
+    # and 0.35 / 31 W/m K: the 0.35, from wound 18650 and 26650 cells, put its middle 2.6 times further above its
+    # faces than this measurement does). ASSUMPTION: [Zhang2024]'s cell for this one; its maker is not given either.
+    cp=1020.0,
+    k_radial=0.911,
+    k_axial=19.4,
     dUdT=lfp_graphite_dUdT,
     max_charge_C=0.5,  # [LF280K]: 0.5C standard (1C maximum)
     max_discharge_C=1.0,
@@ -959,7 +970,7 @@ LFP_280_LUMPED = Cell(
     # from 0 to 10 degC, 1C from 10 to 45, 0.2C to 50 and 0.1C to 55 (both "below 3.60 V"); none outside. ASSUMPTION:
     # the LF280's map for this stand-in can; its voltage conditions are not modelled.
     charge_map=((0.0, 10.0, 0.2), (10.0, 45.0, 1.0), (45.0, 50.0, 0.2), (50.0, 55.0, 0.1)),
-    sources=("Gray2026", "LF280K", "LF280-spec"),
+    sources=("Gray2026", "LF280K", "LF280-spec", "Zhang2024"),
     **LUMPED_SLOW["LFP"],
 )
 
@@ -969,7 +980,7 @@ CELLS["LFP280-LUMPED"] = LFP_280_LUMPED
 # and discharges (docs/examples/fitting/tempest_lfp_280_tests.yaml; the report beside it). No drive cycles: the
 # one check is the 20 degC charge, held out (25 mV). Its capacity, 302 Ah at 25 degC, is above the 280 Ah rating.
 LFP_280 = _packaged_fitted_cell(
-    "tempest_lfp_280_fitted.yaml", "280 Ah LFP prismatic (TEMPEST)", ("Gray2026", "LF280K", "LF280-spec")
+    "tempest_lfp_280_fitted.yaml", "280 Ah LFP prismatic (TEMPEST)", ("Gray2026", "LF280K", "LF280-spec", "Zhang2024")
 )
 CELLS["LFP280"] = LFP_280
 
@@ -989,13 +1000,13 @@ EVIDENCE: dict[str, str] = {
     "MJ1": "Datasheet values (lumped resistance); not checked against tests",
     "PF": "Measured tests: 48 blind tests from 25 to −20 °C, surface temperature within 0.65 K (median)",
     "30T": "Fitted from its tests at six temperatures (McMaster); 82 held-out checks, 25.6 mV median, 68 % within 1 K",
-    "HG2": "Fitted from its tests (McMaster); 74 held-out checks, 34.7 mV median, 93 % within 1 K",
+    "HG2": "Fitted from its tests (McMaster); 74 held-out checks, 27.1 mV median, 96 % within 1 K",
     "A123": "Fitted from its drive profiles at seven temperatures (−12 to 45 °C); warm profiles within 4–7 mV",
     "CALB": "Fitted from open tests at 10, 25 and 40 °C (Univ. Trieste); 9 held-out checks, 10.3 mV median, all "
     "within 1 K",
     "TURNIGY": "Fitted from open tests at −10 to 40 °C (McMaster); 67 held-out checks, 10.9 mV median; within 1.1 K "
     "at 25 and 40 °C, too warm in the cold",
-    "LFP280": "Fitted from open tests at 15 to 35 °C (Univ. Bath), at 0.46C; one held-out charge, 25 mV, within 1 K",
+    "LFP280": "Fitted from open tests at 15 to 35 °C (Univ. Bath), at 0.46C; one held-out charge, 26 mV, within 1 K; above 0.5C unchecked",
 }
 
 

@@ -14,16 +14,16 @@ model:
   ecm:
     R0_25C: 0.00763666
     Ea_R0: 29144.6
-    I0_25C: 470.182
-    Ea_I0: 27417.1
+    I0_25C: 189.187
+    Ea_I0: 28635.1
     gamma: 25.4027
     tau_ct: 0.892419
-    Rm_25C: 0.00762567
+    Rm_25C: 0.00942263
     tau_m: 19.578
-    Ea_Rm: 21085.3
-    Rd_25C: 0.100482
+    Ea_Rm: 21630.4
+    Rd_25C: 0.0861551
     tau_d: 10000.0
-    Ea_Rd: 22065.6
+    Ea_Rd: 22418.5
     soc_a: 0.404424
     soc_b: 0.345664
     Ea_soc: -17183.8
@@ -71,7 +71,7 @@ model:
         - 93.5917
         - 29.9998
         - 7.20046
-        - 0.0179705
+        - 0.0179941
         - 102.669
         - 0.0944981
         - 10000.0
@@ -82,29 +82,29 @@ model:
         - 141.452
         - 27.6719
         - 7.11127
-        - 0.0180178
+        - 0.0179941
         - 119.096
-        - 0.072655
+        - 0.0861551
         - 10000.0
         - 0.913315
         - 0.5
       - - 298.54
         - 0.00761852
-        - 499.996
+        - 192.024
         - 25.2917
         - 0.802475
-        - 0.00729733
+        - 0.00911573
         - 17.8497
-        - 0.102164
+        - 0.0861551
         - 10000.0
         - 0.387907
         - 0.345664
       - - 307.84
         - 0.00528529
-        - 174.499
+        - 192.024
         - 17.7415
         - 6.9788
-        - 0.0112734
+        - 0.00911573
         - 101.176
         - 0.0461348
         - 10000.0
@@ -115,21 +115,21 @@ model:
         - 228.899
         - 13.9516
         - 6.70307
-        - 0.00920774
+        - 0.00911573
         - 103.233
         - 0.0420875
         - 10000.0
         - 1.40037
         - 0.5
     excess_polarisation:
-      Rx_cold_ohm: 4.35839
+      Rx_cold_ohm: 4.36083
       at_C: -12.0
-      Ea_x: 93547.7
-      soc_x: 0.200263
-      w_x: 0.0804635
-      tau_x_s: 605.712
+      Ea_x: 94064.6
+      soc_x: 0.200271
+      w_x: 0.0804286
+      tau_x_s: 605.446
       I_x_A: 0.0826748
-      I_tested_A: 0.258968
+      I_tested_A: 0.258993
     internal_temperature:
       K_per_W: 1.749
       tau_s: 202.27
@@ -163,7 +163,7 @@ model:
         gap_V: 0.029237
         rate_per_Ah: 100.0
         instant_share: 0.25
-  dc_resistance_mOhm: 13.36
+  dc_resistance_mOhm: 16.4
 values:
   Ea_R0:
     value: 29145.0
@@ -176,35 +176,35 @@ values:
     - 35560.0
     note: 'the temperatures'' own values sit up to 1.3x off this law: the table follows them'
   Ea_I0:
-    value: 27417.0
+    value: 28635.0
     unit: J/mol
     source: fitted
     what: how the charge-transfer branch's exchange current falls in the cold (through the temperatures' own values;
       used beyond the coldest and warmest)
     range_95:
-    - 7883.0
-    - 46950.0
+    - 12660.0
+    - 44610.0
     note: 'the temperatures'' own values sit up to 2x off this law: the table follows them'
   Ea_Rm:
-    value: 21085.0
+    value: 21630.0
     unit: J/mol
     source: fitted
     what: how the middle branch's resistance grows in the cold (through the temperatures' own values; used beyond
       the coldest and warmest)
     range_95:
-    - 9232.0
-    - 32940.0
-    note: 'the temperatures'' own values sit up to 1.7x off this law: the table follows them'
+    - 12370.0
+    - 30890.0
+    note: 'the temperatures'' own values sit up to 1.4x off this law: the table follows them'
   Ea_Rd:
-    value: 22066.0
+    value: 22418.0
     unit: J/mol
     source: fitted
     what: how the slow branch's resistance grows in the cold (through the temperatures' own values; used beyond
       the coldest and warmest)
     range_95:
-    - 13170.0
-    - 30960.0
-    note: 'the temperatures'' own values sit up to 1.5x off this law: the table follows them'
+    - 15810.0
+    - 29030.0
+    note: 'the temperatures'' own values sit up to 1.3x off this law: the table follows them'
   Ea_soc:
     value: -17184.0
     unit: J/mol
@@ -216,27 +216,27 @@ values:
     - 10420.0
     note: 'the temperatures'' own values sit up to 2.9x off this law: the table follows them'
   Rx_cold:
-    value: 4.3584
+    value: 4.3608
     unit: ohm
     source: fitted
     what: excess polarisation at -12.4 degC and empty
   Ea_x:
-    value: 93548.0
+    value: 94065.0
     unit: J/mol
     source: fitted
     what: how the excess polarisation grows in the cold
   soc_x:
-    value: 0.20026
+    value: 0.20027
     unit: '-'
     source: fitted
     what: where the excess polarisation's rise is half way (SOC)
   w_x:
-    value: 0.080463
+    value: 0.080429
     unit: '-'
     source: fitted
     what: how sharply it rises as the charge runs down (SOC)
   tau_x:
-    value: 605.71
+    value: 605.45
     unit: s
     source: fitted
     what: over how long the current that drives it is smoothed
@@ -276,11 +276,11 @@ by_temperature:
       - 0.00718
       - 0.008084
     I0_25C:
-      value: 500.0
+      value: 192.02
       unit: A
       source: fitted
       what: exchange current of the charge-transfer branch
-      note: 'at the edge of its allowed range: not determined by these tests'
+      note: 'not determined by these tests: no usable range'
     gamma:
       value: 25.292
       unit: '-'
@@ -297,13 +297,13 @@ by_temperature:
       - 2.343
       note: poorly determined by these tests
     Rm_25C:
-      value: 0.0072973
+      value: 0.0091157
       unit: Ohm
       source: fitted
       what: resistance of the middle branch
       range_95:
-      - 0.0062
-      - 0.008589
+      - 0.007745
+      - 0.01073
     tau_m:
       value: 17.85
       unit: s
@@ -329,13 +329,13 @@ by_temperature:
       - 0.1841
       - 0.649
     Rd_25C:
-      value: 0.10216
+      value: 0.086155
       unit: Ohm
       source: fitted
       what: 'resistance of the slow (diffusion) branch (fitted on the long tests: steps and discharges)'
       range_95:
-      - 0.08053
-      - 0.1296
+      - 0.06791
+      - 0.1093
     tau_d:
       value: 10000.0
       unit: s
@@ -361,7 +361,7 @@ by_temperature:
       - 0.004928
       - 0.005668
     I0_25C:
-      value: 174.5
+      value: 192.02
       unit: A
       source: fitted
       what: exchange current of the charge-transfer branch
@@ -381,13 +381,13 @@ by_temperature:
       - 3.989
       - 12.21
     Rm_25C:
-      value: 0.011273
+      value: 0.0091157
       unit: Ohm
       source: fitted
       what: resistance of the middle branch
       range_95:
-      - 0.006202
-      - 0.02049
+      - 0.005015
+      - 0.01657
     soc_a:
       value: 0.80187
       unit: '-'
@@ -467,13 +467,13 @@ by_temperature:
       - 2.88
       - 15.6
     Rm_25C:
-      value: 0.0092077
+      value: 0.0091157
       unit: Ohm
       source: fitted
       what: resistance of the middle branch
       range_95:
-      - 0.004935
-      - 0.01718
+      - 0.004886
+      - 0.01701
     soc_a:
       value: 1.4004
       unit: '-'
@@ -553,13 +553,13 @@ by_temperature:
       - 5.708
       - 8.859
     Rm_25C:
-      value: 0.018018
+      value: 0.017994
       unit: Ohm
       source: fitted
       what: resistance of the middle branch
       range_95:
-      - 0.01324
-      - 0.02452
+      - 0.01322
+      - 0.02449
     soc_a:
       value: 0.91331
       unit: '-'
@@ -579,13 +579,13 @@ by_temperature:
       - 8.974
       note: 'at the edge of its allowed range: not determined by these tests'
     Rd_25C:
-      value: 0.072655
+      value: 0.086155
       unit: Ohm
       source: fitted
       what: 'resistance of the slow (diffusion) branch (fitted on the long tests: steps and discharges)'
       range_95:
-      - 0.05731
-      - 0.09211
+      - 0.06796
+      - 0.1092
     tau_d:
       value: 10000.0
       unit: s
@@ -639,13 +639,13 @@ by_temperature:
       - 5.626
       - 9.216
     Rm_25C:
-      value: 0.01797
+      value: 0.017994
       unit: Ohm
       source: fitted
       what: resistance of the middle branch
       range_95:
-      - 0.01058
-      - 0.03052
+      - 0.0106
+      - 0.03056
     soc_a:
       value: 0.78296
       unit: '-'
@@ -2348,68 +2348,68 @@ identifiability:
 errors:
   fitted_on:
     changes in current at 20-95% SOC, 25 degC:
-      rmse_mV: 3.16
-      max_mV: 11.82
+      rmse_mV: 4.57
+      max_mV: 15.96
       samples: 16444
       parts: 261
     changes in current below 20% SOC, 25 degC:
-      rmse_mV: 3.59
-      max_mV: 13.85
+      rmse_mV: 4.08
+      max_mV: 13.98
       samples: 1323
       parts: 21
     drive cycles fitted on, 25 degC:
-      rmse_mV: 4.39
-      max_mV: 53.6
+      rmse_mV: 4.69
+      max_mV: 46.26
       samples: 28800
       parts: 1
     slow charge at 10-95% SOC, 25 degC:
-      rmse_mV: 6.83
-      max_mV: 14.98
+      rmse_mV: 6.88
+      max_mV: 15.8
       samples: 9793
       parts: 1
     changes in current at 20-95% SOC, 35 degC:
-      rmse_mV: 3.2
-      max_mV: 13.84
+      rmse_mV: 3.24
+      max_mV: 16.7
       samples: 8002
       parts: 127
     changes in current below 20% SOC, 35 degC:
-      rmse_mV: 2.81
-      max_mV: 9.96
+      rmse_mV: 2.77
+      max_mV: 9.57
       samples: 630
       parts: 10
     drive cycles fitted on, 35 degC:
-      rmse_mV: 3.91
-      max_mV: 51.18
+      rmse_mV: 3.87
+      max_mV: 52.55
       samples: 28864
       parts: 1
     slow charge at 10-95% SOC, 35 degC:
-      rmse_mV: 8.49
-      max_mV: 17.08
+      rmse_mV: 8.51
+      max_mV: 17.28
       samples: 10155
       parts: 1
     changes in current at 20-95% SOC, 45 degC:
       rmse_mV: 3.16
-      max_mV: 14.88
+      max_mV: 14.98
       samples: 8002
       parts: 127
     changes in current below 20% SOC, 45 degC:
       rmse_mV: 2.87
-      max_mV: 9.7
+      max_mV: 9.69
       samples: 630
       parts: 10
     drive cycles fitted on, 45 degC:
-      rmse_mV: 5.52
+      rmse_mV: 5.51
       max_mV: 66.2
       samples: 28823
       parts: 1
     slow charge at 10-95% SOC, 45 degC:
       rmse_mV: 10.27
-      max_mV: 30.59
+      max_mV: 30.6
       samples: 10099
       parts: 1
     changes in current at 20-95% SOC, 15 degC:
-      rmse_mV: 2.63
-      max_mV: 9.88
+      rmse_mV: 2.6
+      max_mV: 9.03
       samples: 8002
       parts: 127
     changes in current below 20% SOC, 15 degC:
@@ -2418,8 +2418,8 @@ errors:
       samples: 630
       parts: 10
     drive cycles fitted on, 15 degC:
-      rmse_mV: 4.21
-      max_mV: 76.49
+      rmse_mV: 4.95
+      max_mV: 76.3
       samples: 28779
       parts: 1
     changes in current at 20-95% SOC, 5 degC:
@@ -2429,11 +2429,11 @@ errors:
       parts: 128
     changes in current below 20% SOC, 5 degC:
       rmse_mV: 5.1
-      max_mV: 19.64
+      max_mV: 19.67
       samples: 567
       parts: 9
     drive cycles fitted on, 5 degC:
-      rmse_mV: 4.51
+      rmse_mV: 4.5
       max_mV: 77.4
       samples: 29223
       parts: 1
@@ -2443,13 +2443,13 @@ errors:
       samples: 9919
       parts: 1
     changes in current at 20-95% SOC, -5 degC:
-      rmse_mV: 7.16
-      max_mV: 42.56
+      rmse_mV: 7.17
+      max_mV: 42.62
       samples: 13987
       parts: 222
     changes in current below 20% SOC, -5 degC:
-      rmse_mV: 20.85
-      max_mV: 50.73
+      rmse_mV: 20.9
+      max_mV: 50.87
       samples: 1071
       parts: 17
     drive cycles fitted on, -5 degC:
@@ -2474,66 +2474,66 @@ errors:
       parts: 21
     drive cycles fitted on, -15 degC:
       rmse_mV: 14.27
-      max_mV: 121.78
+      max_mV: 121.79
       samples: 29231
       parts: 1
     slow charge at 10-95% SOC, -15 degC:
       rmse_mV: 77.2
-      max_mV: 338.81
+      max_mV: 338.79
       samples: 9291
       parts: 1
   held_out:
   - file: N15_DYN05.csv.gz
-    rmse_mV: 34.63
-    max_mV: 155.51
-    rmse_whole_mV: 35.62
+    rmse_mV: 34.62
+    max_mV: 155.56
+    rmse_whole_mV: 35.61
     cell_C: -12.2
     soc_start: 1.0
     anchored: 100.0% at the start, as given
   - file: N15_DYN15.csv.gz
     rmse_mV: 23.0
-    max_mV: 116.36
+    max_mV: 116.33
     rmse_whole_mV: 23.2
     cell_C: -12.4
     soc_start: 1.0
     anchored: 100.0% at the start, as given
   - file: P25_DYN50.csv.gz
-    rmse_mV: 12.77
+    rmse_mV: 14.61
     max_mV: 48.43
-    rmse_whole_mV: 12.77
+    rmse_whole_mV: 14.61
     cell_C: 26.0
     soc_start: 1.0
     anchored: 100.0% at the start, as given
   - file: P15_C30_charge.csv.gz
-    rmse_mV: 14.12
-    max_mV: 134.55
-    rmse_whole_mV: 22.95
+    rmse_mV: 14.2
+    max_mV: 134.57
+    rmse_whole_mV: 23.0
     cell_C: 16.6
     soc_start: 0.02
     anchored: 1.9% at the start, as given
   held_out_electrothermal:
   - file: N15_DYN05.csv.gz
     ambient_C: -12.14
-    V_rmse_mV: 38.22218741755076
-    T_rmse_K: 0.11173483391206382
-    peak_error_K: -0.22084677035520528
+    V_rmse_mV: 38.19975171076224
+    T_rmse_K: 0.11173793392371728
+    peak_error_K: -0.2208606789173011
     rise_meas_K: 0.963981848926462
   - file: N15_DYN15.csv.gz
     ambient_C: -12.51
-    V_rmse_mV: 22.679774985929033
-    T_rmse_K: 0.7112633179878926
+    V_rmse_mV: 22.66693363070943
+    T_rmse_K: 0.7112628561089689
     peak_error_K: -1.8207657603852567e-14
     rise_meas_K: 15.53
   - file: P25_DYN50.csv.gz
     ambient_C: 25.94
-    V_rmse_mV: 11.43947301188876
-    T_rmse_K: 0.09588801498847015
-    peak_error_K: -0.02536374702403066
+    V_rmse_mV: 13.922265985646554
+    T_rmse_K: 0.09950814727811447
+    peak_error_K: 0.0007408412912894846
     rise_meas_K: 0.1999999999999993
   - file: P15_C30_charge.csv.gz
     ambient_C: 16.63
-    V_rmse_mV: 7.695457978937805
-    T_rmse_K: 0.13496756371693353
+    V_rmse_mV: 7.7671650532959235
+    T_rmse_K: 0.13497712668742717
     peak_error_K: 3.552713678800501e-15
     rise_meas_K: 3.4299999999999997
 state_of_charge_anchors:
@@ -2548,15 +2548,21 @@ data_warnings:
 - 'Each test is replayed at the cell''s volume-average temperature: the logged surface plus 1.75 K per watt of the
   model''s heat, settling over 202 s (from the cell''s size and radial conductivity), as studies run it.'
 - 'excess polarisation (v0.6.17) fitted on 19 long tests and slow charges to the cut-off: 0.7 -> 0.6 mV RMS on them'
+- 'Rm made to fall as the cell warms (fitted one temperature at a time, it didn''t): 7 degC 0.018 -> 0.018, 17.6
+  degC 0.018 -> 0.018, 25.4 degC 0.0073 -> 0.00912, 34.7 degC 0.0113 -> 0.00912, 44.5 degC 0.00921 -> 0.00912'
+- 'Rd made to fall as the cell warms (fitted one temperature at a time, it didn''t): 17.6 degC 0.0727 -> 0.0862,
+  25.4 degC 0.102 -> 0.0862'
+- 'I0 made to rise as the cell warms (fitted one temperature at a time, it didn''t): 25.4 degC 500 -> 192, 34.7
+  degC 174 -> 192'
 - the middle branch's time constant (tau_m) set by the long tests at 35, 44, 18, 7 degC, where they fit better that
   way and the kinetic windows (pulses, or changes in current) still fit (elsewhere by the kinetic windows (pulses,
   or changes in current))
-- 'the split between the branches is not pinned by these tests at 25 degC (I0_25C, tau_d); 7 degC (gamma, tau_d):
-  those values sit at the edge of their ranges. The voltage and the 10 s DC resistance are fitted; take the branch
-  values one by one with care (a pulse test pins them)'
+- 'the split between the branches is not pinned by these tests at 7 degC (gamma, tau_d): those values sit at the
+  edge of their ranges. The voltage and the 10 s DC resistance are fitted; take the branch values one by one with
+  care (a pulse test pins them)'
 provenance:
-  packtherm: 0.6.18.1
-  fitted_at: '2026-11-29T17:48:56+00:00'
+  packtherm: 0.9.1.2
+  fitted_at: '2026-12-10T19:24:55+00:00'
   settings:
     pulse window: 5 s before each pulse to 40 s after
     kinetics fitted on: pulses at 20%-95% SOC, then the near-empty rise on all; with no pulse test (at 25 degC,
