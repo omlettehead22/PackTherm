@@ -12,10 +12,10 @@ The profiles' two findings (v0.9.0), checked.
 - **Changed: the 280 Ah LFP's thermal properties are measured ones.** It used the wound LFP cells' figures (0.35 W/m K across the layers, 31 along, 1100 J/kg K). It now uses those measured on a 280 Ah prismatic LFP cell (0.91 across, 19.4 along the height, 1020 J/kg K; Zhang, Zhang and Kong 2024). At 1C its middle sits 18 K above its faces, not 48. On a cold plate under it, it runs 1.5–2.5 K warmer and spreads 4–7 K more, since less heat travels up its height.
 - **Checked: the 280 Ah LFP against that paper's adiabatic 0.5C charge.** The paper measured 15.1 W on average. The fitted cell makes 17.0 W (13 % more), the lumped one 16.6 W. That is within the 0.5C the cell was fitted on. No open test above 0.5C was found, so its 1C figures stay marked as unchecked.
 - **Changed: the HG2, A123 and 280 Ah lumped cells** carry their refitted circuits' 10 s resistance (27.6, 16.4 and 0.50 mΩ).
-- **Rerun:** the tab sweep, the flat-cell lumped check and the storage example. The lumped check's cold columns for the 280 Ah cell moved a lot (0.93–1.21 → 0.38–1.37). Below 15 °C its circuit is itself an extrapolation, so neither is evidence.
+- **Rerun:** the tab sweep, the flat-cell lumped check and the storage example (below). The lumped check's cold columns for the 280 Ah cell moved a lot (0.93–1.21 → 0.38–1.37). Below 15 °C its circuit is itself an extrapolation, so neither is evidence.
 - **Fixed:** PROFILES.md said every cell's 10-minute resistance is 1.5–2.1 times its 10 s value; the two lumped LFP cells are 2.3 times. The README's "Next" row still named cell profiles, done in v0.9.0.
 - **Tests:** `tests/test_monotone.py` (the one-way sequence; every fitted cell's resistance falls as it warms, within 3 %).
-STORAGE_PLACEHOLDER
+- **Storage example rerun (the 280 Ah cell at 30 °C):** air through the gaps now cools it better (across its layers, 0.91 W/m K instead of 0.35), so air at 0.8 g/s passes at worst-case resistance and is the lightest and balanced pick (was 1.6 g/s). The cold plate at 0.27 g/s stays the lowest-energy pick, 0.5 K warmer (36.2 °C). Sealed, it still overheats (62 °C) and can't recharge.
 
 ## 0.9.1.2
 
