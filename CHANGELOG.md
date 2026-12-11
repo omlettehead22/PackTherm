@@ -1,5 +1,24 @@
 # Changelog
 
+## 0.10.0
+
+The module in 3D.
+
+- **New: the module in 3D, on the site.** Under "Inside the picks", each pick's cells are drawn with their cooling hardware: the cold plate and its bond line, fin plates between flat cells, the side ribbon winding between two rows of cans, or the filler around them. Drag to turn it, and scroll or pinch to zoom.
+  - **Colours:** each cell shows its own peak, on the same scale as the field chart.
+  - **Click a cell** for its value and where it comes from.
+  - **Cut open:** beside the block, the modelled interior cell at the outlet is cut open at its hottest moment, drawn from the field the model solved. A plate gives a slice through its axis; a ribbon, a slice across it at mid-height.
+- **What it is, and isn't.** PackTherm models one cell's share at four places: interior and edge cells, at the coolant's inlet and outlet. It does not model a whole module. So the view draws a block of 6 × 4 cans or 8 flat cells to show the layout.
+  - **Modelled cells:** the ones at those four places, drawn outlined.
+  - **Interpolated cells:** the ones between, interpolated along the flow (the coolant warms about evenly from cell to cell) and drawn plain.
+  - **Peaks at different times:** each cell's peak can come at a different moment from its neighbours'.
+  - **Flat stacks:** the end cells are the edge cells, so no cell in the block sits at the interior places. The interior cells there are all interpolated, and the view says so.
+- **New: `module` in each pick's trace,** with the cell, layout and hardware in mm ([STUDY_FILES.md](docs/STUDY_FILES.md)).
+- **Accessible:** the view has a summary for screen readers and a table of every cell drawn (its peak, and whether it is modelled or interpolated), with a button to show each in the view. The table opens by itself where the browser can't draw WebGL.
+- **Motion:** nothing moves on its own; the view redraws only when you turn it.
+- **New dependency:** three.js (MIT licence), in its own file, loaded only when a pick's 3D view is shown (143 kB gzipped). The page's own code is unchanged in size.
+- **Tests:** `web/src/module3d.test.ts` covers the layout, the four places and interpolation, the ribbon staying clear of the cans, and flat stacks. `web/src/module3d-view.test.tsx` covers the wording and the fallback. `tests/test_traces.py` checks the geometry.
+
 ## 0.9.2
 
 The profiles' two findings (v0.9.0), checked.

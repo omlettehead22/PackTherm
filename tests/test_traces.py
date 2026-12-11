@@ -82,3 +82,23 @@ def test_engine_keeps_traces_at_nominal_only():
     )
     assert "trace" in json.loads(browser.evaluate(doc, 0))
     assert "trace" not in json.loads(browser.evaluate(doc, 0, True))
+
+
+def test_geometry_for_the_3d_view():
+    """v0.10: each trace says what the design looks like, and the ribbon and fins widen the gap as the model does."""
+    from packtherm.module_design import module_geometry
+
+    s = study(topologies=("ribbon", "air", "bottom"))
+    g = module_geometry(s, ModuleDesign("ribbon", 0.05, None, "RT31", 2.0))
+    assert g["shape"] == "can" and g["diameter_mm"] == pytest.approx(LG_M50.diameter * 1e3)
+    assert g["packing"] == "hex" and g["filler"] == "RT31" and g["flows"]
+    assert g["gap_mm"] == pytest.approx(3.5) and g["pitch_mm"] == pytest.approx(LG_M50.diameter * 1e3 + 3.5)
+    assert g["cooling"]["topology"] == "ribbon" and g["cooling"]["ribbon_mm"] == 2.5
+    assert module_geometry(s, ModuleDesign("none", 0.0, None, "RT31"))["flows"] is False
+    f = study(CELLS["CALB"], topologies=("fins",))
+    g = module_geometry(f, ModuleDesign("fins", 0.5, None, None, 2.0))
+    assert g["shape"] == "flat" and g["packing"] == "stack" and g["cooling"]["fin_mm"] == 1.0
+    assert g["width_mm"] == pytest.approx(CELLS["CALB"].width * 1e3) and g["cooling"]["plate_mm"] > 0
+    tr = evaluate_module_design(s, ModuleDesign("air", 0.3), trace=True)["trace"]
+    json.dumps(tr["module"], allow_nan=False)
+    assert tr["module"]["cooling"] == {"topology": "air"}

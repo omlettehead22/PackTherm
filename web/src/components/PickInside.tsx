@@ -2,6 +2,8 @@
 // moment, from the trace the study kept (results files from before v0.9.1 have none).
 import { useId, useState } from "react";
 import { LineChart } from "../chart/LineChart";
+import type { ModuleGeometry } from "../module3d/layout";
+import { Module3D } from "./Module3D";
 import type { Pick, PickTrace } from "../types";
 
 const PICK_LABEL: Record<string, string> = { lightest: "Lightest", lowest_energy: "Lowest energy", balanced: "Balanced" };
@@ -37,6 +39,14 @@ export function PickInside({ picks, limitC, ambientC }: { picks: Pick[]; limitC:
         </div>
       )}
       <h3 className="profile__h">{p.design}</h3>
+      {(p.trace as unknown as PickTrace).module && (
+        <Module3D
+          key={p.design}
+          pick={p}
+          geometry={(p.trace as unknown as PickTrace).module as unknown as ModuleGeometry}
+          field={(p.trace as unknown as PickTrace).field}
+        />
+      )}
       <Trace tr={p.trace as unknown as PickTrace} limitC={limitC} ambientC={ambientC} air={p.cooling_kind === "air"} />
     </section>
   );
