@@ -101,10 +101,13 @@ class CircuitModel(CellModel):
                 Param("tau_k", "s", MINUTES_TAU[0], MINUTES_TAU[1], 300.0, "time constant of the minutes branch"),
             )
             self.temperature_params = type(self).temperature_params + (
-                Param("Ea_Rk", "J/mol", -20e3, 150e3, 27e3, "how the minutes branch's resistance grows in the cold", 1e3),
+                Param(
+                    "Ea_Rk", "J/mol", -20e3, 150e3, 27e3, "how the minutes branch's resistance grows in the cold", 1e3
+                ),
             )
         # The excess branch's values (v0.6.19: fitted between rounds, so the other branches are fitted with it).
         self.excess_values: dict[str, float] = {}
+
     params = (
         Param("R0_25C", "Ohm", 1e-4, 0.5, 0.03, "instant (ohmic) resistance"),
         Param("I0_25C", "A", 0.05, 500.0, 5.0, "exchange current of the charge-transfer branch"),
@@ -122,7 +125,15 @@ class CircuitModel(CellModel):
     # The temperature laws (Arrhenius, about 25 degC): fitted only from tests at several temperatures.
     temperature_params = (
         Param("Ea_R0", "J/mol", -20e3, 120e3, 0.0, "how the instant resistance grows in the cold", 1e3),
-        Param("Ea_I0", "J/mol", -20e3, 150e3, 45e3, "how the charge-transfer branch's exchange current falls in the cold", 1e3),
+        Param(
+            "Ea_I0",
+            "J/mol",
+            -20e3,
+            150e3,
+            45e3,
+            "how the charge-transfer branch's exchange current falls in the cold",
+            1e3,
+        ),
         Param("Ea_Rm", "J/mol", -20e3, 150e3, 27e3, "how the middle branch's resistance grows in the cold", 1e3),
         Param("Ea_Rd", "J/mol", -20e3, 150e3, 27e3, "how the slow branch's resistance grows in the cold", 1e3),
         Param("Ea_soc", "J/mol", -40e3, 120e3, 20e3, "how the rise near empty grows in the cold", 1e3),
@@ -1034,6 +1045,73 @@ def _row(f: _SetFit) -> tuple[float, ...]:
     )
 
 
+# v0.9.2: which way each loss goes as the cell warms. Fitted one temperature at a time, a branch can come out
+# larger at a warmer temperature than at a cooler one where the tests don't pin how the loss splits between the
+# branches (the A123's middle branch: 7.3 mOhm at 25 degC, 11.3 at 35). Where that makes the cell's resistance
+# rise as it warms (as it does on the A123 and the HG2, and no cell does), each loss is made to run one way
+# through the temperatures, keeping as close as it can to the values fitted (least squares in log, values at the
+# edge of their range counting a tenth). Where the total falls anyway, or rises by less than 3 %, the fit is left
+# as it is.
+MONOTONE_AFTER_S = 600.0  # the resistance compared: 10 minutes into a steady current, as the profiles show it
+MONOTONE_RISE = 1.03  # a rise the step acts on (the A123's was 13 %, the HG2's 5 and 9 %)
+MONOTONE = {"R0_25C": -1, "Rm_25C": -1, "Rd_25C": -1, "Rk_25C": -1, "I0_25C": +1}
+
+
+def _isotonic(y: np.ndarray, w: np.ndarray, sign: int) -> np.ndarray:
+    """The closest non-decreasing (sign +1) or non-increasing (-1) sequence to y, weighted (pool adjacent violators)."""
+    v = list(sign * y)
+    wt = list(w)
+    size = [1] * len(v)
+    i = 0
+    while i < len(v) - 1:
+        if v[i] > v[i + 1] + 1e-15:
+            m = (v[i] * wt[i] + v[i + 1] * wt[i + 1]) / (wt[i] + wt[i + 1])
+            v[i : i + 2], wt[i : i + 2], size[i : i + 2] = [m], [wt[i] + wt[i + 1]], [size[i] + size[i + 1]]
+            i = max(i - 1, 0)
+        else:
+            i += 1
+    out = np.concatenate([np.full(n, x) for x, n in zip(v, size)])
+    return sign * out
+
+
+def _R_after(model, ecm: ECM, T_K: float, cap: float) -> float:
+    """The resistance the cell shows 10 minutes into a 1C discharge from half charge, at a held temperature T_K:
+    (open-circuit voltage - voltage) / current, by the model's own replay (as the profiles show it, v0.9.0)."""
+    t = np.arange(0.0, MONOTONE_AFTER_S + 1e-9, 10.0)
+    soc = 0.5 - t / 3600.0
+    V = model.simulate(ecm, t, np.full(t.size, cap), soc, np.full(t.size, T_K), h0=0.0)
+    return float((ecm.ocv(float(soc[-1]), T_K) - V[-1]) / cap)
+
+
+def _rises(model, fits: list[_SetFit], ecm: ECM, cap: float) -> bool:
+    """Whether the cell's resistance at 1C, 10 minutes in, rises anywhere from one fitted temperature to the next
+    warmer one, or at any 5 degC between them."""
+    lo, hi = min(f.T_C for f in fits), max(f.T_C for f in fits)
+    Ts = np.unique(np.r_[[f.T_C for f in fits], np.arange(5 * math.ceil(lo / 5), hi, 5.0)])
+    R = [_R_after(model, ecm, T + 273.15, cap) for T in Ts]
+    return any(b > a * MONOTONE_RISE for a, b in pairwise(R))
+
+
+def _monotone(fits: list[_SetFit], model) -> dict[str, list]:
+    """Each temperature's resistances made to fall (and I0 to rise) as the cell warms; in place, with what changed.
+    Called only where the cell's resistance rises as it warms (``_rises``)."""
+    order = sorted(range(len(fits)), key=lambda i: fits[i].T_C)
+    changed: dict[str, list] = {}
+    for name, sign in MONOTONE.items():
+        if not all(name in fits[i].values for i in order):
+            continue
+        vp = model.param(name)
+        y = np.log([max(fits[i].values[name], 1e-12) for i in order])
+        w = np.array([0.1 if _at_edge(fits[i].values[name], vp) else 1.0 for i in order])
+        z = _isotonic(y, w, sign)
+        for i, a, b in zip(order, y, z):
+            if abs(a - b) > 1e-9:
+                new = float(np.clip(np.exp(b), vp.lo, vp.hi))
+                changed.setdefault(name, []).append((round(fits[i].T_C, 1), fits[i].values[name], new))
+                fits[i].values[name] = new
+    return changed
+
+
 def _laws_through(fits: list[_SetFit], model) -> list[ParamResult]:
     """Arrhenius laws through each temperature's own values (log value against 1/T), with 95% ranges.
 
@@ -1165,6 +1243,7 @@ def fit_cell(
     # test's own drop), the state of charge in each test needs the curve, and each stage of
     # the fit holds the others' values from the round before. Three rounds bring tests made
     # by a known cell to within a few percent (two left the slow branch 17% off).
+    monotone_changes: dict[str, list] = {}
     for rnd in range(ROUNDS):
         fits = []
         for t in sets:
@@ -1175,16 +1254,25 @@ def fit_cell(
         if any(t.slow_charge is not None for t in sets):
             _fit_hysteresis(model, ocv, fits, cap, V_max)  # into each fit's values: the next round fits with it
         if multi:
-            # Each temperature's own values become a row; laws through them go beyond the coldest and warmest.
-            laws = _laws_through(fits, model)
-            values = {**min(fits, key=lambda f: abs(f.T_C - 25.0)).values, **{p.name: p.value for p in laws}}
-            rows = tuple(_row(f) for f in fits)
-            hyst = tuple(
-                (f.T_C + 273.15, f.values["hyst_G"], f.values.get("hyst_rate", 20.0), f.values.get("hyst_share", 0.0))
-                for f in fits
-                if f.values.get("hyst_G")
-            )
-            ecm0 = model.ecm(values, ocv, V_max, by_T=rows, hyst=hyst)
+
+            def table(fits=fits, ocv=ocv):
+                # Each temperature's own values become a row; laws through them go beyond the coldest and warmest.
+                laws = _laws_through(fits, model)
+                values = {**min(fits, key=lambda f: abs(f.T_C - 25.0)).values, **{p.name: p.value for p in laws}}
+                rows = tuple(_row(f) for f in fits)
+                hyst = tuple(
+                    (
+                        f.T_C + 273.15,
+                        f.values["hyst_G"],
+                        f.values.get("hyst_rate", 20.0),
+                        f.values.get("hyst_share", 0.0),
+                    )
+                    for f in fits
+                    if f.values.get("hyst_G")
+                )
+                return laws, values, rows, hyst, model.ecm(values, ocv, V_max, by_T=rows, hyst=hyst)
+
+            laws, values, rows, hyst, ecm0 = table()
             values.update({n: _law_value(ecm0, n, T_REF) for n in BASE_NAMES + _slow_names(model)})  # 25 degC values
         else:
             values = fits[0].values
@@ -1208,6 +1296,13 @@ def fit_cell(
         if ecm0.hyst:
             _off_charge_branch(ocv, curves, ecm0, cap)
 
+    if multi and _rises(model, fits, ecm0, cap):
+        # v0.9.2: where the finished table's resistance rises as the cell warms, its losses made to fall, once, and
+        # the table remade. Done in every round instead, a round's passing rise (the 280 Ah LFP's 20 to 25 degC slow
+        # branch) set the fit on a worse course.
+        monotone_changes = _monotone(fits, model)
+        laws, values, rows, hyst, ecm0 = table(fits, ocv)
+        values.update({n: _law_value(ecm0, n, T_REF) for n in BASE_NAMES + _slow_names(model)})
     ecm = model.ecm(values, ocv, V_max, by_T=rows, hyst=hyst if multi else None)
     excess_info = None
     if excess:  # v0.6.17: losses beyond the open-circuit curves' rate, to the cut-off
@@ -1313,6 +1408,12 @@ def fit_cell(
         )
     if not have_steps:
         notes.append("no test with long steps and rests: the slow branch (Rd, tau_d) is not fitted")
+    for name, rows_changed in (monotone_changes or {}).items():  # v0.9.2
+        where = ", ".join(f"{a:g} degC {b:.3g} -> {c:.3g}" for a, b, c in rows_changed)
+        what = "rise" if MONOTONE[name] > 0 else "fall"
+        notes.append(
+            f"{name.removesuffix('_25C')} made to {what} as the cell warms (fitted one temperature at a time, it didn't): {where}"
+        )
     from_long = [f for f in fits if f.stages.get("middle") == "long tests"]
     if from_long:
         at = ", ".join(f"{f.T_C:.0f}" for f in from_long)

@@ -541,6 +541,36 @@ Three pouch and prismatic cells, fitted with the same method from open data (CC 
 
 Starting values and bounds scaled to the cell's capacity were tried (a 280 Ah cell's resistances are a hundredth of an 18650's) and dropped: they broke the LFP's slow charges (0.3–1.2 V off). The method is unchanged, so the cans' fits are too.
 
+## Resistance that falls as the cell warms (v0.9.2)
+
+Each temperature is fitted on its own tests, so nothing stopped one temperature's branch from coming out larger than a
+colder one's. The profiles (v0.9.0) showed it on the A123: ten minutes into a 1C discharge its resistance was 33 mΩ at
+25 °C and 37 mΩ at 35 °C, because its middle branch was fitted at 7.3 mΩ at 25 °C and 11.3 at 35. A cell's
+resistances fall as it warms, and a study carried between the fitted temperatures follows whatever the table says.
+
+**What the fit does now.** After the last round, PackTherm replays 10 minutes of a 1C discharge from half charge at each
+fitted temperature and every 5 °C between. If the resistance that gives rises anywhere by more than 3 %, each fitted
+resistance (R0 and the middle, slow and cold branches) is made to fall as the cell warms, and the charge-transfer
+current to rise, by the closest one-way sequence through the fitted values (pool-adjacent-violators, in log space; the
+end temperatures count a tenth, since they are the least pinned). The fit report lists each value it moved. A cell
+whose total already falls keeps its fit as it was: tried on every cell, the same step made the CALB's checks worse
+(10.3 → 11.0 mV) though its total already fell.
+
+**Every fitted cell refitted and compared** (study-run checks, as in the table below):
+
+| Cell | Moved? | Checks, voltage (median) | Within 1 K | 10 minute resistance by temperature |
+|---|---|---|---|---|
+| LG HG2 | yes | 34.7 → 27.1 mV | 93 → 96% | falls from −10 to 45 °C |
+| A123 (LFP) | yes | 18.6 → 18.8 mV* | 100% | 37 mΩ at 25 °C, 34 at 30–45 (was 33 → 37) |
+| 280 Ah LFP | yes, slightly | 25.2 → 26.1 mV | 100% | falls from 15 to 45 °C |
+| CALB, Turnigy, 30T, Panasonic | no | unchanged | unchanged | already fell |
+
+The HG2 gains most: its middle branch had been fitted at 35 mΩ at −10 °C and 53 at 0 °C, and its slow branch at
+its floor at three temperatures. Made one-way, its 40 °C checks go from 12–59 to 5–25 mV and its −10 and 0 °C ones
+improve by 5–20 %, while its 10 °C checks are 1–5 mV worse and one −20 °C check 17 mV worse (178 → 195). The A123 and the 280 Ah cell lose about 1 mV
+on their few checks. The A123 still rises 1.6 % from 35 to 40 °C and 2.3 % from 40 to 45: what is left comes from the
+state-of-charge factor and the open-circuit curve, not the fitted branches, and is within the 3 % the step allows.
+
 ## The cells side by side
 
 The checks are the tests never fitted to, predicted from their current alone, as a study runs the cell. The figures are medians.
@@ -549,11 +579,11 @@ The checks are the tests never fitted to, predicted from their current alone, as
 |---|---|---|---|---|---|---|
 | Panasonic NCR18650PF | −20 to 25 °C | 43 | 24.4 mV (v0.6.4) | 26.4 mV | 81% | method compared on these checks (v0.6.2 to v0.6.5) |
 | Samsung INR21700-30T | −20 to 40 °C | 82 | 27.7 mV (v0.6.4) | 25.6 mV | 68% | method fixed with these checks in view (v0.6.3, v0.6.5) |
-| LG INR18650-HG2 | −20 to 40 °C | 74 | 59.7 mV (v0.6.4, blind) | 34.7 mV | 93% | blind in v0.6.4; fixed with it in view (v0.6.5); the cold branch (v0.6.19) with its errors known |
-| A123 ANR26650M1B (LFP) | −15 to 45 °C | 4 | 76.5 mV (v0.6.6, blind) | 18.6 mV* | 100% | blind in v0.6.6; hysteresis (v0.6.7) and the cold (v0.6.17) with its errors known; no pulse tests |
+| LG INR18650-HG2 | −20 to 40 °C | 74 | 59.7 mV (v0.6.4, blind) | 27.1 mV | 96% | blind in v0.6.4; fixed with it in view (v0.6.5); the cold branch (v0.6.19) with its errors known |
+| A123 ANR26650M1B (LFP) | −15 to 45 °C | 4 | 76.5 mV (v0.6.6, blind) | 18.8 mV* | 100% | blind in v0.6.6; hysteresis (v0.6.7) and the cold (v0.6.17) with its errors known; no pulse tests |
 | CALB L148N58A (prismatic) | 10 to 40 °C | 9 | 10.3 mV (v0.7.0) | 10.3 mV | 100% | 10 °C refitted without its steps, with its checks in view |
 | Turnigy Graphene 5000mAh (pouch) | −20 to 40 °C | 67 | 10.9 mV (v0.7.0) | 10.9 mV | 43% | first fit; the cold checks known before release; reversible heat added in v0.7.2 (45% without) |
-| 280 Ah LFP (prismatic) | 15 to 35 °C | 1 | 25.2 mV (v0.7.0) | 25.2 mV | 100% | one check, no drive cycles |
+| 280 Ah LFP (prismatic) | 15 to 35 °C | 1 | 25.2 mV (v0.7.0) | 26.1 mV | 100% | one check, no drive cycles |
 
 \* Not the same four checks: v0.6.7 fits on the 25 °C charge and holds out the 15 °C one. The cold branch (v0.6.17) was found by studying the two −12 °C checks, so they are no longer blind. Its median says less than the others'.
 
