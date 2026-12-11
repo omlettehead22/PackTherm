@@ -26,9 +26,18 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "web" / "src" / "generated"
+# v0.9.1.2: an example whose result could look like a fault says so when it is picked.
+PRESET_NOTES = {
+    "m50_discharge_1.5c_25c.yaml": (
+        "No design passes this one, and that is the finding: run to empty at its rated 1.5C, the M50 passes "
+        "45 °C somewhere whatever cools it (its measured resistance doubled its heat, v0.6.9). The results "
+        "still compare the designs, and name the coolest. To see designs pass, lower the current to 1C or "
+        "raise the peak limit."
+    ),
+}
 PRESETS = [  # (file, label), in the order the app shows them
     ("m50_roadtrip_35c.yaml", "Hot motorway road trip"),
-    ("m50_discharge_1.5c_25c.yaml", "1.5C discharge"),
+    ("m50_discharge_1.5c_25c.yaml", "1.5C discharge (none passes)"),
     ("m50_wltc3_35c.yaml", "WLTC city driving"),
     # v0.6.21: the PCM studies (docs/PCM.md)
     ("pcm/m50_pcm_vs_cooling_35c.yaml", "PCM or more cooling?"),
@@ -62,7 +71,14 @@ def contract() -> dict[str, str]:
     presets = []
     for name, label in PRESETS:
         doc = yaml.safe_load((ROOT / "docs" / "examples" / name).read_text(encoding="utf-8"))
-        presets.append({"label": label, "file": name, "study": doc})
+        presets.append(
+            {
+                "label": label,
+                "file": name,
+                "study": doc,
+                **({"note": PRESET_NOTES[name]} if name in PRESET_NOTES else {}),
+            }
+        )
     cells = []
     for name, label in CELLS:
         doc = yaml.safe_load((ROOT / "docs" / "examples" / name).read_text(encoding="utf-8"))
@@ -74,7 +90,9 @@ def contract() -> dict[str, str]:
         "cells.json": dump(cells),
         "library.json": dump(library_summary()),
         "pcm.json": dump(pcm_summary()),
-        "profiles.json": json.dumps({k: _unversioned(cell_profile(c, k)) for k, c in LIBRARY.items()}, separators=(",", ":"), ensure_ascii=False)
+        "profiles.json": json.dumps(
+            {k: _unversioned(cell_profile(c, k)) for k, c in LIBRARY.items()}, separators=(",", ":"), ensure_ascii=False
+        )
         + "\n",
     }
 

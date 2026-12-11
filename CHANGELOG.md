@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.9.1.2
+
+A tidy-up.
+
+- **Changed: the site's 1.5C example says what it finds.** It is now labelled "1.5C discharge (none passes)". When picked, it explains that no design passing is the finding: run to empty at its rated 1.5C, the M50 passes 45 °C whatever cools it. It also says how to see designs pass (1C, or a higher limit). Before, its "No design meets the limits" could look like a fault.
+- **Fixed: the backlog still listed tab heating as not modelled**; it has been, for flat cells, since v0.7.3.
+- **Tests:** the example's note (`web/src/setup.test.tsx`).
+
 ## 0.9.1.1
 
 The site's deploy.

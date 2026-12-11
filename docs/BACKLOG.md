@@ -20,7 +20,7 @@ Open items as of v0.6.9, ranked within each group by how much they could change 
 11. **Coolant holdup is one lump per cell**, not a transport delay, so a sharp inlet step arrives smeared rather than delayed.
 11a. **Fixed in v0.6.15.1: cell-to-cell spread compared peaks at different times** (found in v0.6.15). `cell_to_cell_K` is the outlet cell's peak minus the inlet cell's. With a chiller, the inlet cell's peak is its starting temperature (the ambient), since it only cools from there, while the outlet cell peaks near the end, so the spread is understated. A 1.5C discharge at 30 °C with a ribbon chilled to 20 °C (fast mode): 8.2 K reported, 11.5 K at the end of the discharge, when the two cells are furthest apart. Now the largest difference at the same moment.
 12. **Edge cells use an assumed wall** (U = 5 W/m²K over 1/3 of the share). With air gaps the wall is applied at the can, which slightly overstates the edge path. The chiller's heat leak and the edge wall are separate estimates of the same physics, and the leak is charged to the chiller but does not warm the cells.
-13. **Not modelled:** tab heating, top-side (tab/busbar) cooling, cell holders and module structure (not charged to any option).
+13. **Not modelled:** top-side (tab/busbar) cooling, cell holders and module structure (not charged to any option). Tab heating is modelled since v0.7.3 for flat cells (`tab_share`, [FLAT_CELLS.md](FLAT_CELLS.md)); a can's tab heat is still in its whole-cell resistance.
 
 ## Energy and hardware assumptions
 14. **Chiller:** the Carnot share (0.42) and the 9 h pack time constant are single-source assumptions; idle losses and the condenser fan are not modelled.

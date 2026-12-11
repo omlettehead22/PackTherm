@@ -55,6 +55,16 @@ describe("the setup screen", () => {
     });
   });
 
+  it("says up front that the 1.5C example finds no passing design (v0.9.1.2)", async () => {
+    render(<App />);
+    await screen.findByText(/39 designs in fast mode/);
+    const user = userEvent.setup();
+    await user.click(screen.getByRole("button", { name: "1.5C discharge (none passes)" }));
+    expect(screen.getByText(/No design passes this one, and that is the finding/)).toBeTruthy();
+    await user.click(screen.getByRole("button", { name: "Hot motorway road trip" }));
+    expect(screen.queryByText(/No design passes this one/)).toBeNull();
+  });
+
   it("lists comparison-only models apart, and says so when one is chosen", async () => {
     render(<App />);
     await screen.findByText(/designs in fast mode/);
