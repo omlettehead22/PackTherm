@@ -160,6 +160,8 @@ export interface PickTrace {
     T_C: (number | null)[][]; // by layer, then outwards
     t_min: number;
   } | null;
+  /** What the design looks like, for the 3D view (v0.10); see module3d/layout.ts. */
+  module?: Json;
 }
 
 export interface Pick extends Design {

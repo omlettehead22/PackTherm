@@ -14,6 +14,9 @@ export default defineConfig({
   build: {
     outDir: "../src/packtherm/web_static",
     emptyOutDir: true,
+    // three.js (v0.10, the 3D module view) is one chunk of about 580 kB (143 kB gzipped), loaded only when a pick's
+    // 3D view is shown; the page's own chunk stays about 340 kB.
+    chunkSizeWarningLimit: 650,
   },
   server: {
     proxy: Object.fromEntries(API.map((p) => [p, "http://127.0.0.1:8000"])),

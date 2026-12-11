@@ -293,6 +293,7 @@ It uses Morris screening (SALib): each input moves across its range one level at
   - `axis` and `y`: the second direction. `height_mm` above a cold plate, or `angle_deg` from a side ribbon's centre. `null` for air or a sealed module, whose model is one-dimensional.
   - `T_C`: by layer, then outwards.
   - `t_min`: the moment it was taken.
+- `module` (v0.10): what the design looks like, for the site's 3D view, in mm. The cell (`shape` `can` or `flat`, `diameter_mm` or `thickness_mm` and `width_mm`, `height_mm`), the layout (`packing` `hex`, `square` or `stack`, `gap_mm`, `pitch_mm`, `filler`), the cooling hardware (`cooling`: its `topology`, and the plate's `plate_mm` and channels, the fins' `fin_mm`, or the ribbon's `ribbon_mm`, `height_fraction` and `rows_per_ribbon`), and whether a flow runs through it (`flows`) and edge cells were modelled (`edge_cells`). The model has no module size: the view draws a block of 6 × 4 cans or 8 flat cells, and takes each cell's peak from the design's `T_peak_interior_C`, `T_peak_inlet_C`, `T_peak_edge_outlet_C` and `T_peak_edge_inlet_C`, interpolating along the flow between them.
 
 `packtherm run` draws them as `<stem>_picks.png`, and the site shows them under the picks.
 

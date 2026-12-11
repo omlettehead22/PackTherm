@@ -1149,3 +1149,54 @@ input[type="radio"] {
   stroke: var(--text-primary);
   stroke-width: 1.5;
 }
+
+/* The module in 3D (v0.10) */
+.module3d__canvas {
+  position: relative;
+  height: 380px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface-1);
+  overflow: hidden;
+  touch-action: none;
+}
+.module3d__canvas--none {
+  height: auto;
+  min-height: 3rem;
+}
+.module3d__msg {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  margin: 0;
+  padding: 0 1rem;
+  text-align: center;
+}
+.module3d__canvas--none .module3d__msg {
+  position: static;
+  padding: 0.75rem 1rem;
+}
+.module3d__legend {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+  font-size: 0.8125rem;
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+.module3d__ramp {
+  flex: 0 1 12rem;
+  height: 0.6rem;
+  border-radius: 3px;
+}
+.module3d .profile__table tr.selected th,
+.module3d .profile__table tr.selected td {
+  background: var(--grid);
+}
+@media (max-width: 480px) {
+  .module3d__canvas {
+    height: 300px;
+  }
+}
