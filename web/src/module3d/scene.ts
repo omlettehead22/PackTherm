@@ -1,5 +1,11 @@
 // The 3D module view's drawing (v0.10), with three.js. Loaded only when the view is opened. It draws once and again
 // only when the camera moves, so nothing moves on its own (and "reduce motion" has nothing to stop).
+//
+// v0.10.0.1: every WebGL context is given back when the view goes (browsers allow about 16 at once, and each pick
+// switch made one); a context the browser takes back says so instead of leaving a blank frame; the camera is fitted
+// once and then left where the visitor turns it; one finger scrolls the page on a phone and turns the view sideways,
+// two zoom; the selected cell is ringed in a colour no temperature uses; a field without points is left out. Simple
+// (Lambert) shading and no antialiasing on dense screens, for a quicker first draw on phones.
 import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import type { PickTrace } from "../types";
@@ -16,19 +22,32 @@ export interface SceneHandle {
   dispose(): void;
 }
 
+export interface SceneEvents {
+  /** A click on a cell (its id), or on nothing (null). */
+  pick(id: string | null): void;
+  /** The browser took the WebGL context back (too many open, or the GPU reset). */
+  lost(): void;
+}
+
 type Field = NonNullable<PickTrace["field"]>;
 
 const ALUMINIUM = 0xb9bcc0;
 const BOND = 0x6f7378;
 
-/** Whether this browser can draw WebGL at all. */
+let webgl: boolean | null = null;
+
+/** Whether this browser can draw WebGL at all: tested once, and the test's context given back at once. */
 export function webglAvailable(): boolean {
+  if (webgl !== null) return webgl;
   try {
     const c = document.createElement("canvas");
-    return !!(c.getContext("webgl2") || c.getContext("webgl"));
+    const gl = (c.getContext("webgl2") || c.getContext("webgl")) as WebGLRenderingContext | null;
+    webgl = !!gl;
+    gl?.getExtension("WEBGL_lose_context")?.loseContext();
   } catch {
-    return false;
+    webgl = false;
   }
+  return webgl;
 }
 
 export function mountScene(
@@ -38,9 +57,38 @@ export function mountScene(
   field: Field | null,
   sc: Scale,
   col: SceneColours,
-  onPick: (id: string | null) => void,
+  on: SceneEvents,
 ): SceneHandle {
-  const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+  // On a high-density screen the pixels are small enough without antialiasing, which costs most there.
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const renderer = new THREE.WebGLRenderer({ antialias: dpr < 1.5, alpha: true, powerPreference: "low-power" });
+  const owned: { dispose(): void }[] = [];
+  const release = () => {
+    owned.forEach((o) => o.dispose());
+    renderer.dispose();
+    renderer.forceContextLoss(); // give the context back now, not when the page is collected
+    renderer.domElement.remove();
+  };
+  try {
+    return build(renderer, owned, release, host, g, L, field, sc, col, on);
+  } catch (e) {
+    release();
+    throw e;
+  }
+}
+
+function build(
+  renderer: THREE.WebGLRenderer,
+  owned: { dispose(): void }[],
+  release: () => void,
+  host: HTMLElement,
+  g: ModuleGeometry,
+  L: Layout,
+  field: Field | null,
+  sc: Scale,
+  col: SceneColours,
+  on: SceneEvents,
+): SceneHandle {
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
   renderer.setClearColor(0x000000, 0);
   host.appendChild(renderer.domElement);
@@ -60,7 +108,6 @@ export function mountScene(
   const at = (x: number, y: number, z: number) => new THREE.Vector3(x - cx, z, y - cy);
   const root = new THREE.Group();
   scene.add(root);
-  const owned: { dispose(): void }[] = [];
   const keep = <T extends { dispose(): void }>(x: T) => (owned.push(x), x);
   const colour = (rgb: [number, number, number]) => new THREE.Color().setRGB(...rgb, THREE.SRGBColorSpace);
 
@@ -75,7 +122,7 @@ export function mountScene(
   const outline = keep(new THREE.LineBasicMaterial({ color: colour(col.text) }));
   const meshes = new Map<string, THREE.Mesh>();
   for (const c of L.cells) {
-    const mat = keep(new THREE.MeshStandardMaterial({ color: colour(sc.rgb(c.T)), roughness: 0.75, metalness: 0.05 }));
+    const mat = keep(new THREE.MeshLambertMaterial({ color: colour(sc.rgb(c.T)) }));
     const m = new THREE.Mesh(cellGeo, mat);
     m.position.copy(at(c.x, c.y, H / 2));
     m.userData.id = c.id;
@@ -94,8 +141,8 @@ export function mountScene(
     const geo = keep(new THREE.BoxGeometry(b.dx, b.dz, b.dy));
     const mat = keep(
       b.kind === "filler"
-        ? new THREE.MeshStandardMaterial({ color: 0xd8c9a8, transparent: true, opacity: 0.22, depthWrite: false })
-        : new THREE.MeshStandardMaterial({ color: b.kind === "bond" ? BOND : ALUMINIUM, roughness: 0.5, metalness: 0.3 }),
+        ? new THREE.MeshLambertMaterial({ color: 0xd8c9a8, transparent: true, opacity: 0.22, depthWrite: false })
+        : new THREE.MeshLambertMaterial({ color: b.kind === "bond" ? BOND : ALUMINIUM }),
     );
     const m = new THREE.Mesh(geo, mat);
     m.position.copy(at(b.x + b.dx / 2, b.y + b.dy / 2, b.z + b.dz / 2));
@@ -114,7 +161,7 @@ export function mountScene(
     geo.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
     geo.setIndex(idx);
     geo.computeVertexNormals();
-    const mat = keep(new THREE.MeshStandardMaterial({ color: coolant, side: THREE.DoubleSide, roughness: 0.4, metalness: 0.4 }));
+    const mat = keep(new THREE.MeshLambertMaterial({ color: coolant, side: THREE.DoubleSide }));
     root.add(new THREE.Mesh(geo, mat));
   }
 
@@ -135,7 +182,7 @@ export function mountScene(
 
   // The modelled interior outlet cell, cut open at its hottest moment, beside the block.
   let right = L.x1;
-  if (field) {
+  if (field && field.x_mm.length > 1 && field.T_C.length > 0) {
     const cut = cutCell(g, field, sc, col, owned);
     const x = L.x1 + Math.max(40, 0.25 * span) + extent(field);
     cut.position.copy(at(x, (L.y0 + L.y1) / 2, 0));
@@ -157,64 +204,121 @@ export function mountScene(
   controls.minDistance = radius * 0.5;
   controls.maxDistance = radius * 12;
 
+  // One finger turns the view sideways and leaves vertical swipes to the page (pan-y); two zoom and pan.
+  controls.touches = { ONE: THREE.TOUCH.ROTATE, TWO: THREE.TOUCH.DOLLY_PAN };
+  renderer.domElement.style.touchAction = "pan-y";
+
   const draw = () => renderer.render(scene, camera);
-  const resize = () => {
-    const w = host.clientWidth || 600;
-    const h = host.clientHeight || 380;
-    renderer.setSize(w, h, false);
-    camera.aspect = w / h;
-    // Back off until every corner of the box round the drawing is inside the view (a few steps converge).
-    const corners = [0, 1, 2, 3, 4, 5, 6, 7].map((k) => new THREE.Vector3(k & 1 ? hi.x : lo.x, k & 2 ? hi.y : lo.y, k & 4 ? hi.z : lo.z));
+  const corners = [0, 1, 2, 3, 4, 5, 6, 7].map((k) => new THREE.Vector3(k & 1 ? hi.x : lo.x, k & 2 ? hi.y : lo.y, k & 4 ? hi.z : lo.z));
+  /** Back off until every corner of the box round the drawing is inside the view (a few steps converge). */
+  const fit = () => {
     let distance = radius * 3;
     for (let step = 0; step < 6; step++) {
       camera.position.copy(centre).addScaledVector(view, distance);
       camera.lookAt(centre);
       camera.updateMatrixWorld();
       camera.updateProjectionMatrix();
-      const reach = Math.max(...corners.map((c) => { const v = c.clone().project(camera); return Math.max(Math.abs(v.x), Math.abs(v.y)); }));
+      let reach = 0;
+      for (const c of corners) {
+        const v = c.clone().project(camera);
+        reach = Math.max(reach, Math.abs(v.x), Math.abs(v.y));
+      }
+      if (!Number.isFinite(reach) || reach <= 0) break;
       distance *= 0.35 + 0.65 * reach; // the box's corners are empty space: let them reach the frame
     }
     camera.position.copy(centre).addScaledVector(view, distance);
-    camera.updateProjectionMatrix();
     controls.update();
+  };
+  // Fitted until the visitor turns or zooms it; after that a resize keeps their view.
+  let moved = false;
+  const onStart = () => (moved = true);
+  controls.addEventListener("start", onStart);
+  let size0 = "";
+  const resize = () => {
+    const w = Math.max(1, host.clientWidth || 600);
+    const h = Math.max(1, host.clientHeight || 380);
+    if (`${w}x${h}` === size0) return;
+    size0 = `${w}x${h}`;
+    renderer.setSize(w, h, false);
+    camera.aspect = w / h;
+    camera.updateProjectionMatrix();
+    if (!moved) fit();
     draw();
   };
   controls.addEventListener("change", draw);
-  const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(resize) : null;
+  const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(() => resize()) : null;
   ro?.observe(host);
   resize();
 
-  // Picking: a click (not a drag) on a cell selects it.
-  const ray = new THREE.Raycaster();
-  let down: [number, number] | null = null;
   const el = renderer.domElement;
+  const onLost = (e: Event) => {
+    e.preventDefault();
+    on.lost();
+  };
+  el.addEventListener("webglcontextlost", onLost);
+
+  // Picking: a click or tap (not a drag) on a cell selects it; the pointer shows which cells can be clicked.
+  const ray = new THREE.Raycaster();
+  const hitAt = (x: number, y: number) => {
+    const r = el.getBoundingClientRect();
+    if (!r.width || !r.height) return null;
+    ray.setFromCamera(new THREE.Vector2(((x - r.left) / r.width) * 2 - 1, -((y - r.top) / r.height) * 2 + 1), camera);
+    const hit = ray.intersectObjects(cellMeshes, false)[0];
+    return hit ? (hit.object.userData.id as string) : null;
+  };
+  const cellMeshes = [...meshes.values()];
+  let down: [number, number] | null = null;
   const onDown = (e: PointerEvent) => (down = [e.clientX, e.clientY]);
   const onUp = (e: PointerEvent) => {
-    if (!down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 4) return;
-    const r = el.getBoundingClientRect();
-    ray.setFromCamera(new THREE.Vector2(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1), camera);
-    const hit = ray.intersectObjects([...meshes.values()], false)[0];
-    onPick(hit ? (hit.object.userData.id as string) : null);
+    const d = down;
+    down = null;
+    if (d && Math.hypot(e.clientX - d[0], e.clientY - d[1]) <= 4) on.pick(hitAt(e.clientX, e.clientY));
+  };
+  const onCancel = () => (down = null);
+  let hoverQueued = false;
+  const onMove = (e: PointerEvent) => {
+    if (e.pointerType !== "mouse" || down || hoverQueued) return;
+    hoverQueued = true;
+    requestAnimationFrame(() => {
+      hoverQueued = false;
+      el.style.cursor = hitAt(e.clientX, e.clientY) ? "pointer" : "grab";
+    });
   };
   el.addEventListener("pointerdown", onDown);
   el.addEventListener("pointerup", onUp);
+  el.addEventListener("pointercancel", onCancel);
+  el.addEventListener("pointermove", onMove);
 
-  let selected: THREE.Mesh | null = null;
+  // The selected cell: ringed from behind in the coolant colour, which no temperature uses.
+  const ringMat = keep(new THREE.MeshBasicMaterial({ color: coolant, side: THREE.BackSide }));
+  const ring = new THREE.Mesh(cellGeo, ringMat);
+  const grow = g.shape === "flat" ? [1.12, 1.03, 1.02] : [1.16, 1.03, 1.16];
+  ring.scale.set(grow[0], grow[1], grow[2]);
+  ring.visible = false;
+  root.add(ring);
+
+  let gone = false;
   return {
     select(id) {
-      if (selected) (selected.material as THREE.MeshStandardMaterial).emissive.setHex(0x000000);
-      selected = id ? (meshes.get(id) ?? null) : null;
-      if (selected) (selected.material as THREE.MeshStandardMaterial).emissive.copy(colour(col.text)).multiplyScalar(0.35);
+      if (gone) return;
+      const m = id ? meshes.get(id) : undefined;
+      ring.visible = !!m;
+      if (m) ring.position.copy(m.position);
       draw();
     },
     dispose() {
+      if (gone) return;
+      gone = true;
       ro?.disconnect();
       el.removeEventListener("pointerdown", onDown);
       el.removeEventListener("pointerup", onUp);
+      el.removeEventListener("pointercancel", onCancel);
+      el.removeEventListener("pointermove", onMove);
+      el.removeEventListener("webglcontextlost", onLost);
+      controls.removeEventListener("start", onStart);
+      controls.removeEventListener("change", draw);
       controls.dispose();
-      owned.forEach((o) => o.dispose());
-      renderer.dispose();
-      el.remove();
+      release();
     },
   };
 }

@@ -1158,7 +1158,7 @@ input[type="radio"] {
   border-radius: 8px;
   background: var(--surface-1);
   overflow: hidden;
-  touch-action: none;
+  touch-action: pan-y; /* one finger scrolls the page vertically and turns the view sideways (v0.10.0.1) */
 }
 .module3d__canvas--none {
   height: auto;

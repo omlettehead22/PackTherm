@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { moduleLayout, peaksOf, ribbonLine, type ModuleGeometry } from "./module3d/layout";
+import { drawable, moduleLayout, peaksOf, ribbonLine, type ModuleGeometry } from "./module3d/layout";
 
 const can: ModuleGeometry = {
   shape: "can",
@@ -17,7 +17,7 @@ const peaks = peaksOf({ T_peak_interior_C: 40, T_peak_inlet_C: 30, T_peak_edge_o
 
 describe("module layout (v0.10)", () => {
   it("takes the four modelled peaks, and interpolates between them along the flow", () => {
-    const L = moduleLayout(can, peaks);
+    const L = moduleLayout(can, peaks)!;
     expect(L.cells).toHaveLength(24);
     const at = (row: number, i: number) => L.cells.find((c) => c.id === `c${row}-${i}`)!;
     expect(at(1, 5)).toMatchObject({ T: 40, modelled: "interior_outlet", edge: false });
@@ -39,7 +39,7 @@ describe("module layout (v0.10)", () => {
       ...peaks,
       interior_inlet: 40,
       edge_inlet: 38,
-    });
+    })!;
     expect(L.cells.every((c) => c.modelled !== null)).toBe(true);
     expect(new Set(L.cells.map((c) => c.T))).toEqual(new Set([40, 38]));
     expect(L.boxes.some((b) => b.kind === "filler")).toBe(true);
@@ -47,15 +47,17 @@ describe("module layout (v0.10)", () => {
   });
 
   it("draws edge cells with interior values, not as modelled, when the study left edges out", () => {
-    const L = moduleLayout({ ...can, edge_cells: false }, { ...peaks, edge_outlet: null, edge_inlet: null });
+    const L = moduleLayout({ ...can, edge_cells: false }, { ...peaks, edge_outlet: null, edge_inlet: null })!;
     const edge = L.cells.filter((c) => c.edge);
     expect(edge.every((c) => c.modelled === null)).toBe(true);
     expect(edge.find((c) => c.id === "c0-5")!.T).toBe(40);
     expect(L.notes.join(" ")).toMatch(/didn't model edge cells/);
+    expect(L.notes.join(" ")).toMatch(/ends of the inner rows are the modelled ones/);
+    expect(L.notes.join(" ")).not.toMatch(/side rows/);
   });
 
   it("lays a ribbon between each pair of rows, clear of the cans", () => {
-    const L = moduleLayout(can, peaks);
+    const L = moduleLayout(can, peaks)!;
     expect(L.ribbons).toHaveLength(2);
     const r = can.diameter_mm! / 2;
     for (const rb of L.ribbons) {
@@ -79,7 +81,7 @@ describe("module layout (v0.10)", () => {
       flows: true,
       edge_cells: true,
     };
-    const L = moduleLayout(flat, peaks);
+    const L = moduleLayout(flat, peaks)!;
     expect(L.cells).toHaveLength(8);
     expect(L.cells[0]).toMatchObject({ edge: true, modelled: "edge_inlet", T: 29 });
     expect(L.cells[7]).toMatchObject({ edge: true, modelled: "edge_outlet", T: 38 });
@@ -92,5 +94,15 @@ describe("module layout (v0.10)", () => {
     const row = (y: number) => [0, 1, 2].map((i) => ({ id: "", x: i * 10, y, edge: false, f: 0, T: null, modelled: null, label: "" }));
     const pts = ribbonLine(row(0), row(10), 4, -4, 24);
     expect(pts.every(([, y]) => Math.abs(y - 5) < 1e-9)).toBe(true);
+  });
+
+  it("refuses geometry it can't draw", () => {
+    expect(drawable(can)).toBe(true);
+    expect(drawable(null)).toBe(false);
+    expect(drawable({ ...can, diameter_mm: 0 })).toBe(false);
+    expect(drawable({ ...can, gap_mm: -1 })).toBe(false);
+    expect(drawable({ ...can, shape: "flat" })).toBe(false); // a flat cell needs its thickness and width
+    expect(drawable({ ...can, cooling: undefined as never })).toBe(false);
+    expect(moduleLayout({ ...can, height_mm: Number.POSITIVE_INFINITY }, peaks)).toBeNull();
   });
 });
