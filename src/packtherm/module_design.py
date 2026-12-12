@@ -270,6 +270,55 @@ def _r(xs, nd: int = 2) -> list:
     return [None if not np.isfinite(x) else round(float(x), nd) for x in np.asarray(xs, float)]
 
 
+def module_geometry(study: ModuleStudy, d: ModuleDesign) -> dict:
+    """What a design looks like (v0.10), for the 3D view: the cell, how the cells are laid out, and the
+    cooling hardware, in mm. PackTherm models one cell's share at four places (interior and edge, at the
+    coolant inlet and outlet), not a whole module: the view draws a block of cells to show the layout, and
+    takes each cell's temperature from those four (the row's T_peak_interior_C and the like)."""
+    cell, module = study.cell, study.module(d)
+    lay = module.layout
+    shape = (
+        {"shape": "flat", "thickness_mm": cell.thickness * 1e3, "width_mm": cell.width * 1e3}
+        if cell.is_flat
+        else {"shape": "can", "diameter_mm": cell.diameter * 1e3}
+    )
+    cooling = module.cooling
+    hw: dict = {"topology": d.topology}
+    if isinstance(cooling, BottomPlate):  # bottom plate and fins (FinPlates is one)
+        p = cooling.plate
+        hw.update(
+            plate_mm=p.base_mm + p.channel_height_mm + p.channel_sheet_mm,
+            channel_height_mm=p.channel_height_mm,
+            channel_width_mm=p.channel_width_mm,
+            channel_coverage=p.channel_coverage,
+            bond_mm=cooling.tim.bond_line_mm,
+        )
+        if isinstance(cooling, FinPlates):
+            hw["fin_mm"] = cooling.fin_mm
+    elif isinstance(cooling, SideRibbon):
+        t = cooling.tube
+        hw.update(
+            ribbon_mm=t.thickness_mm,
+            height_fraction=t.height_fraction,
+            rows_per_ribbon=t.rows_per_ribbon,
+            bond_mm=cooling.tim.bond_line_mm,
+        )
+    mm = lambda v: round(float(v), 3)
+    shape = {k: mm(v) if isinstance(v, float) else v for k, v in shape.items()}
+    hw = {k: mm(v) if isinstance(v, float) else v for k, v in hw.items()}
+    return {
+        **shape,
+        "height_mm": mm(cell.height * 1e3),
+        "packing": "stack" if cell.is_flat else lay.packing,
+        "gap_mm": mm(lay.gap_mm),
+        "pitch_mm": mm(lay.pitch(cell) * 1e3),
+        "filler": d.filler,
+        "cooling": hw,
+        "flows": d.topology != "none",  # inlet and outlet cells differ only with a flow
+        "edge_cells": study.edge_cells,
+    }
+
+
 def design_trace(study: ModuleStudy, d: ModuleDesign, r, ri=None) -> dict:
     """Inside one design (v0.9.1): its outlet cell's run over time, and the temperature across that cell at its
     hottest moment, as plain data. ``r``: the outlet cell's ModuleResult; ``ri``: the inlet cell's, if it differs."""
@@ -315,7 +364,12 @@ def design_trace(study: ModuleStudy, d: ModuleDesign, r, ri=None) -> dict:
             "T_C": [_r(F[:, j] - KELVIN) for j in range(layers)],  # by layer, then outwards
             "t_min": round(float(res.t_peak_field or 0.0) / 60.0, 2),
         }
-    return {"cell": "interior, at the coolant outlet", "series": series, "field": field_}
+    return {
+        "cell": "interior, at the coolant outlet",
+        "series": series,
+        "field": field_,
+        "module": module_geometry(study, d),  # v0.10
+    }
 
 
 def evaluate_module_design(
@@ -758,6 +812,7 @@ __all__ = [
     "design_trace",
     "evaluate_module_design",
     "least_flows",
+    "module_geometry",
     "module_study_result",
     "recheck_args",
     "run_module_study",
