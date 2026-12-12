@@ -1,5 +1,30 @@
 # Changelog
 
+## 0.10.0.1
+
+The 3D view made sturdy, before v0.10.1. Each case below was checked in a real browser, before and after, where it could be.
+
+- **Checked everywhere.** I drew the view from 16 studies' picks, on desktop in light mode and on a phone in dark mode with reduced motion, and switched picks 40 times while flipping the theme. Every view drew, with no page errors and no console errors or warnings. The studies covered:
+  - **Cooling and cells:** every cooling type (sealed, air, cold plate, side ribbon, fin plates), on cans and flat cells, hex and square packing.
+  - **Fillers and options:** PCM, graphite PCM and foam fillers, gaps from 0.5 to 4 mm, and edge cells on and off.
+  - **Cells:** M50, A123, CALB, Turnigy and the 280 Ah LFP.
+  - **On the engine side,** the geometry is built for every library cell × cooling type × filler × gap × packing the model allows (840 designs): no failures.
+- **Fixed: the colours didn't follow a theme change.** The site sets its theme just after it draws, so the view read the old one, and a change in the system's light or dark mode never reached it. It now watches both, and redraws.
+- **Fixed: a selected cell didn't show in light mode.** The highlight was the text colour, near-black there, which changed 0 pixels. A selected cell is now ringed in the coolant blue, which no temperature uses.
+- **Fixed: on a phone the view swallowed every swipe,** so the page couldn't be scrolled past it. One finger now scrolls the page up and down, and turns the view sideways; two fingers zoom and pan.
+- **Fixed: a resize threw away the view you'd turned to.** The camera is fitted once, and after you turn or zoom it, a resize keeps your view.
+- **Fixed: a wrong note.** When a study didn't model edge cells, the view still said the side rows were modelled.
+- **Fixed: a misleading message.** A pick without temperatures said the browser couldn't draw the view; it now says there's nothing to show.
+- **Safeguards:**
+  - **Errors stay inside the view.** A failure while drawing can no longer take the results page down: the view says it couldn't be shown, and the charts below carry on.
+  - **Bad geometry:** a geometry the view can't use (a results file cut short or edited by hand) gives no view rather than an error.
+  - **Empty field:** a field without points is left out.
+  - **Lost graphics:** if the browser takes the graphics back (too many open, or the GPU resets), the view says so and opens its table.
+  - **WebGL contexts are given back at once,** and WebGL is tested for once, not on every pick. I couldn't make the old version run out of contexts in testing, even with 80 fast switches, so this guards against it rather than fixes something seen.
+- **Quicker:** simple (Lambert) shading in place of physically based shading, and no antialiasing on dense screens, where it costs most and shows least. Named imports didn't shrink three.js (143 kB gzipped); its size is its renderer, so it stays one file, loaded only with the view.
+- **Not PackTherm:** headless Chrome with software graphics warns "GPU stall due to ReadPixels" for any WebGL canvas, even a single clear on a blank page. Browsers with a graphics card don't.
+- **Tests:** the site has 5 new tests (72 in all): geometry it can't draw (in the layout and in the view), a pick without temperatures, a failure kept inside the view, and the WebGL check run once. The note without edge cells is checked in an existing test.
+
 ## 0.10.0
 
 The module in 3D.

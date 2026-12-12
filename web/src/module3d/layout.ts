@@ -125,14 +125,26 @@ function cellPeak(p: Peaks, side: "edge" | "interior", f: number, flows: boolean
   return { T: lerp(inl, out, f), modelled: place(f === 0 ? "inlet" : f === 1 ? "outlet" : null) };
 }
 
-export function moduleLayout(g: ModuleGeometry, p: Peaks): Layout {
+const positive = (v: unknown): v is number => typeof v === "number" && Number.isFinite(v) && v > 0;
+
+/** Whether the geometry is whole enough to draw (a results file edited by hand, or cut short, may not be). */
+export function drawable(g: ModuleGeometry | null | undefined): g is ModuleGeometry {
+  if (!g || typeof g !== "object" || !positive(g.height_mm) || !positive(g.pitch_mm) || !g.cooling) return false;
+  if (typeof g.gap_mm !== "number" || !Number.isFinite(g.gap_mm) || g.gap_mm < 0) return false;
+  if (g.shape === "can") return positive(g.diameter_mm);
+  if (g.shape === "flat") return positive(g.thickness_mm) && positive(g.width_mm);
+  return false;
+}
+
+/** The block to draw, or null when the geometry can't be drawn. */
+export function moduleLayout(g: ModuleGeometry, p: Peaks): Layout | null {
+  if (!drawable(g)) return null;
   const notes: string[] = [];
   const edgesModelled = g.edge_cells && p.edge_outlet !== null;
   if (!edgesModelled) notes.push("This study didn't model edge cells: the cells by the walls are drawn with the interior values.");
   const cells: CellPlace[] = [];
   const H = g.height_mm;
   let x0: number, x1: number, y0: number, y1: number;
-  const fillerBoxes: Box[] = [];
   const fins: Box[] = [];
   const ribbons: Ribbon[] = [];
 
@@ -202,11 +214,13 @@ export function moduleLayout(g: ModuleGeometry, p: Peaks): Layout {
     }
     if (g.flows)
       notes.push(
-        "The cells in the first and last place along the flow, in the side rows and the rows between, are the modelled ones; the rest are interpolated.",
+        edgesModelled
+          ? "The cells at the inlet and outlet ends, in the side rows and in the rows between, are the modelled ones; the rest are interpolated."
+          : "The cells at the inlet and outlet ends of the inner rows are the modelled ones; the rest are interpolated.",
       );
   }
 
-  const boxes: Box[] = [...fins, ...fillerBoxes];
+  const boxes: Box[] = [...fins];
   let z0 = 0;
   const top = g.cooling.topology;
   if (top === "bottom" || top === "fins") {
