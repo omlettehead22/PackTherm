@@ -206,13 +206,16 @@ def test_readme_inside_the_picks():
     readme = (ROOT / "README.md").read_text(encoding="utf-8")
     assert "module_m50_roadtrip_130kmh_35c_picks.png" in readme
     above, spread = [], {}
+    # v0.10.2: a pick that is an earlier pick's design leaves its trace out: take that one's
+    first = {q["design"]: q["trace"] for q in reversed(d["picks"]) if "trace" in q}
     for p in d["picks"]:
-        s = p["trace"]["series"]
+        tr = p.get("trace") or first[p["design"]]
+        s = tr["series"]
         hot = s["T_hot_C"]
         i = max(range(len(hot)), key=hot.__getitem__)
         assert round(s["t_min"][i]) == 166
         above.append(hot[i] - max(h for t, h in zip(s["t_min"], hot) if t < 106))
-        f = p["trace"]["field"]
+        f = tr["field"]
         cell = [k for k, g in enumerate(f["region"]) if g == "cell"]
         vals = [row[k] for row in f["T_C"] for k in cell]
         spread[p["pick"]] = max(vals) - min(vals)

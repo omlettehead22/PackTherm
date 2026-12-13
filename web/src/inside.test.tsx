@@ -32,4 +32,13 @@ describe("inside the picks (v0.9.1)", () => {
     const { container } = render(<PickInside picks={old} limitC={45} ambientC={25} />);
     expect(container.innerHTML).toBe("");
   });
+
+  it("names a design's tab after every pick it is, though only the first carries its run (v0.10.2)", () => {
+    const [a, b] = picks;
+    const shared = [a, { ...b, design: a.design, trace: undefined }, b] as unknown as Pick[];
+    render(<PickInside picks={shared} limitC={45} ambientC={25} />);
+    const labels = screen.getByRole("radiogroup", { name: "Pick" }).querySelectorAll("label");
+    expect(labels).toHaveLength(2); // two designs, two tabs
+    expect(labels[0].textContent).toMatch(/Lightest.*Lowest energy/); // the second pick joined the first's tab
+  });
 });

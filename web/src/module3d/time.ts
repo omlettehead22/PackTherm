@@ -60,12 +60,49 @@ export function allTemperatures(tr: TimedTrace | null | undefined, peaks: Peaks,
     if (typeof v === "number" && Number.isFinite(v)) out.push(v);
   };
   Object.values(peaks).forEach(add);
+  if (tr?.series?.t_min?.length) {
+    // the coolant at the outlet cell's hottest moment, as the peak view shows it (v0.10.2)
+    const hw = hardwareAt(tr, peakMoment(tr));
+    hw.coolant?.forEach(add);
+  }
   tr?.field?.T_C?.forEach((row) => row.forEach(add));
   if (tr && moments) {
     const s = tr.series;
     for (const k of moments)
-      for (const xs of [s.T_hot_C, s.T_inlet_hot_C, s.T_edge_hot_C, s.T_edge_inlet_hot_C]) if (xs) add(xs[k]);
+      for (const xs of [s.T_hot_C, s.T_inlet_hot_C, s.T_edge_hot_C, s.T_edge_inlet_hot_C, s.T_coolant_C, s.T_coolant_inlet_C])
+        if (xs) add(xs[k]);
     tr.field?.frames?.T_C?.forEach((f) => f.forEach((row) => row.forEach(add)));
   }
   return out;
+}
+
+/** The series moment nearest t (min). */
+export function nearestMoment(tr: TimedTrace, t: number): number {
+  const ts = tr.series.t_min;
+  let best = 0;
+  for (let i = 1; i < ts.length; i++) if (Math.abs(ts[i] - t) < Math.abs(ts[best] - t)) best = i;
+  return best;
+}
+
+/** The coolant and the filler at series moment k (v0.10.2): the coolant's temperature at the inlet cell and at the
+ * outlet cell (without an inlet run, the outlet's for both), and the outlet cell's share of melted PCM. */
+export function hardwareAt(tr: TimedTrace, k: number): { coolant: [number, number] | null; inletRun: boolean; melted: number | null } {
+  const s = tr.series;
+  const out = s.T_coolant_C ? num(s.T_coolant_C[k]) : null;
+  const inl = s.T_coolant_inlet_C ? num(s.T_coolant_inlet_C[k]) : null;
+  return {
+    coolant: out === null ? null : [inl ?? out, out],
+    inletRun: inl !== null,
+    melted: s.pcm_melted ? num(s.pcm_melted[k]) : null,
+  };
+}
+
+/** The outlet cell's hottest moment, as a series moment: the field's own moment if it has one. */
+export function peakMoment(tr: TimedTrace): number {
+  if (typeof tr.field?.t_min === "number") return nearestMoment(tr, tr.field.t_min);
+  let best = 0;
+  tr.series.T_hot_C.forEach((v, i) => {
+    if (v !== null && (tr.series.T_hot_C[best] === null || v > (tr.series.T_hot_C[best] as number))) best = i;
+  });
+  return best;
 }

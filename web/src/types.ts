@@ -153,6 +153,8 @@ export interface PickTrace {
     /** v0.10.1: the edge cells' hottest point, at the outlet and inlet, over the event only. */
     T_edge_hot_C?: (number | null)[];
     T_edge_inlet_hot_C?: (number | null)[];
+    /** v0.10.2: the coolant at the inlet cell, over the event only. */
+    T_coolant_inlet_C?: (number | null)[];
   };
   /** v0.10.1: how long the event lasts, min; the inlet and edge cells are run over it only. */
   event_min?: number | null;

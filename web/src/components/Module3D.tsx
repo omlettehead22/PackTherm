@@ -4,7 +4,7 @@
 import { Component, type ReactNode, useEffect, useId, useMemo, useRef, useState } from "react";
 import { pageColours, scale } from "../module3d/colour";
 import { moduleLayout, peaksOf, PLACE_LABEL, range, type ModuleGeometry } from "../module3d/layout";
-import { allTemperatures, eventMoments, frameAt, peaksAt } from "../module3d/time";
+import { allTemperatures, eventMoments, frameAt, hardwareAt, peakMoment, peaksAt } from "../module3d/time";
 import type { SceneHandle } from "../module3d/scene";
 import type { Pick, PickTrace } from "../types";
 
@@ -84,6 +84,11 @@ function View({ pick, geometry, trace }: Props) {
   const k = timed ? moments[Math.min(step, moments.length - 1)] : -1;
   const t = timed ? trace.series.t_min[k] : null;
   const frame = timed && t !== null ? frameAt(field, t) : null;
+  // The coolant and filler at the moment shown; with each cell's peak, at the outlet cell's hottest moment.
+  const kHw = trace?.series?.t_min?.length ? (timed ? k : peakMoment(trace)) : -1;
+  const hw = kHw >= 0 && trace ? hardwareAt(trace, kHw) : null;
+  const fluid = geometry.cooling.topology === "air" ? "Air" : "Coolant";
+  const carrier = { bottom: "plate", fins: "plate", ribbon: "ribbon" }[geometry.cooling.topology as string] ?? null;
   const shown = useMemo(
     () => (timed && trace ? moduleLayout(geometry, peaksAt(trace, k, geometry.flows)) : layout),
     [timed, trace, k, geometry, layout],
@@ -130,6 +135,20 @@ function View({ pick, geometry, trace }: Props) {
     if (state !== "ready" || !shown) return;
     handle.current?.paint(new Map(shown.cells.map((c) => [c.id, c.T])), timed ? (frame?.T_C ?? null) : (field?.T_C ?? null));
   }, [shown, frame, field, timed, state]);
+  useEffect(() => {
+    if (state !== "ready") return;
+    handle.current?.paintHardware(hw?.coolant ?? null, hw?.melted ?? null);
+  }, [hw?.coolant?.[0], hw?.coolant?.[1], hw?.melted, state]); // the values, not the object made each render
+
+  const save = () => {
+    const url = sc ? handle.current?.snapshot(sc.colours.base) : "";
+    if (!url) return;
+    const a = document.createElement("a");
+    const slug = pick.design.replace(/[^a-z0-9]+/gi, "-").replace(/^-|-$/g, "").toLowerCase();
+    a.href = url;
+    a.download = `packtherm-3d-${slug}-${timed && t !== null ? `${t.toFixed(1)}min` : "peaks"}.png`;
+    a.click();
+  };
 
   if (!layout || !shown) return null;
   const cell = shown.cells.find((c) => c.id === sel) ?? null;
@@ -177,6 +196,18 @@ function View({ pick, geometry, trace }: Props) {
           <span>{fmt(sc.scale.hi)}</span>
         </div>
       )}
+      {hw && (hw.coolant || hw.melted !== null) && (
+        <p className="small muted">
+          {hw.coolant &&
+            (hw.inletRun
+              ? `${fluid} ${fmt(hw.coolant[0])} at the inlet cell, ${fmt(hw.coolant[1])} at the outlet cell. `
+              : `${fluid} ${fmt(hw.coolant[1])} at the outlet cell. `)}
+          {hw.melted !== null && `PCM melted around the outlet cell: ${Math.round(100 * hw.melted)} %. `}
+          {timed ? "" : "At the outlet cell's hottest moment. "}
+          {hw.coolant && carrier ? `The ${carrier} is coloured by the coolant in it, on the same scale. ` : ""}
+          {hw.melted !== null ? "The filler pales as it melts (the outlet cell's share, drawn for the whole block)." : ""}
+        </p>
+      )}
       {moments && (
         <div className="module3d__time">
           <div className="segmented" role="radiogroup" aria-label="What the colours show">
@@ -212,6 +243,13 @@ function View({ pick, geometry, trace }: Props) {
             </p>
           )}
         </div>
+      )}
+      {state === "ready" && (
+        <p>
+          <button type="button" className="button button--quiet" onClick={save}>
+            Save picture
+          </button>
+        </p>
       )}
       <p className="small" role="status" aria-live="polite">
         {cell

@@ -1,5 +1,24 @@
 # Changelog
 
+## 0.10.2
+
+The coolant and the PCM in the 3D view, a picture of it, and smaller results files.
+
+- **New: the coolant in the 3D view.** The cold plate (under the cells, or under the fins) and the side ribbon are coloured by the coolant in them, on the cells' scale. The colour runs from the coolant at the inlet cell to the coolant at the outlet cell, at the moment shown. With each cell's peak, it is the outlet cell's hottest moment.
+  - **In words too,** e.g. "Coolant 25.0 °C at the inlet cell, 31.4 °C at the outlet cell"; it says "Air" for air cooling. Air has no hardware to colour, so it's given in words only.
+  - **A new series,** `T_coolant_inlet_C`: the coolant at the inlet cell, over the event.
+  - **The colour scale now takes in the coolant,** so a chiller's colder coolant isn't clipped.
+  - **The ribbon has a band of coolant blue along its top.** Its coolant is often near the cells' colour, so without the band it all but vanished.
+- **New: the PCM in the 3D view.** The filler pales, and turns clearer, as it melts, as liquid wax does, and the text gives the share melted. That share is the outlet cell's, drawn for the whole block, and the view says so.
+- **New: "Save picture".** It downloads the view as you've turned it, at the moment shown, as a PNG on the page's background. It's named after the design and the moment, e.g. `packtherm-3d-bottom-0-05-g-s-rt42-peaks.png`.
+- **Changed: each design's run is kept once in a results file.** When two or three picks are the same design (as when the lightest design is also the balanced one), only the first carries its `trace`. The five one-design test studies' files shrank 50–62 % (e.g. 183 kB to 71 kB). A file whose picks are all different designs is unchanged, but for the new series (146 to 151 kB).
+  - **On the site,** a later pick joins the first's tab by name, as before.
+  - **An older copy of the site** reading a new file still shows every design, but names a shared tab after its first pick only.
+- **Checked in a browser:** 6 studies (cold plate with PCM, ribbon with graphite PCM, fins, air, sealed with PCM, and three different picks), desktop light and phone dark. The check slides each view through the event and saves each picture (none blank), with no page errors and no console errors or warnings.
+- **Tests:**
+  - **Site:** the coolant, PCM and peak moment at a moment; a chiller on the scale; the words following the slider; a shared tab named after both picks (this one fails with the old grouping).
+  - **Engine:** `tests/test_study.py` runs a one-design study and checks that only the first pick keeps the run and that no line holds a lone number.
+
 ## 0.10.1
 
 The 3D view over time.

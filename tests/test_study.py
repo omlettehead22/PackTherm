@@ -1,6 +1,7 @@
 """Study files: validation, equivalence with the design command, results JSON."""
 
 import json
+import re
 from pathlib import Path
 
 import pytest
@@ -180,3 +181,27 @@ def test_a_duty_the_cell_cannot_deliver_fails_rather_than_looking_cool():
     ok = run(1.0)  # 1.5C is deliverable too, but too hot for this one ribbon since the M50's measured resistance
     assert ok["designs"][0]["feasible"] and "short" not in ok["designs"][0]["fail_reason"]
     assert all(not n.startswith("The cell") for n in ok["notes"])  # warnings carry their WARNING: prefix
+
+
+def test_results_keep_each_designs_run_once_and_write_numbers_compactly(tmp_path):
+    """v0.10.2: three picks of one design carry its run once, on the first; and (v0.10.1) each list of numbers sits
+    on one line, so a results file is not one number to a line."""
+    study = tmp_path / "s.yaml"
+    study.write_text(
+        "packtherm_study: 1\n"
+        "cell: M50\n"
+        "mode: fast\n"
+        "duty: {type: constant, c_rate: 1}\n"
+        "design_space: {topologies: [air], air_flows_g_s: [0.3], chiller_C: [], fillers: [none]}\n"
+        "requirements: {T_max_C: 90, dT_cell_max_C: 40, recovery_max_min: 100000}\n"
+    )
+    main(["run", str(study), "--out-dir", str(tmp_path / "out")])
+    path = next((tmp_path / "out").glob("*_results.json"))
+    text = path.read_text()
+    doc = json.loads(text)
+    picks = doc["picks"]
+    assert len(picks) == 3 and len({p["design"] for p in picks}) == 1
+    assert "trace" in picks[0] and all("trace" not in p for p in picks[1:])
+    assert picks[0]["trace"]["series"]["T_coolant_C"] and "T_coolant_inlet_C" in picks[0]["trace"]["series"]
+    assert not re.search(r"\n\s*-?\d+(\.\d+)?,?\n", text)  # no line holding a lone number
+    assert (tmp_path / "out" / path.name.replace("_results.json", "_picks.png")).exists()

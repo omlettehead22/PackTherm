@@ -2,7 +2,7 @@ import { fireEvent, render, screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { Module3D } from "./components/Module3D";
 import type { ModuleGeometry } from "./module3d/layout";
-import { allTemperatures, eventMoments, frameAt, peaksAt } from "./module3d/time";
+import { allTemperatures, eventMoments, frameAt, hardwareAt, peakMoment, peaksAt } from "./module3d/time";
 import type { Pick, PickTrace } from "./types";
 
 // A 30-minute event and a rest: the inlet and edge runs stop at the event's end, as the model runs them.
@@ -115,5 +115,36 @@ describe("the 3D view over time (v0.10.1)", () => {
   it("puts a thinned frame back on the field's points, nearest first", () => {
     const f = { ...trace.field!, x_mm: [0, 2, 5, 8, 10], frames: { t_min: [0], x_mm: [0, 5, 10], T_C: [[[30, 20, 10]]] } };
     expect(frameAt(f, 0)!.T_C).toEqual([[30, 30, 20, 10, 10]]); // 2 mm nearest 0, 8 mm nearest 10
+  });
+
+  it("takes the coolant at the inlet and outlet cells and the PCM melted, at a moment (v0.10.2)", () => {
+    const tr = {
+      ...trace,
+      series: { ...trace.series, T_coolant_C: [25, 27, 29, 30, 26, 25], T_coolant_inlet_C: [25, 25.5, 26, 26.5, null, null], pcm_melted: [0, 0.1, 0.4, 0.7, 0.6, 0.5] },
+    } as PickTrace;
+    expect(hardwareAt(tr, 2)).toEqual({ coolant: [26, 29], inletRun: true, melted: 0.4 });
+    // without an inlet run the outlet's coolant stands for both, and says so
+    const noInlet = { ...tr, series: { ...tr.series, T_coolant_inlet_C: undefined } } as PickTrace;
+    expect(hardwareAt(noInlet, 2)).toEqual({ coolant: [29, 29], inletRun: false, melted: 0.4 });
+    expect(hardwareAt({ ...trace, series: { ...trace.series } } as PickTrace, 2)).toEqual({ coolant: null, inletRun: false, melted: null });
+    // the peak view's moment is the field's own
+    expect(peakMoment(tr)).toBe(3);
+    // a chiller's colder coolant is on the scale
+    const cold = { ...tr, series: { ...tr.series, T_coolant_inlet_C: [15, 15, 15, 15, null, null] } } as PickTrace;
+    expect(Math.min(...allTemperatures(cold, { interior_outlet: 41.5, interior_inlet: 36, edge_outlet: 39, edge_inlet: 34 }, [0, 1, 2, 3]))).toBe(15);
+  });
+
+  it("describes the coolant and the filler in words, and follows the slider", async () => {
+    const tr = {
+      ...trace,
+      series: { ...trace.series, T_coolant_C: [25, 27, 29, 30, 26, 25], T_coolant_inlet_C: [25, 25.5, 26, 26.5, null, null], pcm_melted: [0, 0.1, 0.4, 0.7, 0.6, 0.5] },
+    } as PickTrace;
+    render(<Module3D pick={pick} geometry={{ ...geometry, filler: "RT31" }} trace={tr} />);
+    await screen.findByText(/can't draw the 3D view/);
+    expect(screen.getByText(/Coolant 26.5 °C at the inlet cell, 30.0 °C at the outlet cell. PCM melted around the outlet cell: 70 %. At the outlet cell's hottest moment/)).toBeTruthy();
+    fireEvent.click(screen.getByLabelText("Over the event"));
+    fireEvent.change(screen.getByRole("slider"), { target: { value: "2" } });
+    expect(screen.getByText(/Coolant 26.0 °C at the inlet cell, 29.0 °C at the outlet cell. PCM melted around the outlet cell: 40 %/)).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Save picture" })).toBeNull(); // only once drawn
   });
 });

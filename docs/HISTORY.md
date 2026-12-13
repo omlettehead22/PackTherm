@@ -75,6 +75,7 @@ How PackTherm grew from an MSc thesis model to a module design tool. Results on 
 | **v0.10.0** | The module in 3D on the site: each pick's cells with their cooling hardware, coloured by their peaks (four modelled, the rest interpolated along the flow), the modelled cell cut open, and a table of the cells; three.js, loaded only with the view |
 | **v0.10.0.1** | The 3D view checked in a browser on every cooling type, cell shape, packing and option (16 studies, desktop and phone, light and dark): it follows a theme switch, rings the selected cell, lets a phone scroll past it, gives its WebGL context back at once, and keeps a failure to itself; a wrong note when edge cells weren't modelled corrected |
 | **v0.10.1** | The 3D view over time: the edge cells' runs kept alongside the inlet's, the field kept over time (the plate and ribbon models too), a slider over the event; results files' number lists written on one line |
+| **v0.10.2** | The 3D view shows the coolant (the plate or ribbon coloured along the flow, from the inlet cell's coolant to the outlet's) and the PCM (the filler paling as it melts), in words too; a Save picture button; a design's trace kept once per results file |
 | **v0.6.13** | Battery life from NREL's BLAST-Lite ageing models: capacity left after 8 years of the duty once a day, parked at the ambient between; road trip at 35 °C 46–52 % sealed, 55–57 % for the cooled designs that pass |
 
 ## v0.3.1: single-cell design advisor

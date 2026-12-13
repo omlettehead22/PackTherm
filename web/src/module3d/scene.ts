@@ -22,6 +22,11 @@ export interface SceneHandle {
   /** Recolour for another moment (v0.10.1): each cell's temperature by id, and the cut-open cell's field (of the
    * same shape as the one drawn), or null to leave it. Nothing is rebuilt, so the slider stays smooth. */
   paint(cells: Map<string, number | null>, field: (number | null)[][] | null): void;
+  /** v0.10.2: the plate and ribbon coloured by the coolant, from its temperature at the inlet cell to the outlet
+   * cell's (null: plain metal); the filler tinted by how much of its PCM has melted, 0 to 1 (null: as solid). */
+  paintHardware(coolant: [number, number] | null, melted: number | null): void;
+  /** v0.10.2: the view as it is now, as a PNG data URL, on the given background colour. */
+  snapshot(background: [number, number, number]): string;
   dispose(): void;
 }
 
@@ -36,6 +41,8 @@ type Field = NonNullable<PickTrace["field"]>;
 
 const ALUMINIUM = 0xb9bcc0;
 const BOND = 0x6f7378;
+const SOLID = 0xd8c9a8; // a filler PCM, solid
+const MELTED = 0xf6f1e7; // and melted: paler, and clearer as liquid wax is
 
 let webgl: boolean | null = null;
 
@@ -140,13 +147,32 @@ function build(
   }
 
   // Hardware
+  // What carries the coolant (v0.10.2): each vertex's share of the way along the flow, so it can be coloured by the
+  // coolant there. Fins and the bond line are not coolant and stay grey.
+  const carriers: { geo: THREE.BufferGeometry; along: Float32Array; plain: THREE.Color }[] = [];
+  const carry = (geo: THREE.BufferGeometry, xOf: (i: number) => number, plain: THREE.Color) => {
+    const n = geo.getAttribute("position").count;
+    const along = new Float32Array(n);
+    for (let i = 0; i < n; i++) along[i] = Math.min(1, Math.max(0, (xOf(i) - L.x0) / Math.max(1e-9, L.x1 - L.x0)));
+    const c = new Float32Array(3 * n);
+    for (let i = 0; i < n; i++) plain.toArray(c, 3 * i);
+    geo.setAttribute("color", new THREE.Float32BufferAttribute(c, 3));
+    carriers.push({ geo, along, plain });
+  };
+  let filler: THREE.MeshLambertMaterial | null = null;
   for (const b of L.boxes) {
     const geo = keep(new THREE.BoxGeometry(b.dx, b.dz, b.dy));
+    const plate = b.kind === "plate";
     const mat = keep(
       b.kind === "filler"
-        ? new THREE.MeshLambertMaterial({ color: 0xd8c9a8, transparent: true, opacity: 0.22, depthWrite: false })
-        : new THREE.MeshLambertMaterial({ color: b.kind === "bond" ? BOND : ALUMINIUM }),
+        ? new THREE.MeshLambertMaterial({ color: SOLID, transparent: true, opacity: 0.22, depthWrite: false })
+        : new THREE.MeshLambertMaterial({ color: plate ? 0xffffff : b.kind === "bond" ? BOND : ALUMINIUM, vertexColors: plate }),
     );
+    if (b.kind === "filler") filler = mat;
+    if (plate) {
+      const pos = geo.getAttribute("position");
+      carry(geo, (i) => b.x + b.dx / 2 + pos.getX(i), new THREE.Color(ALUMINIUM));
+    }
     const m = new THREE.Mesh(geo, mat);
     m.position.copy(at(b.x + b.dx / 2, b.y + b.dy / 2, b.z + b.dz / 2));
     m.renderOrder = b.kind === "filler" ? 2 : 0;
@@ -164,8 +190,17 @@ function build(
     geo.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
     geo.setIndex(idx);
     geo.computeVertexNormals();
-    const mat = keep(new THREE.MeshLambertMaterial({ color: coolant, side: THREE.DoubleSide }));
+    carry(geo, (i) => r.points[Math.floor(i / 2)][0], coolant.clone());
+    const mat = keep(new THREE.MeshLambertMaterial({ color: 0xffffff, vertexColors: true, side: THREE.DoubleSide }));
     root.add(new THREE.Mesh(geo, mat));
+    // A band of coolant blue along its top, so a ribbon whose coolant is near the cells' colour still shows.
+    const band = keep(new THREE.BufferGeometry());
+    const bp: number[] = [];
+    r.points.forEach(([x, y]) => bp.push(...at(x, y, r.z1 - 2.5).toArray(), ...at(x, y, r.z1 + 0.05).toArray()));
+    band.setAttribute("position", new THREE.Float32BufferAttribute(bp, 3));
+    band.setIndex(idx);
+    band.computeVertexNormals();
+    root.add(new THREE.Mesh(band, keep(new THREE.MeshBasicMaterial({ color: coolant, side: THREE.DoubleSide }))));
   }
 
   // The flow: an arrow along the near side of the block, inlet to outlet, at the coolant's level.
@@ -323,6 +358,34 @@ function build(
       }
       if (fieldT && paintField) paintField(fieldT);
       drawSoon();
+    },
+    paintHardware(cool, melted) {
+      if (gone) return;
+      for (const c of carriers) {
+        const attr = c.geo.getAttribute("color") as THREE.BufferAttribute;
+        const tmp = new THREE.Color();
+        for (let i = 0; i < c.along.length; i++) {
+          if (cool) tmp.copy(colour(sc.rgb(cool[0] + (cool[1] - cool[0]) * c.along[i])));
+          else tmp.copy(c.plain);
+          attr.setXYZ(i, tmp.r, tmp.g, tmp.b);
+        }
+        attr.needsUpdate = true;
+      }
+      if (filler) {
+        const m = melted === null || !Number.isFinite(melted) ? 0 : Math.min(1, Math.max(0, melted));
+        filler.color.set(SOLID).lerp(new THREE.Color(MELTED), m);
+        filler.opacity = 0.22 - 0.1 * m;
+      }
+      drawSoon();
+    },
+    snapshot(background) {
+      if (gone) return "";
+      renderer.setClearColor(colour(background), 1);
+      draw();
+      const url = renderer.domElement.toDataURL("image/png"); // read in the same task as the draw, so it isn't blank
+      renderer.setClearColor(0x000000, 0);
+      draw();
+      return url;
     },
     select(id) {
       if (gone) return;
