@@ -35,6 +35,16 @@ from typing import Any
 FORMAT_VERSION = 1
 
 
+_FLAT_LIST = re.compile(r"\[\s*([^\[\]{}\"]*?)\s*\]")
+
+
+def results_json(doc) -> str:
+    """A results file's text (v0.10.1): indented as before, but each list of numbers on one line. Read back, it is
+    the same JSON; written one number to a line, a pick's runs and fields made most of a results file."""
+    text = json.dumps(doc, indent=1, allow_nan=False)
+    return _FLAT_LIST.sub(lambda m: "[" + ", ".join(x.strip() for x in m.group(1).split(",")) + "]", text)
+
+
 class StudyError(ValueError):
     """A study document that cannot be run; the message lists every problem."""
 
@@ -848,7 +858,7 @@ class StudyRun:
                 "samples": out / f"{stem}_samples.csv",
                 "chart": out / f"{stem}_ranking.png",
             }
-            paths["json"].write_text(json.dumps(self.to_json(), indent=1, allow_nan=False), encoding="utf-8")
+            paths["json"].write_text(results_json(self.to_json()), encoding="utf-8")
             self.result.ranking.to_csv(paths["csv"], index=False)
             self.result.samples.to_csv(paths["samples"], index=False)
             plot(self.result, paths["chart"])
@@ -858,7 +868,7 @@ class StudyRun:
             "csv": out / f"{stem}_designs.csv",
             "chart": out / f"{stem}_tradeoff.png",
         }
-        paths["json"].write_text(json.dumps(self.to_json(), indent=1, allow_nan=False), encoding="utf-8")
+        paths["json"].write_text(results_json(self.to_json()), encoding="utf-8")
         self.result.table.to_csv(paths["csv"], index=False)
         if getattr(self.result, "search", None) is not None:  # every design the search simulated
             paths["search"] = out / f"{stem}_simulated.csv"

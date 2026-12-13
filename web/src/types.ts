@@ -150,7 +150,12 @@ export interface PickTrace {
     T_inlet_hot_C?: (number | null)[];
     T_coolant_C?: (number | null)[];
     pcm_melted?: (number | null)[];
+    /** v0.10.1: the edge cells' hottest point, at the outlet and inlet, over the event only. */
+    T_edge_hot_C?: (number | null)[];
+    T_edge_inlet_hot_C?: (number | null)[];
   };
+  /** v0.10.1: how long the event lasts, min; the inlet and edge cells are run over it only. */
+  event_min?: number | null;
   field: {
     across: "radius" | "thickness";
     x_mm: number[];
@@ -159,6 +164,9 @@ export interface PickTrace {
     y: number[];
     T_C: (number | null)[][]; // by layer, then outwards
     t_min: number;
+    /** v0.10.1: the field at up to 16 moments over the event, at up to 32 of its points (x_mm): by moment,
+     * layer, then outwards. */
+    frames?: { t_min: number[]; x_mm?: number[]; T_C: (number | null)[][][] } | null;
   } | null;
   /** What the design looks like, for the 3D view (v0.10); see module3d/layout.ts. */
   module?: Json;

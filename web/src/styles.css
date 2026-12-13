@@ -1200,3 +1200,27 @@ input[type="radio"] {
     height: 300px;
   }
 }
+
+/* The 3D view over time (v0.10.1) */
+.module3d__time {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+}
+.module3d__slider {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  font-size: 0.875rem;
+}
+.module3d__slider input[type="range"] {
+  flex: 1 1 auto;
+  min-width: 8rem;
+  accent-color: var(--series-1);
+}
+.module3d__slider output {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  color: var(--text-secondary);
+}

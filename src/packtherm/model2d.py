@@ -34,6 +34,8 @@ from scipy.sparse.linalg import splu
 from .model import CELL, PCM_REGION, Grid, SimulationResult, apparent_cp, build_grid, specific_enthalpy
 from .params import Params
 
+FIELD_FRAMES_MAX = 200  # v0.10.1: the most moments of the field kept over a run
+
 
 @dataclass(frozen=True)
 class Axial:
@@ -155,6 +157,10 @@ def _run(P, g1, reg, vol, K, G_cool, G_wall, coolant_T, T_env, load, duration, w
     C_base = np.where(cell, rho * P.cell.cp, 0.0)
     lu, lu_band = None, None
     peak_T, peak_field, peak_t = P.T_initial, T.copy(), 0.0  # v0.9.1: the field at the hottest moment
+    # v0.10.1: the field over time, as the 1D model keeps it (every store_every steps), and at most FIELD_FRAMES_MAX
+    # moments so a long run stays small.
+    k_snap = max(1, int(s.store_every), -(-nt // FIELD_FRAMES_MAX))
+    snaps, snap_t = [T.reshape(-1, nr).T.copy()], [0.0]
 
     def phase_band(T):
         Tp = T[pcm]
@@ -204,6 +210,9 @@ def _run(P, g1, reg, vol, K, G_cool, G_wall, coolant_T, T_env, load, duration, w
         out["T_max"][step + 1] = T[cell].max()
         if out["T_max"][step + 1] > peak_T:
             peak_T, peak_field, peak_t = out["T_max"][step + 1], T.copy(), t[step + 1]
+        if (step + 1) % k_snap == 0 or step + 1 == nt:
+            snaps.append(T.reshape(-1, nr).T.copy())
+            snap_t.append(float(t[step + 1]))
         T_lo = T[cell].min()
         if face is not None:
             cooled = cell & (face > 0)
@@ -246,6 +255,8 @@ def _run(P, g1, reg, vol, K, G_cool, G_wall, coolant_T, T_env, load, duration, w
         Q_sinks={"coolant": Q_cool, "wall": Q_wall},
         T_sinks={"coolant": T_cool},
         T_peak_field=peak_field.reshape(-1, nr).T,
+        field_hist=np.stack(snaps),
+        field_t=np.asarray(snap_t),
         t_peak_field=float(peak_t),
     )
     return res, out["T_watch"]

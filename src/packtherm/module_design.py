@@ -264,6 +264,9 @@ def cell_to_cell_spread(hot: list, cold: list) -> float:
 
 
 TRACE_POINTS = 160  # v0.9.1: a pick's run over time, at most this many moments
+EVENT_POINTS = 80  # v0.10.1: and at least this many over the event, for the 3D view's slider
+FIELD_FRAMES = 16  # v0.10.1: the field across the outlet cell, at most this many moments over the event
+FIELD_FRAME_POINTS = 32  # v0.10.1: and at most this many points across it in each (the peak field keeps them all)
 
 
 def _r(xs, nd: int = 2) -> list:
@@ -319,15 +322,27 @@ def module_geometry(study: ModuleStudy, d: ModuleDesign) -> dict:
     }
 
 
-def design_trace(study: ModuleStudy, d: ModuleDesign, r, ri=None) -> dict:
+def design_trace(
+    study: ModuleStudy, d: ModuleDesign, r, ri=None, re=None, rei=None, event_s: float | None = None
+) -> dict:
     """Inside one design (v0.9.1): its outlet cell's run over time, and the temperature across that cell at its
-    hottest moment, as plain data. ``r``: the outlet cell's ModuleResult; ``ri``: the inlet cell's, if it differs."""
+    hottest moment, as plain data. ``r``: the outlet cell's ModuleResult; ``ri``: the inlet cell's, if it differs.
+
+    v0.10.1, for the 3D view's time slider: ``re`` and ``rei``, the edge cells' runs at the outlet and inlet; and the
+    field across the outlet cell at up to FIELD_FRAMES moments over the event (``event_s``). Only the interior
+    outlet cell is run past the event, so the other three places' series stop there."""
     from .model import CASE, CELL, PCM_REGION
 
     res, cell = r.res, study.cell
     t = res.t
     n = t.size
-    keep = np.unique(np.r_[np.round(np.linspace(0, n - 1, min(n, TRACE_POINTS))).astype(int), int(np.argmax(r.T_top))])
+    keep = np.r_[np.round(np.linspace(0, n - 1, min(n, TRACE_POINTS))).astype(int), int(np.argmax(r.T_top))]
+    if event_s is not None:  # v0.10.1: the event gets moments of its own, for the 3D view's slider
+        in_event = np.flatnonzero(t <= float(event_s) + 1e-9)
+        if in_event.size:
+            pick = np.round(np.linspace(0, in_event.size - 1, min(in_event.size, EVENT_POINTS))).astype(int)
+            keep = np.r_[keep, in_event[pick]]
+    keep = np.unique(keep)
     a = r.load.arrays()
     current = np.interp(t, a["t"], a["current_A"]) if a["t"].size else np.zeros(n)
     series = {
@@ -336,9 +351,17 @@ def design_trace(study: ModuleStudy, d: ModuleDesign, r, ri=None) -> dict:
         "T_cool_C": _r(res.T_min[keep] - KELVIN),
         "C_rate": _r(current[keep] / cell.capacity_Ah, 3),
     }
-    if ri is not None and ri is not r:  # run over the event only: nothing after it
-        Ti = np.interp(t[keep], ri.res.t, ri.T_top) - KELVIN
-        series["T_inlet_hot_C"] = _r(np.where(t[keep] <= ri.res.t[-1] + 1e-9, Ti, np.nan))
+
+    def over_event(x):  # a run over the event only: nothing after it
+        Tx = np.interp(t[keep], x.res.t, x.T_top) - KELVIN
+        return _r(np.where(t[keep] <= x.res.t[-1] + 1e-9, Tx, np.nan))
+
+    if ri is not None and ri is not r:
+        series["T_inlet_hot_C"] = over_event(ri)
+    if re is not None:  # v0.10.1
+        series["T_edge_hot_C"] = over_event(re)
+        if rei is not None and rei is not re:
+            series["T_edge_inlet_hot_C"] = over_event(rei)
     if r.T_coolant is not None:
         series["T_coolant_C"] = _r(r.T_coolant[keep] - KELVIN)
     if d.filler and float(res.pcm_fraction.max()) > 0:
@@ -363,12 +386,39 @@ def design_trace(study: ModuleStudy, d: ModuleDesign, r, ri=None) -> dict:
             "y": _r(y, 2),
             "T_C": [_r(F[:, j] - KELVIN) for j in range(layers)],  # by layer, then outwards
             "t_min": round(float(res.t_peak_field or 0.0) / 60.0, 2),
+            "frames": _field_frames(res, layers, event_s),  # v0.10.1
         }
     return {
         "cell": "interior, at the coolant outlet",
+        "event_min": None if event_s is None else round(float(event_s) / 60.0, 2),  # v0.10.1
         "series": series,
         "field": field_,
         "module": module_geometry(study, d),  # v0.10
+    }
+
+
+def _field_frames(res, layers: int, event_s: float | None) -> dict | None:
+    """The field across the cell at up to FIELD_FRAMES moments over the event, at 0.1 K and at most
+    FIELD_FRAME_POINTS points across (v0.10.1): from the 2D models' snapshots, or the 1D model's stored profiles."""
+    if res.field_hist is not None and res.field_t is not None:
+        ts, Fs = np.asarray(res.field_t, float), np.asarray(res.field_hist, float)  # moments x radius x layers
+    elif res.t_T is not None and res.T is not None and res.T.ndim == 2 and res.T.shape[1] == np.size(res.t_T):
+        ts, Fs = np.asarray(res.t_T, float), np.asarray(res.T, float).T[:, :, None]  # moments x radius x 1
+    else:
+        return None
+    if Fs.ndim != 3 or Fs.shape[2] != layers or ts.size == 0:
+        return None
+    end = float(event_s) if event_s is not None else float(ts[-1])
+    idx = np.flatnonzero(ts <= end + 1e-6)
+    if idx.size == 0:
+        return None
+    pick = idx[np.unique(np.round(np.linspace(0, idx.size - 1, min(idx.size, FIELD_FRAMES))).astype(int))]
+    nx = Fs.shape[1]
+    xs = np.unique(np.round(np.linspace(0, nx - 1, min(nx, FIELD_FRAME_POINTS))).astype(int))
+    return {
+        "t_min": _r(ts[pick] / 60.0, 2),
+        "x_mm": _r(np.asarray(res.r, float)[xs] * 1e3, 3),  # the points kept, from the centre outwards
+        "T_C": [[_r(Fs[k, xs, j] - KELVIN, 1) for j in range(layers)] for k in pick],  # by moment, layer, outwards
     }
 
 
@@ -433,6 +483,7 @@ def evaluate_module_design(
     flows = d.topology != "none"  # without a coolant, inlet and outlet cells are the same
     hot, cold = [r], []  # simulations of the hottest and coolest candidate cells
     T_peak_inlet = np.nan
+    ri = re = rei = None  # the inlet and edge cells' runs, kept for the trace (v0.10.1)
     if inlet:
         ri = sim("inlet", False) if flows else r
         T_peak_inlet = ri.T_peak_C
@@ -549,7 +600,7 @@ def evaluate_module_design(
         # short = the cell could not deliver the duty's current (voltage cut-off)
         "fail_reason": " · ".join(r_ for r_, bad in fails if bad),
         "rating_warning": "; ".join(rating),
-        **({"trace": design_trace(study, d, r, cold[0] if cold else None)} if trace else {}),
+        **({"trace": design_trace(study, d, r, ri, re, rei, event_s=event)} if trace else {}),
     }
 
 

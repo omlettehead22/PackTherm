@@ -33,7 +33,7 @@ def test_trace_matches_the_row(topology, flow, filler, axis):
     tr = row["trace"]
     json.dumps(tr, allow_nan=False)
     ser, f = tr["series"], tr["field"]
-    assert len(ser["t_min"]) <= 170 and len(ser["t_min"]) == len(ser["T_hot_C"]) == len(ser["C_rate"])
+    assert len(ser["t_min"]) <= 245 and len(ser["t_min"]) == len(ser["T_hot_C"]) == len(ser["C_rate"])
     # the hottest point over the run is the row's interior peak, kept at its moment
     assert np.nanmax(nums(ser["T_hot_C"])) == pytest.approx(row["T_peak_interior_C"], abs=0.01)
     assert np.nanmax(nums(ser["C_rate"])) == pytest.approx(1.0, abs=1e-3)
@@ -102,3 +102,41 @@ def test_geometry_for_the_3d_view():
     tr = evaluate_module_design(s, ModuleDesign("air", 0.3), trace=True)["trace"]
     json.dumps(tr["module"], allow_nan=False)
     assert tr["module"]["cooling"] == {"topology": "air"}
+
+
+@pytest.mark.parametrize(("topology", "flow", "layers"), [("bottom", 0.05, None), ("ribbon", 0.05, None), ("air", 0.3, 1)])
+def test_the_run_over_time_for_the_3d_view(topology, flow, layers):
+    """v0.10.1: the four places' runs over the event, and the field across the outlet cell over it."""
+    s = study(topologies=(topology,))
+    row = evaluate_module_design(s, ModuleDesign(topology, flow, None, None), trace=True)
+    tr = row["trace"]
+    json.dumps(tr, allow_nan=False)
+    ser, ev = tr["series"], tr["event_min"]
+    t = nums(ser["t_min"])
+    assert ev == pytest.approx(DUTY.event_duration() / 60.0, abs=0.01)
+    during, after = t <= ev + 1e-6, t > ev + 0.5
+    assert during.sum() >= 60  # the event's own moments (v0.10.1)
+    # every place's peak over its run is the row's own value
+    for key, col in (("T_inlet_hot_C", "T_peak_inlet_C"), ("T_edge_hot_C", "T_peak_edge_outlet_C"), ("T_edge_inlet_hot_C", "T_peak_edge_inlet_C")):
+        v = nums(ser[key])
+        assert np.isfinite(v[during]).all(), key
+        assert np.isnan(v[after]).all(), key  # run over the event only
+        assert np.nanmax(v) == pytest.approx(row[col], abs=0.6), key  # sampled, so within a step's warming
+    fr = tr["field"]["frames"]
+    n_layers = len(tr["field"]["T_C"])
+    assert 2 <= len(fr["t_min"]) <= 16 and len(fr["T_C"]) == len(fr["t_min"])
+    assert fr["t_min"][0] == 0.0 and fr["t_min"][-1] <= ev + 1e-6
+    assert len(fr["x_mm"]) <= 32 and fr["x_mm"][0] == tr["field"]["x_mm"][0] and fr["x_mm"][-1] == tr["field"]["x_mm"][-1]
+    assert set(fr["x_mm"]) <= set(tr["field"]["x_mm"])  # points of the field, not new ones
+    assert all(len(f) == n_layers and all(len(row_) == len(fr["x_mm"]) for row_ in f) for f in fr["T_C"])
+    if layers:
+        assert n_layers == layers
+    # each frame's hottest cell point never passes the run's peak
+    peak = max(x for lay in tr["field"]["T_C"] for x in lay if x is not None)
+    assert max(x for f in fr["T_C"] for lay in f for x in lay if x is not None) <= peak + 0.1
+
+
+def test_no_edge_series_without_edge_cells():
+    s = study(topologies=("bottom",), edge_cells=False)
+    tr = evaluate_module_design(s, ModuleDesign("bottom", 0.05, None, None), trace=True)["trace"]
+    assert "T_edge_hot_C" not in tr["series"] and "T_inlet_hot_C" in tr["series"]
