@@ -182,6 +182,10 @@ class SimulationResult:
     # models), and that moment [s]
     T_peak_field: np.ndarray | None = None
     t_peak_field: float | None = None
+    # v0.10.1: the whole field over time for the 2D models (moments x radius x layers) and those moments [s], for
+    # the 3D view's time slider; the 1D model keeps its history in T and t_T already.
+    field_hist: np.ndarray | None = None
+    field_t: np.ndarray | None = None
 
     @property
     def unconverged_steps(self) -> int:

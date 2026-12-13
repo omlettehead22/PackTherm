@@ -28,7 +28,7 @@ const pick = {
 
 describe("the module in 3D (v0.10)", () => {
   it("says what is modelled, and falls back to a table without WebGL", async () => {
-    render(<Module3D pick={pick} geometry={geometry} field={null} />);
+    render(<Module3D pick={pick} geometry={geometry} trace={null} />);
     expect(screen.getByText(/models one cell's share at four places/)).toBeTruthy();
     expect(await screen.findByText(/can't draw the 3D view/)).toBeTruthy();
     const table = screen.getByRole("table");
@@ -42,24 +42,24 @@ describe("the module in 3D (v0.10)", () => {
 
   it("says when a pick has no temperatures, rather than blaming the browser", async () => {
     const none = { design: "x", pick: "lightest" } as unknown as Pick;
-    render(<Module3D pick={none} geometry={geometry} field={null} />);
+    render(<Module3D pick={none} geometry={geometry} trace={null} />);
     expect(await screen.findByText(/no temperatures to show in 3D/)).toBeTruthy();
     expect(screen.queryByText(/can't draw/)).toBeNull();
   });
 
   it("draws nothing from a geometry it can't use (cut short or edited)", () => {
     const { container } = render(
-      <Module3D pick={pick} geometry={{ ...geometry, diameter_mm: undefined } as unknown as ModuleGeometry} field={null} />,
+      <Module3D pick={pick} geometry={{ ...geometry, diameter_mm: undefined } as unknown as ModuleGeometry} trace={null} />,
     );
     expect(container.textContent).toBe("");
-    const bad = render(<Module3D pick={pick} geometry={{ ...geometry, height_mm: Number.NaN }} field={null} />);
+    const bad = render(<Module3D pick={pick} geometry={{ ...geometry, height_mm: Number.NaN }} trace={null} />);
     expect(bad.container.textContent).toBe("");
   });
 
   it("keeps a failure inside the view from taking the results page down", () => {
     const quiet = vi.spyOn(console, "error").mockImplementation(() => {});
     // a pick whose peaks can't be read as an object at all
-    render(<Module3D pick={null as unknown as Pick} geometry={geometry} field={null} />);
+    render(<Module3D pick={null as unknown as Pick} geometry={geometry} trace={null} />);
     expect(screen.getByText(/couldn't be shown for this pick; its charts below are unaffected/)).toBeTruthy();
     quiet.mockRestore();
   });

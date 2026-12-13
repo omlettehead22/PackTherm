@@ -1,5 +1,23 @@
 # Changelog
 
+## 0.10.1
+
+The 3D view over time.
+
+- **New: a slider for the 3D view.** Under the view, "Each cell's peak" (as before) or "Over the event". With the slider, every cell shows its temperature at the moment chosen, and the table and the screen-reader summary follow it. Drag the slider, or step through with the arrow keys.
+- **Real temperatures at each moment.** Each design already runs four cells: interior and edge, at the coolant's inlet and outlet. The results now keep all four runs over time, not just the hottest cell's: new `T_edge_hot_C` and `T_edge_inlet_hot_C` series, beside `T_inlet_hot_C`. So the outlined cells show what the model computed at that moment, and the cells between are interpolated along the flow as before.
+- **The slider covers the event, not the rest after it.** Only the interior outlet cell is run past the event; the other three are run over the event, which is when the peak comes. Showing the rest would mean guessing three of the four places. Running them through the rest would make every study roughly a third to two-thirds slower, by my estimate (it depends on how long the rest is). The view says so, and the rest and recovery stay in the charts below.
+- **The cut-open cell follows the slider,** showing the saved moment nearest and saying which. The plate and ribbon models now keep their field over time, as the others already did (at most 200 moments a run). This is storage only: three designs run on this version and on v0.10.0.1 give identical results.
+- **One colour scale for the peaks and the whole event,** so colours compare across moments.
+- **Smooth to drag.** The view recolours in place instead of rebuilding: at most one redraw per frame, and the cut-open cell repaints from a colour table without per-pixel colour maths. In headless Chrome with software graphics, each step took 15–40 ms, test overhead included.
+- **Results files are written more compactly.** They used to put every number of every list on its own line; each list of numbers now goes on one line. Read back, the JSON is identical (checked on all 11 test studies). The field over time is kept at 16 moments and 32 points across the cell; the peak field keeps every point. With both changes, the 11 test studies' files grew by 4–103 kB each: 754 kB to 1261 kB in all. The new data alone would have added up to 930 kB, so I cut it down.
+- **More moments within the event:** up to 80, beside the 160 over the whole run, so a short event before a long rest still has enough steps.
+- **Not done: a 3D view in an HTML report.** Study runs have no HTML report. The site opens any results file in your browser, offline, and sends it nowhere, so that is how to see a `packtherm run` in 3D. The README now says so.
+- **Checked:** the browser check (11 studies, every pick, desktop light and phone dark) now also slides each view from the start of the event to its end. Every step redraws, with no page errors and no console errors or warnings. An older results file gets no slider.
+- **Tests:**
+  - `web/src/module3d-time.test.tsx`: the event's moments, the four places at a moment, the nearest frame and its thinned points, one scale, the switch and the table, and an older file.
+  - `tests/test_traces.py`: the four runs over the event and nothing after it, the frames' moments and points, and no edge series without edge cells.
+
 ## 0.10.0.1
 
 The 3D view made sturdy, before v0.10.1. Each case below was checked in a real browser, before and after, where it could be.

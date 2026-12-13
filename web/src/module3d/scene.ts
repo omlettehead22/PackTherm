@@ -19,6 +19,9 @@ export interface SceneColours {
 
 export interface SceneHandle {
   select(id: string | null): void;
+  /** Recolour for another moment (v0.10.1): each cell's temperature by id, and the cut-open cell's field (of the
+   * same shape as the one drawn), or null to leave it. Nothing is rebuilt, so the slider stays smooth. */
+  paint(cells: Map<string, number | null>, field: (number | null)[][] | null): void;
   dispose(): void;
 }
 
@@ -182,8 +185,11 @@ function build(
 
   // The modelled interior outlet cell, cut open at its hottest moment, beside the block.
   let right = L.x1;
+  let paintField: ((T_C: (number | null)[][]) => void) | null = null;
   if (field && field.x_mm.length > 1 && field.T_C.length > 0) {
-    const cut = cutCell(g, field, sc, col, owned);
+    const cut0 = cutCell(g, field, sc, col, owned);
+    paintField = cut0.paint;
+    const cut = cut0.group;
     const x = L.x1 + Math.max(40, 0.25 * span) + extent(field);
     cut.position.copy(at(x, (L.y0 + L.y1) / 2, 0));
     root.add(cut);
@@ -298,7 +304,26 @@ function build(
   root.add(ring);
 
   let gone = false;
+  let queued = false;
+  const drawSoon = () => {
+    // one redraw per frame, however fast the slider moves
+    if (queued) return;
+    queued = true;
+    requestAnimationFrame(() => {
+      queued = false;
+      if (!gone) draw();
+    });
+  };
   return {
+    paint(temps, fieldT) {
+      if (gone) return;
+      for (const [id, T] of temps) {
+        const m = meshes.get(id);
+        if (m) (m.material as THREE.MeshLambertMaterial).color.copy(colour(sc.rgb(T)));
+      }
+      if (fieldT && paintField) paintField(fieldT);
+      drawSoon();
+    },
     select(id) {
       if (gone) return;
       const m = id ? meshes.get(id) : undefined;
@@ -354,66 +379,99 @@ function label(text: string, pos: THREE.Vector3, rgb: [number, number, number], 
 
 /** The modelled cell's field at its hottest moment, as the model solved it: a slice through the can's axis (or the
  * flat cell's thickness), mirrored about it; or, with a side ribbon, a slice across the can at mid-height. */
-function cutCell(g: ModuleGeometry, f: Field, sc: Scale, col: SceneColours, owned: { dispose(): void }[]): THREE.Group {
+/** The scale as a 256-step table, so repainting a field for each moment needs no colour maths per pixel. */
+function lut(sc: Scale): (T: number | null | undefined) => [number, number, number] {
+  const steps: [number, number, number][] = [];
+  for (let i = 0; i < 256; i++) {
+    const [r, g, b] = sc.rgb(sc.lo + ((sc.hi - sc.lo) * i) / 255);
+    steps.push([r * 255, g * 255, b * 255]);
+  }
+  const [nr, ng, nb] = sc.rgb(null);
+  const none: [number, number, number] = [nr * 255, ng * 255, nb * 255];
+  return (T) => {
+    if (typeof T !== "number" || !Number.isFinite(T)) return none;
+    const i = sc.hi > sc.lo ? Math.round(((T - sc.lo) / (sc.hi - sc.lo)) * 255) : 255;
+    return steps[Math.min(255, Math.max(0, i))];
+  };
+}
+
+/** The modelled cell's field, as the model solved it: a slice through the can's axis (or the flat cell's
+ * thickness), mirrored about it; or, with a side ribbon, a slice across the can at mid-height. ``paint`` redraws
+ * it for another moment's field (v0.10.1), of the same shape. */
+function cutCell(
+  g: ModuleGeometry,
+  f: Field,
+  sc: Scale,
+  col: SceneColours,
+  owned: { dispose(): void }[],
+): { group: THREE.Group; paint(T_C: (number | null)[][]): void } {
   const grp = new THREE.Group();
   const nx = f.x_mm.length;
   const R = extent(f);
   const H = g.height_mm;
   const layers = f.T_C.length;
-  const look = (i: number, j: number) => f.T_C[Math.min(layers - 1, Math.max(0, j))][Math.min(nx - 1, Math.max(0, i))];
+  const colourOf = lut(sc);
   const nearest = (r: number) => {
     let k = 0;
     for (let i = 0; i < nx; i++) if (Math.abs(f.x_mm[i] - r) < Math.abs(f.x_mm[k] - r)) k = i;
     return k;
   };
   const c = document.createElement("canvas");
-  let mesh: THREE.Mesh;
+  // For each pixel, the field point it shows (layer j, point i), or -1 outside the slice: worked out once.
+  let geo: THREE.PlaneGeometry;
+  let src: Int32Array;
   if (f.axis === "angle_deg") {
     const N = 160;
     c.width = c.height = N;
-    const ctx = c.getContext("2d");
-    const img = ctx?.createImageData(N, N);
+    src = new Int32Array(N * N).fill(-1);
     for (let v = 0; v < N; v++)
       for (let u = 0; u < N; u++) {
         const x = ((u + 0.5) / N) * 2 - 1;
         const y = ((v + 0.5) / N) * 2 - 1;
         const r = Math.hypot(x, y) * R;
-        const k = 4 * (v * N + u);
-        if (!img) continue;
-        if (r > R) {
-          img.data[k + 3] = 0;
-          continue;
-        }
+        if (r > R) continue;
         const ang = (Math.abs(Math.atan2(y, x)) * 180) / Math.PI; // 0 towards the ribbon, mirrored
-        const j = Math.round((ang / 180) * layers - 0.5);
-        const [rr, gg, bb] = sc.rgb(look(nearest(r), j));
-        img.data.set([rr * 255, gg * 255, bb * 255, 255], k);
+        const j = Math.min(layers - 1, Math.max(0, Math.round((ang / 180) * layers - 0.5)));
+        src[v * N + u] = j * nx + nearest(r);
       }
-    if (ctx && img) ctx.putImageData(img, 0, 0);
-    const geo = new THREE.PlaneGeometry(2 * R, 2 * R);
+    geo = new THREE.PlaneGeometry(2 * R, 2 * R);
     geo.rotateX(-Math.PI / 2);
-    mesh = new THREE.Mesh(geo, texMaterial(c, owned));
-    mesh.position.y = H / 2;
-    owned.push(geo);
   } else {
     c.width = 2 * nx;
     c.height = Math.max(1, layers);
-    const ctx = c.getContext("2d");
-    const img = ctx?.createImageData(c.width, c.height);
-    if (ctx && img) {
-      for (let j = 0; j < c.height; j++)
-        for (let u = 0; u < c.width; u++) {
-          const i = u < nx ? nx - 1 - u : u - nx; // mirrored about the axis
-          const [rr, gg, bb] = sc.rgb(look(i, j));
-          img.data.set([rr * 255, gg * 255, bb * 255, 255], 4 * ((c.height - 1 - j) * c.width + u));
-        }
-      ctx.putImageData(img, 0, 0);
-    }
-    const geo = new THREE.PlaneGeometry(2 * R, H);
-    mesh = new THREE.Mesh(geo, texMaterial(c, owned));
-    mesh.position.y = H / 2;
-    owned.push(geo);
+    src = new Int32Array(c.width * c.height);
+    for (let j = 0; j < c.height; j++)
+      for (let u = 0; u < c.width; u++) {
+        const i = u < nx ? nx - 1 - u : u - nx; // mirrored about the axis
+        src[(c.height - 1 - j) * c.width + u] = j * nx + i;
+      }
+    geo = new THREE.PlaneGeometry(2 * R, H);
   }
+  owned.push(geo);
+  const ctx = c.getContext("2d");
+  const img = ctx?.createImageData(c.width, c.height) ?? null;
+  const mat = texMaterial(c, owned);
+  const paint = (T_C: (number | null)[][]) => {
+    if (!ctx || !img) return;
+    const d = img.data;
+    for (let p = 0; p < src.length; p++) {
+      const s = src[p];
+      if (s < 0) {
+        d[4 * p + 3] = 0;
+        continue;
+      }
+      const [r, g, b] = colourOf(T_C[Math.floor(s / nx)]?.[s % nx]);
+      d[4 * p] = r;
+      d[4 * p + 1] = g;
+      d[4 * p + 2] = b;
+      d[4 * p + 3] = 255;
+    }
+    ctx.putImageData(img, 0, 0);
+    if (mat.map) mat.map.needsUpdate = true;
+  };
+  paint(f.T_C);
+  const mesh = new THREE.Mesh(geo, mat);
+  mesh.position.y = H / 2;
   grp.add(mesh);
   // The cell's outline around the slice
   const shell =
@@ -422,16 +480,16 @@ function cutCell(g: ModuleGeometry, f: Field, sc: Scale, col: SceneColours, owne
       : new THREE.CylinderGeometry((g.diameter_mm ?? 1) / 2, (g.diameter_mm ?? 1) / 2, H, 40, 1, true);
   const ink = new THREE.Color().setRGB(...col.text, THREE.SRGBColorSpace);
   const lines = new THREE.EdgesGeometry(shell, 30);
-  const mat = new THREE.LineBasicMaterial({ color: ink, transparent: true, opacity: 0.5 });
-  const e = new THREE.LineSegments(lines, mat);
+  const lineMat = new THREE.LineBasicMaterial({ color: ink, transparent: true, opacity: 0.5 });
+  const e = new THREE.LineSegments(lines, lineMat);
   e.position.y = H / 2;
   // a faint skin, so the slice reads as inside a cell
   const skinMat = new THREE.MeshBasicMaterial({ color: ink, transparent: true, opacity: 0.06, depthWrite: false, side: THREE.DoubleSide });
   const skin = new THREE.Mesh(shell, skinMat);
   skin.position.y = H / 2;
   grp.add(e, skin);
-  owned.push(shell, lines, mat, skinMat);
-  return grp;
+  owned.push(shell, lines, lineMat, skinMat);
+  return { group: grp, paint };
 }
 
 function texMaterial(c: HTMLCanvasElement, owned: { dispose(): void }[]) {

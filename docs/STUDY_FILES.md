@@ -286,6 +286,7 @@ It uses Morris screening (SALib): each input moves across its range one level at
   - `T_cool_C`: the coolest point.
   - `C_rate`: the current, + discharging.
   - `T_inlet_hot_C`: the coolant-inlet cell's hottest point, over the event only.
+  - `T_edge_hot_C`, `T_edge_inlet_hot_C` (v0.10.1): the edge cells' hottest point, at the outlet and inlet, over the event only (with `options: edge_cells`). The series also has up to 80 moments within the event, for the 3D view's slider.
   - `T_coolant_C`: the coolant or air at the cell.
   - `pcm_melted`: the share of the PCM melted, where there is PCM.
 - `field`: the temperature across the cell at the moment it is hottest.
@@ -293,6 +294,8 @@ It uses Morris screening (SALib): each input moves across its range one level at
   - `axis` and `y`: the second direction. `height_mm` above a cold plate, or `angle_deg` from a side ribbon's centre. `null` for air or a sealed module, whose model is one-dimensional.
   - `T_C`: by layer, then outwards.
   - `t_min`: the moment it was taken.
+- `event_min` (v0.10.1): how long the event lasts. The inlet and edge cells are run over it only, so the site's 3D view plays it and no further.
+- `field.frames` (v0.10.1): the field across the outlet cell at up to 16 moments over the event, at 0.1 K and at up to 32 of its points: `t_min`, `x_mm` (the points kept), and `T_C` by moment, layer, then outwards.
 - `module` (v0.10): what the design looks like, for the site's 3D view, in mm. The cell (`shape` `can` or `flat`, `diameter_mm` or `thickness_mm` and `width_mm`, `height_mm`), the layout (`packing` `hex`, `square` or `stack`, `gap_mm`, `pitch_mm`, `filler`), the cooling hardware (`cooling`: its `topology`, and the plate's `plate_mm` and channels, the fins' `fin_mm`, or the ribbon's `ribbon_mm`, `height_fraction` and `rows_per_ribbon`), and whether a flow runs through it (`flows`) and edge cells were modelled (`edge_cells`). The model has no module size: the view draws a block of 6 × 4 cans or 8 flat cells, and takes each cell's peak from the design's `T_peak_interior_C`, `T_peak_inlet_C`, `T_peak_edge_outlet_C` and `T_peak_edge_inlet_C`, interpolating along the flow between them.
 
 `packtherm run` draws them as `<stem>_picks.png`, and the site shows them under the picks.

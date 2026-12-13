@@ -74,6 +74,7 @@ How PackTherm grew from an MSc thesis model to a module design tool. Results on 
 | **v0.9.2** | The profiles' findings checked: fitted resistances made to fall as a cell warms (HG2 checks 34.7 → 27.1 mV; A123 and 280 Ah LFP about 1 mV worse); the 280 Ah LFP on a measured 280 Ah LFP's conductivity (middle 18 K above its faces at 1C, not 48) and within 13 % of a published adiabatic 0.5C charge's heat; above 0.5C it stays unchecked |
 | **v0.10.0** | The module in 3D on the site: each pick's cells with their cooling hardware, coloured by their peaks (four modelled, the rest interpolated along the flow), the modelled cell cut open, and a table of the cells; three.js, loaded only with the view |
 | **v0.10.0.1** | The 3D view checked in a browser on every cooling type, cell shape, packing and option (16 studies, desktop and phone, light and dark): it follows a theme switch, rings the selected cell, lets a phone scroll past it, gives its WebGL context back at once, and keeps a failure to itself; a wrong note when edge cells weren't modelled corrected |
+| **v0.10.1** | The 3D view over time: the edge cells' runs kept alongside the inlet's, the field kept over time (the plate and ribbon models too), a slider over the event; results files' number lists written on one line |
 | **v0.6.13** | Battery life from NREL's BLAST-Lite ageing models: capacity left after 8 years of the duty once a day, parked at the ambient between; road trip at 35 °C 46–52 % sealed, 55–57 % for the cooled designs that pass |
 
 ## v0.3.1: single-cell design advisor

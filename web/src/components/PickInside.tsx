@@ -44,7 +44,7 @@ export function PickInside({ picks, limitC, ambientC }: { picks: Pick[]; limitC:
           key={p.design}
           pick={p}
           geometry={(p.trace as unknown as PickTrace).module as unknown as ModuleGeometry}
-          field={(p.trace as unknown as PickTrace).field}
+          trace={p.trace as unknown as PickTrace}
         />
       )}
       <Trace tr={p.trace as unknown as PickTrace} limitC={limitC} ambientC={ambientC} air={p.cooling_kind === "air"} />
