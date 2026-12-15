@@ -272,7 +272,7 @@ It uses Morris screening (SALib): each input moves across its range one level at
 | `created`, `elapsed_s` | When it ran (UTC) and how long it took |
 | `study` | The study as run, with every default filled in. It is a valid study file itself: `packtherm run` and the web app re-run it as it is |
 | `summary` | Cell, duty, mode, number of designs, feasible, on the trade-off front, the temperature limit, and the text summary |
-| `picks` | `lightest`, `lowest_energy`, `balanced` (where they exist), each with every column of its design, and since v0.9.1 its `trace` (below) |
+| `picks` | `lightest`, `lowest_energy`, `balanced` (where they exist), each with every column of its design, and since v0.9.1 its `trace` (below). From v0.10.2 a design's trace is kept once, on the first pick that is that design; a later pick of the same design leaves it out |
 | `notes` | Warnings (each starting `WARNING:`) and notes (`NOTE:`) from the study |
 | `labels` | The chart's axis titles and the names of the cooling kinds (from 0.5.5) |
 | `assumptions` | Resolution, coolant and air reference points, chiller, wall, resistance margin and pack-level parts |
@@ -288,6 +288,7 @@ It uses Morris screening (SALib): each input moves across its range one level at
   - `T_inlet_hot_C`: the coolant-inlet cell's hottest point, over the event only.
   - `T_edge_hot_C`, `T_edge_inlet_hot_C` (v0.10.1): the edge cells' hottest point, at the outlet and inlet, over the event only (with `options: edge_cells`). The series also has up to 80 moments within the event, for the 3D view's slider.
   - `T_coolant_C`: the coolant or air at the cell.
+  - `T_coolant_inlet_C` (v0.10.2): the coolant or air at the inlet cell, over the event only.
   - `pcm_melted`: the share of the PCM melted, where there is PCM.
 - `field`: the temperature across the cell at the moment it is hottest.
   - `x_mm`: from its centre (or a flat cell's middle plane) outwards, through the cell and on into the filler or gap, with each point's `region`.

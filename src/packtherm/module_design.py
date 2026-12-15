@@ -364,6 +364,9 @@ def design_trace(
             series["T_edge_inlet_hot_C"] = over_event(rei)
     if r.T_coolant is not None:
         series["T_coolant_C"] = _r(r.T_coolant[keep] - KELVIN)
+        if ri is not None and ri is not r and ri.T_coolant is not None:  # v0.10.2: the coolant at the inlet cell
+            Tc = np.interp(t[keep], ri.res.t, ri.T_coolant) - KELVIN
+            series["T_coolant_inlet_C"] = _r(np.where(t[keep] <= ri.res.t[-1] + 1e-9, Tc, np.nan))
     if d.filler and float(res.pcm_fraction.max()) > 0:
         series["pcm_melted"] = _r(res.pcm_fraction[keep], 3)
     field_ = None

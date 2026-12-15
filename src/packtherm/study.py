@@ -754,9 +754,15 @@ class StudyRun:
         t = res.table
         picks = []
         traces = getattr(res, "traces", None) or {}
+        traced: set[str] = set()
         for key, row in res.picks.items():
-            # v0.9.1: inside the pick, its run over time and its temperature field at the peak
-            picks.append({"pick": key, **_row(row), **({"trace": traces[key]} if key in traces else {})})
+            # v0.9.1: inside the pick, its run over time and its temperature field at the peak. v0.10.2: once per
+            # design: a pick that is the same design as an earlier one leaves it out (the site reads the first).
+            entry = {"pick": key, **_row(row)}
+            if key in traces and entry.get("design") not in traced:
+                entry["trace"] = traces[key]
+                traced.add(entry.get("design"))
+            picks.append(entry)
         n_feasible = int(t.feasible.sum())
         return {
             "packtherm_results": FORMAT_VERSION,

@@ -10,14 +10,13 @@ const PICK_LABEL: Record<string, string> = { lightest: "Lightest", lowest_energy
 
 export function PickInside({ picks, limitC, ambientC }: { picks: Pick[]; limitC: number | null; ambientC: number }) {
   const id = useId();
-  // One tab per design: a design that is two picks shows once, with both names.
+  // One tab per design: a design that is two picks shows once, with both names. From v0.10.2 a results file
+  // keeps the run once per design, on its first pick; the others of that design join its tab by name.
   const tabs: { p: Pick; names: string[] }[] = [];
   for (const p of picks) {
-    if (!p.trace) continue;
-    const same = tabs.find((t) => t.p.design === p.design);
-    if (same) same.names.push(PICK_LABEL[p.pick] ?? p.pick);
-    else tabs.push({ p, names: [PICK_LABEL[p.pick] ?? p.pick] });
+    if (p.trace && !tabs.some((t) => t.p.design === p.design)) tabs.push({ p, names: [] });
   }
+  for (const p of picks) tabs.find((t) => t.p.design === p.design)?.names.push(PICK_LABEL[p.pick] ?? p.pick);
   const [at, setAt] = useState(0);
   if (!tabs.length) return null;
   const { p } = tabs[Math.min(at, tabs.length - 1)];
