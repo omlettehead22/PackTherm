@@ -1,8 +1,9 @@
-// The trade-off chart: every design on mass added against running energy.
+// The trade-off chart: every design on mass added (or, from v0.11.0, the parts cost) against running energy.
 // Same encoding as the PNG (report.py): colour and legend for the cooling kind,
 // squares for chilled liquid, filled = meets the limits, hollow = fails, a
 // staircase for the trade-off front, numbered rings for the picks.
 import { useId, useMemo, useState } from "react";
+import { costRange } from "../cost";
 import type { Design, Pick } from "../types";
 import type { LegendItem } from "./export";
 import { linear, needsLog, staircase, symlog } from "./scale";
@@ -29,6 +30,37 @@ interface Props {
   yLabel: string;
   active: number | null;
   setActive: (i: number | null) => void;
+  /** What the x axis shows: mass added (default) or the middle of the parts cost range (v0.11.0). */
+  xKey?: "mass" | "cost";
+}
+
+const X_FIELD = { mass: "mass_overhead_pct", cost: "cost_gbp" } as const;
+
+/** The cost-and-energy front, drawn as the study's own front is: from the designs that pass, less any
+ *  that failed the worst-case re-check. Designs without a cost or energy are left out. */
+export function costFront(designs: Design[]): Design[] {
+  const ok = designs.filter((d) => typeof d.cost_gbp === "number" && typeof d.aux_energy_pct === "number");
+  const keep = frontOf(
+    ok.map((d) => ({ x: d.cost_gbp as number, y: d.aux_energy_pct as number, feasible: d.feasible && d.fragile !== true })),
+  );
+  return ok.filter((_, k) => keep.has(k));
+}
+
+/** The designs no other feasible design beats on both axes (smaller is better on each). */
+export function frontOf(points: { x: number; y: number; feasible: boolean }[]): Set<number> {
+  const order = points
+    .map((p, k) => ({ ...p, k }))
+    .filter((p) => p.feasible)
+    .sort((a, b) => a.x - b.x || a.y - b.y);
+  const out = new Set<number>();
+  let best = Infinity;
+  for (const p of order) {
+    if (p.y < best) {
+      out.add(p.k);
+      best = p.y;
+    }
+  }
+  return out;
 }
 
 export interface Point {
@@ -65,18 +97,19 @@ export function nearest(points: Point[], px: number, py: number): number | null 
   return best ? best.i : null;
 }
 
-export function TradeoffChart({ designs, picks, kindNames, xLabel, yLabel, active, setActive }: Props) {
+export function TradeoffChart({ designs, picks, kindNames, xLabel, yLabel, active, setActive, xKey = "mass" }: Props) {
   const id = useId();
   const [focused, setFocused] = useState(false);
+  const xf = X_FIELD[xKey];
 
   const pts = useMemo(
     () =>
       designs
         .map((d, i) => ({ i, d }))
-        .filter(({ d }) => typeof d.mass_overhead_pct === "number" && typeof d.aux_energy_pct === "number"),
-    [designs],
+        .filter(({ d }) => typeof d[xf] === "number" && typeof d.aux_energy_pct === "number"),
+    [designs, xf],
   );
-  const xs = pts.map((p) => p.d.mass_overhead_pct as number);
+  const xs = pts.map((p) => p.d[xf] as number);
   const ys = pts.map((p) => p.d.aux_energy_pct as number);
   const x = linear(Math.max(...xs, 0) * 1.04, M.left, W - M.right);
   const lin = needsLog(ys);
@@ -85,11 +118,19 @@ export function TradeoffChart({ designs, picks, kindNames, xLabel, yLabel, activ
   const points: Point[] = pts.map(({ i, d }) => ({
     i,
     d,
-    x: x(d.mass_overhead_pct as number),
+    x: x(d[xf] as number),
     y: y(d.aux_energy_pct as number),
   }));
   const byX = [...points].sort((a, b) => a.x - b.x || a.y - b.y);
-  const front = staircase(points.filter((p) => p.d.pareto && p.d.feasible).map((p) => [p.x, p.y]));
+  // The mass front is the study's own; a cost front is worked out here from the same designs.
+  const onFront =
+    xKey === "mass"
+      ? points.filter((p) => p.d.pareto && p.d.feasible)
+      : (() => {
+          const on = new Set(costFront(points.map((p) => p.d)));
+          return points.filter((p) => on.has(p.d));
+        })();
+  const front = staircase(onFront.map((p) => [p.x, p.y]));
   const numbered = pickNumbers(designs, picks);
   const activePt = points.find((p) => p.i === active) ?? null;
 
@@ -294,6 +335,12 @@ function Tooltip({ p, kindNames, pick }: { p: Point; kindNames: Record<string, s
         <dd>{f1(d.mass_overhead_pct)} %</dd>
         <dt>Energy</dt>
         <dd>{f1(d.aux_energy_pct, 2)} %</dd>
+        {costRange(d, "cost") !== null && (
+          <>
+            <dt>Parts</dt>
+            <dd>{costRange(d, "cost")}</dd>
+          </>
+        )}
       </dl>
       <p className={d.feasible ? "tooltip__ok" : "tooltip__bad"}>
         {d.feasible ? "✓ Meets the limits" : `✕ Fails: ${failWords(d.fail_reason)}`}

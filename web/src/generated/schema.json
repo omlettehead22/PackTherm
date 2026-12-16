@@ -482,6 +482,19 @@
     "null"
    ],
    "default": null
+  },
+  "electricity_p_kWh": {
+   "type": [
+    "number",
+    "list"
+   ],
+   "default": null
+  },
+  "prices": {
+   "type": [
+    "object"
+   ],
+   "default": null
   }
  },
  "cell": {

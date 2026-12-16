@@ -207,6 +207,8 @@ Every combination is simulated (ribbons and fin plates widen to their minimum ga
 | `liquid_loop_kg`, `air_system_kg`, `chiller_kg` | 3, 4, 4 | Pack-level hardware mass |
 | `life_years` | 8 | Battery life estimate: capacity left after this many years of the duty once a day (from v0.6.13); 0: no estimate |
 | `life_park_C` | null | Where the cell waits between duties; null: `ambient_C` |
+| `electricity_p_kWh` | null | Electricity price for the running cost, pence per kWh: a number or `[low, high]`; null or `[]`: `[6.5, 32.69]`, an overnight EV tariff to the Ofgem cap (from v0.11.0) |
+| `prices` | null | Part price overrides in pounds, by the names in [COST.md](COST.md): a number, or `[low, high]`; e.g. `{aluminium_kg: [3, 8], chiller_pack: 60}` (from v0.11.0) |
 
 ### Battery life (from v0.6.13)
 
@@ -225,7 +227,7 @@ In a search the design space's numeric lists are ranges: any flow between the sm
 | `seed` | 1 | Random seed: the same seed gives the same search |
 | `mode` | `fast` | Resolution during the search |
 | `final_designs` | 12 | How many of the best designs (feasible ones by non-dominated rank, spread from lightest to heaviest) are run again at the study's own `mode` and the cell's resistance, then picked and re-checked at worst-case resistance as a grid study's are. With none feasible, the three nearest misses |
-| `objectives` | `[mass, energy]` | What the search minimises: `mass` (mass added), `energy` (fan, pump and chiller energy), `volume` (space taken between and around the cells) and `life` (capacity lost after `life_years`) |
+| `objectives` | `[mass, energy]` | What the search minimises: `mass` (mass added), `energy` (fan, pump and chiller energy), `volume` (space taken between and around the cells), `life` (capacity lost after `life_years`) and `cost` (parts plus running cost over `life_years`, the middle of its range; from v0.11.0) |
 | `worst_case` | true | Judge designs at the worst-case resistance (the datasheet maximum plus `r_margin`) during the search, so that what it finds survives the picks' re-check; false: at the cell's resistance |
 
 A search optimises what it is given and nothing else. Wider gaps, for example, cut air and coolant pressure drop for no added mass but take space: add `volume` to the objectives when the gap is a variable.

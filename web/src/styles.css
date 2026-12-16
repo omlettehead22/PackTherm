@@ -828,6 +828,9 @@ input[type="radio"] {
   text-align: right;
   font-variant-numeric: tabular-nums;
 }
+.designs .num--range {
+  white-space: nowrap; /* v0.11.0: a cost range stays on one line */
+}
 .designs tr.active {
   background: var(--page);
   outline: 1px solid var(--axis);

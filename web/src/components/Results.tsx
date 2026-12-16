@@ -4,6 +4,7 @@ import { useId, useMemo, useState } from "react";
 import { api } from "../api";
 import { chartSvg, svgToPng } from "../chart/export";
 import { chartLegend, failWords, PICK_LABEL, pickNumbers, TradeoffChart } from "../chart/TradeoffChart";
+import { costRange, hasCosts } from "../cost";
 import { fileStem, toYaml } from "../study";
 import { studyLink } from "../share";
 import type { Design, Pick, Results as ResultsDoc } from "../types";
@@ -25,6 +26,8 @@ interface Props {
   onNew: () => void;
 }
 
+const COST_AXIS = "Cooling parts per pack, £ (middle of the low–high range)";
+
 // Older results files (before 0.5.5) carry no labels; these are the module study's.
 const FALLBACK_LABELS = {
   mass_axis: "Mass added per cell (filler + cooling hardware), % of cell mass",
@@ -35,6 +38,8 @@ const FALLBACK_LABELS = {
 
 export function Results({ source, results, onEdit, onNew }: Props) {
   const [active, setActive] = useState<number | null>(null);
+  const [xKey, setXKey] = useState<"mass" | "cost">("mass");
+  const costs = hasCosts(results.designs);
   const labels = results.labels ?? FALLBACK_LABELS;
   const s = results.summary;
   const fast = s.mode === "fast";
@@ -112,14 +117,30 @@ export function Results({ source, results, onEdit, onNew }: Props) {
 
       <section className="card">
         <SectionBrief id="chart" />
+        {costs && (
+          <div className="segmented chart__axis" role="radiogroup" aria-label="Across the chart">
+            {(
+              [
+                ["mass", "Mass added"],
+                ["cost", "Parts cost"],
+              ] as const
+            ).map(([k, text]) => (
+              <label key={k} className={xKey === k ? "on" : ""}>
+                <input type="radio" name="chart-x" checked={xKey === k} onChange={() => setXKey(k)} />
+                {text}
+              </label>
+            ))}
+          </div>
+        )}
         <TradeoffChart
           designs={results.designs}
           picks={results.picks}
           kindNames={labels.kinds}
-          xLabel={labels.mass_axis}
+          xLabel={xKey === "cost" && costs ? COST_AXIS : labels.mass_axis}
           yLabel={labels.energy_axis}
           active={active}
           setActive={setActive}
+          xKey={costs ? xKey : "mass"}
         />
       </section>
 
@@ -297,6 +318,18 @@ function PickCards({ picks, designs }: { picks: Pick[]; designs: Design[] }) {
                   <dd>{p.capacity_after_pct.toFixed(0)} %</dd>
                 </div>
               )}
+              {costRange(p, "cost") !== null && (
+                <div>
+                  <dt>Parts per pack</dt>
+                  <dd>{costRange(p, "cost")}</dd>
+                </div>
+              )}
+              {costRange(p, "lifetime_cost") !== null && typeof p.running_years === "number" && p.running_years > 0 && (
+                <div>
+                  <dt>With {+p.running_years.toFixed(1)} yr of running</dt>
+                  <dd>{costRange(p, "lifetime_cost")}</dd>
+                </div>
+              )}
             </dl>
             {p.robust === false && (
               <p className="pick-card__warn">
@@ -320,7 +353,18 @@ function PickCards({ picks, designs }: { picks: Pick[]; designs: Design[] }) {
   );
 }
 
-type SortKey = "design" | "T_peak_C" | "dT_cell_C" | "cell_to_cell_K" | "recovery_min" | "mass_overhead_pct" | "aux_energy_pct" | "capacity_after_pct" | "feasible";
+type SortKey =
+  | "design"
+  | "T_peak_C"
+  | "dT_cell_C"
+  | "cell_to_cell_K"
+  | "recovery_min"
+  | "mass_overhead_pct"
+  | "aux_energy_pct"
+  | "capacity_after_pct"
+  | "cost_gbp"
+  | "lifetime_cost_gbp"
+  | "feasible";
 
 const COLUMNS: { key: SortKey; label: string; unit?: string; digits?: number }[] = [
   { key: "design", label: "Design" },
@@ -331,8 +375,12 @@ const COLUMNS: { key: SortKey; label: string; unit?: string; digits?: number }[]
   { key: "mass_overhead_pct", label: "Mass added", unit: "%" },
   { key: "aux_energy_pct", label: "Running energy", unit: "%", digits: 2 },
   { key: "capacity_after_pct", label: "Capacity left", unit: "%", digits: 0 },
+  // v0.11.0: shown as low–high ranges, sorted by the middle of the range
+  { key: "cost_gbp", label: "Parts", unit: "£" },
+  { key: "lifetime_cost_gbp", label: "With running", unit: "£" },
   { key: "feasible", label: "Result" },
 ];
+const RANGE: Partial<Record<SortKey, "cost" | "lifetime_cost">> = { cost_gbp: "cost", lifetime_cost_gbp: "lifetime_cost" };
 
 type Filter = "all" | "feasible" | "front";
 
@@ -351,6 +399,7 @@ export function DesignTable({
   const [sort, setSort] = useState<{ key: SortKey; asc: boolean }>({ key: "mass_overhead_pct", asc: true });
   const [filter, setFilter] = useState<Filter>("all");
   const numbers = pickNumbers(designs, picks);
+  const columns = hasCosts(designs) ? COLUMNS : COLUMNS.filter((c) => !RANGE[c.key]);
   const rows = useMemo(() => {
     const r = designs
       .map((d, i) => ({ d, i }))
@@ -392,7 +441,7 @@ export function DesignTable({
         <table className="designs">
           <thead>
             <tr>
-              {COLUMNS.map((c) => (
+              {columns.map((c) => (
                 <th
                   key={c.key}
                   scope="col"
@@ -424,11 +473,14 @@ export function DesignTable({
                 <th scope="row">
                   {numbers.has(i) && <span className="badge">{numbers.get(i)!.n}</span>} {d.design}
                 </th>
-                {COLUMNS.slice(1, -1).map((c) => (
-                  <td key={c.key} className="num">
-                    {fmt(d[c.key], c.digits ?? 1)}
-                  </td>
-                ))}
+                {columns.slice(1, -1).map((c) => {
+                  const range = RANGE[c.key];
+                  return (
+                    <td key={c.key} className={range ? "num num--range" : "num"}>
+                      {range ? (costRange(d, range) ?? "–").replace("£", "") : fmt(d[c.key], c.digits ?? 1)}
+                    </td>
+                  );
+                })}
                 <td>
                   {d.feasible ? (
                     <span className="ok">

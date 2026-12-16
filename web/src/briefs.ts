@@ -84,12 +84,14 @@ export const BRIEFS = {
     line: "Each dot is a design: across, the mass it adds; up, the energy its cooling uses. Lower and further left is better.",
     more: [
       "Mass added is the filler and cooling hardware per cell, as a share of the cell's own mass. Energy is what the fans, pumps and chiller use, as a share of the energy the cells move in and out. Designs that fail a limit are drawn hollow, squares have a chiller, and the stepped line is the trade-off front.",
+      "Parts cost (results from 0.11.0) puts the cooling parts' cost per pack across instead: the middle of its low–high range in pounds. The stepped line is then the front for cost and energy, drawn as the study's own is: from the designs that pass, less any that failed the worst-case resistance check. Only designs on the mass front are re-checked, so a design on the cost front may not have been.",
     ],
   },
   table: {
     line: "Every design with its numbers. Sort by any column, or choose a row to find it on the chart.",
     more: [
       "Peak is the hottest any cell gets; in-cell spread is the largest difference inside a cell; cell to cell, between the hottest and coolest cells at the same moment; ready again, the time to recover. A design that fails says which limit it missed.",
+      "Parts is the cost of the cooling parts for the whole pack, as a low–high range in pounds: aluminium, coolant, interface, the filler and the pump, fan or chiller. With running adds the electricity for the fans, pumps and chiller over the years of the life estimate, the duty once a day. Neither counts the cells, housing, labour or heaters. Each price, its source and which ones are assumptions are in the docs (COST.md); the ranges are wide where the public prices are thin.",
     ],
   },
   pcm_results: {

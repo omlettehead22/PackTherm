@@ -93,7 +93,9 @@
    "air_system_kg": 4.0,
    "chiller_kg": 4.0,
    "life_years": 8.0,
-   "life_park_C": null
+   "life_park_C": null,
+   "electricity_p_kWh": null,
+   "prices": null
   }
  },
  "summary": {
