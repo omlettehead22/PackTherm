@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.10.2.1
+
+The README brought up to date with what has shipped. Text only: nothing PackTherm does changes.
+
+- **Fixed: the A123's figures.** Its 25 °C check is 14.6 mV, not 11.4, and its C/30 charge 14.2 mV, not 14.1. The 11.4 was already out of date before the v0.9.2 refit: v0.9.1's fit gave 12.8.
+- **Fixed in FITTING.md: the four cells at 25 °C.** The sentence comparing four cells' 25 °C checks was written in v0.6.17, and three of the cells have been refitted since. It now gives today's figures, 18.1, 16.9, 18.7 and 13.9 mV, and keeps the old ones in brackets. The table comparing the A123 in v0.6.8 and v0.6.17 is labelled with its versions and stays as it is.
+- **Updated: what the picks show.** The README now has the 3D view's slider (v0.10.1), the coolant and PCM colours, and Save picture (v0.10.2).
+- **Updated: the repository layout.** It now lists:
+  - **Fitted cells:** all six packaged fitted cells (the CALB, Turnigy and 280 Ah LFP were missing).
+  - **Modules:** the profile, storage, search, sensitivity, life and BPX modules.
+  - **Site:** the 3D view's code.
+  - **Docs:** the FLAT_CELLS, PROFILES, STORAGE and PCM pages, and the changelog.
+- **Dated: the fit without pulse tests (v0.6.6).** The HG2 has been refitted since that comparison was made.
+- **Added: three.js** under "Under the hood".
+- **Fixed: a slip in the roadmap,** where the v0.10.2 row said "Before it" twice.
+
 ## 0.10.2
 
 The coolant and the PCM in the 3D view, a picture of it, and smaller results files.
