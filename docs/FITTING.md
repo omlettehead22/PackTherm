@@ -587,7 +587,7 @@ The checks are the tests never fitted to, predicted from their current alone, as
 
 \* Not the same four checks: v0.6.7 fits on the 25 °C charge and holds out the 15 °C one. The cold branch (v0.6.17) was found by studying the two −12 °C checks, so they are no longer blind. Its median says less than the others'.
 
-At 25 °C the four agree: 18.1, 17.2, 23.0 and 11.4 mV. The blind check of v0.6.4 found a middle branch that could take the slow branch's place, and a capacity that moves with temperature; both are now in the method. The A123 was v0.6.6's blind check; v0.6.7 added its hysteresis with those errors known. Its four checks are few: two of them are in the cold, where it failed until v0.6.17, and one is a charge from empty.
+At 25 °C the four agree: 18.1, 16.9, 18.7 and 13.9 mV (17.2, 23.0 and 11.4 for the last three when this was written in v0.6.17, before the 30T and HG2's cold branch in v0.6.19 and the refits of v0.9.2). The blind check of v0.6.4 found a middle branch that could take the slow branch's place, and a capacity that moves with temperature; both are now in the method. The A123 was v0.6.6's blind check; v0.6.7 added its hysteresis with those errors known. Its four checks are few: two of them are in the cold, where it failed until v0.6.17, and one is a charge from empty.
 
 ## Known limits
 

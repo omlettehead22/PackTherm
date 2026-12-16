@@ -16,7 +16,7 @@ It answers questions like *"for this cell and this duty, should I use air, a col
 | **Your own cell** | From a datasheet, a BPX file, or fitted to your own test data (`packtherm fit`): a cell file with 95 % ranges, the conditions it was tested in, and a warning when a study goes beyond them. |
 | **Where it runs** | In the browser (nothing sent), from the command line, as a Python library, or as an HTTP API in Docker. |
 
-**Under the hood:** finite-volume heat conduction in the cell (1D, and 2D for plates and ribbons), phase-change material by an enthalpy method, an equivalent-circuit cell model with Butler–Volmer kinetics fitted to measured tests, coolant and air laws from the `ht` and `fluids` libraries, and multi-objective search (NSGA-II). Python with NumPy and SciPy; a React + TypeScript app that runs the same Python engine in the browser through Pyodide; over 300 Python tests in CI.
+**Under the hood:** finite-volume heat conduction in the cell (1D, and 2D for plates and ribbons), phase-change material by an enthalpy method, an equivalent-circuit cell model with Butler–Volmer kinetics fitted to measured tests, coolant and air laws from the `ht` and `fluids` libraries, and multi-objective search (NSGA-II). Python with NumPy and SciPy; a React + TypeScript app that runs the same Python engine in the browser through Pyodide, with three.js for the 3D module view; over 300 Python tests in CI.
 
 **Status:** a working engineering tool, not yet a supported product: pouch and prismatic cells are new in v0.7 (your own from a datasheet since v0.8.0), no licence chosen yet, and the assumptions that could change a recommendation are listed and ranked in [docs/BACKLOG.md](docs/BACKLOG.md).
 
@@ -120,7 +120,7 @@ Method, per-test results and known gaps: [docs/VALIDATION.md](docs/VALIDATION.md
 - **Duties:** constant C-rate, a road trip (motorway then rapid charge), WLTC Class 3b through a road-load model, or a current CSV; for stationary storage (v0.8.1), peak shaving after the DOE storage protocol's cycles and plain daily cycling ([docs/STORAGE.md](docs/STORAGE.md)). In a study the charge follows the cell's charge map, as a battery management system would (v0.7.4): held back when the cell is too cold or too hot, and made up afterwards, so a design that keeps the cells in the right band charges on time. Braking on a drive is held back the same way, but not made up (v0.8.2).
 - **Speed:** a normal mode for final numbers and a fast mode about 5× quicker for exploring, with the same verdicts on the example studies ([docs/FAST_MODE.md](docs/FAST_MODE.md)).
 - **Battery life** (v0.6.13): capacity left after 8 years (`life_years`) of the duty once a day, from NREL's BLAST-Lite calendar and cycle ageing models (BSD 3-clause, copied in). The M50 and MJ1 have their own models; other cells use the closest by chemistry, marked as a stand-in. An optional `capacity_min_pct` limit fails designs that age too fast.
-- **Picks:** the trade-off front of feasible designs, re-checked at worst-case resistance (the published maximum plus a 20 % ageing margin), with designs that fail reported and dropped. Each pick cooled by a flow also gets the least flow per cell at which it still passes at worst case (v0.7.5), to size the pump or fan. Inside each pick (v0.9.1): its hottest cell's temperatures, coolant and current over the duty, and the temperature across the cell at its hottest moment, in the results, as a chart and on the site. On the site, the module in 3D (v0.10): a block of the pick's cells with its plate, fins, ribbon or filler, each cell coloured by its peak. Only four cells are modelled (interior and edge, at the coolant's inlet and outlet); the cells between are interpolated along the flow and drawn without an outline.
+- **Picks:** the trade-off front of feasible designs, re-checked at worst-case resistance (the published maximum plus a 20 % ageing margin), with designs that fail reported and dropped. Each pick cooled by a flow also gets the least flow per cell at which it still passes at worst case (v0.7.5), to size the pump or fan. Inside each pick (v0.9.1): its hottest cell's temperatures, coolant and current over the duty, and the temperature across the cell at its hottest moment, in the results, as a chart and on the site. On the site, the module in 3D (v0.10): a block of the pick's cells with its plate, fins, ribbon or filler, each cell coloured by its peak. Only four cells are modelled (interior and edge, at the coolant's inlet and outlet); the cells between are interpolated along the flow and drawn without an outline. A slider plays the event (v0.10.1), with the four modelled cells' real temperatures at each moment and the modelled cell cut open; the plate or ribbon is coloured by the coolant along the flow and the filler pales as its PCM melts (v0.10.2), and the view saves as a picture.
 
 **Limits to keep in mind:** the M50 circuit is derived, with its resistance scaled to measured pulses at 25 °C only; the plate and ribbon are 2D slices of a 3D field; flows, pressure drops, the roll-end resistance, wall U-value and pack-level masses are labelled assumptions. The full list, ranked by how much each could change a recommendation, is in [docs/BACKLOG.md](docs/BACKLOG.md).
 
@@ -199,9 +199,9 @@ Tests the fit never saw were predicted from their current alone, as a study runs
 - **Samsung INR21700-30T**, six temperatures (−20 to 40 °C), 82 tests: 25.6 mV, and 68% within 1 K (all within 1 K at 25 and 40 °C; the cold is weaker). It is in the library as `30T`.
 - **LG INR18650-HG2**, six temperatures, 74 tests: 27.1 mV, and 96% within 1 K (v0.9.2; 34.7 mV and 93% before). Fitted blind in v0.6.4 (59.7 mV), it showed a middle branch taking the slow branch's place and a capacity that moves with temperature; v0.6.5 fixes both. v0.6.19 adds its loss in the cold, which clears over minutes (36.6 mV before). It is in the library as `HG2`.
 
-- **A123 ANR26650M1B** (LFP), seven temperatures (−15 to 45 °C), fitted blind without pulse tests (v0.6.6), refitted with hysteresis (v0.6.7, in two parts from v0.6.8), with a cold loss branch from v0.6.17, 4 checks: 11.4 mV at 25 °C, 23–35 mV at −12 °C (91–102 before v0.6.17), a held-out C/30 charge 14.1 mV over 10–95% (counted from its full end). It is in the library as `A123`.
+- **A123 ANR26650M1B** (LFP), seven temperatures (−15 to 45 °C), fitted blind without pulse tests (v0.6.6), refitted with hysteresis (v0.6.7, in two parts from v0.6.8), with a cold loss branch from v0.6.17, 4 checks: 14.6 mV at 25 °C, 23–35 mV at −12 °C (91–102 before v0.6.17), a held-out C/30 charge 14.2 mV over 10–95% (counted from its full end); refitted in v0.9.2 so its resistance falls as it warms. It is in the library as `A123`.
 
-The 30T and the HG2 fitted again without their pulse tests give checks about as good (29.4 and 35.4 mV), so the method holds without them; the branch values differ, and a pulse test still measures them better. See [docs/FITTING.md](docs/FITTING.md).
+The 30T and the HG2 fitted again without their pulse tests (v0.6.6) gave checks about as good (29.4 and 35.4 mV), so the method holds without them; the branch values differ, and a pulse test still measures them better. See [docs/FITTING.md](docs/FITTING.md).
 
 **Study files.** A study (cell, duty, ambient, limits, design space, options, normal or fast) can be written as one YAML or JSON file; `packtherm design` flags build the same document. Every key is described in [docs/STUDY_FILES.md](docs/STUDY_FILES.md). Each example study in [`docs/examples/`](docs/examples/) has its file and its results JSON, and every number this README quotes from them is checked in CI (`tests/test_docs.py`). CI also re-runs the examples in fast mode and checks they still match their committed results (`tests/test_examples_rerun.py`).
 
@@ -220,7 +220,7 @@ A module study of about 40 designs takes 2–3½ minutes on two cores, or under 
 | **v0.7.5** | The least flow each pick passes at. Before it (v0.7.4): charging that follows the datasheet's charge map. Before that (v0.7.3): heat at the tabs of flat cells. Before that (v0.7.2): reversible heat for the flat NMC cells. Before that (v0.7.0–v0.7.1): pouch and prismatic cells: a flat-cell model, three cells fitted from open data (CALB 58 Ah prismatic, Turnigy 5 Ah pouch, 280 Ah LFP), and stacks cooled by a cold plate, fin plates, air through the gaps, or PCM or foam pads ([FLAT_CELLS.md](docs/FLAT_CELLS.md)) |
 | **v0.8.0** | Your own prismatic and pouch cells from a datasheet, with their charge map and a resistance in the cold; the lumped model checked against the fitted flat cells ([STUDY_FILES.md](docs/STUDY_FILES.md#flat-cells-from-a-datasheet)) |
 | **v0.9.2** | The profiles' findings checked: fitted resistances now fall as a cell warms (every fitted cell refitted; the HG2's checks 34.7 → 27.1 mV), and the 280 Ah LFP on its measured conductivity and heat capacity, compared with a published adiabatic charge. Before it (v0.9.1): inside each pick, its hottest cell's run over the duty and the temperature field across it at its peak. Before that (v0.9.0): cell profiles, any cell's voltage, resistance against temperature, heat by C-rate and temperature, reversible heat and charge map, from its own model, as a page and on the site ([PROFILES.md](docs/PROFILES.md)) |
-| **v0.10.2** (current) | The coolant and the PCM in the 3D view: the plate or ribbon coloured by the coolant along the flow and the filler paling as it melts, at each moment; the view saved as a picture; each design's run kept once in a results file. Before it (v0.10.1): the 3D view over time: a slider plays the event, the four modelled cells' real temperatures at each moment and the cut-open cell's field nearest it; results files written more compactly. Before it (v0.10.0.1): the 3D view made sturdy, checked in a browser on every cooling type, cell shape and packing. Before that (v0.10.0): the module in 3D, on the site: each pick's cells laid out with their cooling hardware, coloured by their peaks, the modelled cell cut open beside them, and a table of the same cells. PackTherm models four cells' shares, not the whole module, so the cells between are interpolated and drawn as such |
+| **v0.10.2.1** (current) | The README and FITTING.md brought up to date with what has shipped. Before it (v0.10.2): the coolant and the PCM in the 3D view: the plate or ribbon coloured by the coolant along the flow and the filler paling as it melts, at each moment; the view saved as a picture; each design's run kept once in a results file. Before that (v0.10.1): the 3D view over time: a slider plays the event, the four modelled cells' real temperatures at each moment and the cut-open cell's field nearest it; results files written more compactly. Before that (v0.10.0.1): the 3D view made sturdy, checked in a browser on every cooling type, cell shape and packing. Before that (v0.10.0): the module in 3D, on the site: each pick's cells laid out with their cooling hardware, coloured by their peaks, the modelled cell cut open beside them, and a table of the same cells. PackTherm models four cells' shares, not the whole module, so the cells between are interpolated and drawn as such |
 | Next | Cost per pack and a cold climate (v0.11) |
 | Later | A generic circuit model (your choice of RC branches); fitting in the web app; licence and PyPI |
 
@@ -232,14 +232,18 @@ Results from earlier versions, as they stood at the time, are in [docs/HISTORY.m
 
 ```
 src/packtherm/        the package: cells, user_cells, ecm, electrothermal, model (1D), model2d, module, hardware,
-                      module_design, study (study files), design, ev, materials, report, validation, testdata, cli
+                      module_design, study (study files), design, ev, materials, report, validation, testdata, cli,
+                      profile (cell profiles), storage (storage duties), search (NSGA-II), sensitivity (Morris),
+                      life (BLAST-Lite ageing), bpx and bpx_fit (BPX files)
 src/packtherm/fitting/  fitting a cell model to test data: OCV, state of charge, the circuit fit, test list,
                       cell file, electro-thermal checks, report
 src/packtherm/api/    the HTTP API (FastAPI): settings and limits, jobs, endpoints; serves the web app
 src/packtherm/browser.py  the in-browser engine's side in Python (the study in steps, for Web Workers)
 web/                  the web app (React + TypeScript, built with Vite into src/packtherm/web_static/, or
-                      as the public site with the in-browser engine: web/scripts/build_pages.py)
-src/packtherm/data/   WLTC Class 3b trace (UN GTR 15), NCR18650PF and LG M50 OCV tables, the fitted 30T, HG2 and A123
+                      as the public site with the in-browser engine: web/scripts/build_pages.py);
+                      web/src/module3d/ is the 3D module view (layout, colours, time, three.js scene)
+src/packtherm/data/   WLTC Class 3b trace (UN GTR 15), NCR18650PF and LG M50 OCV tables, and the six fitted cells:
+                      30T, HG2, A123, CALB 58 Ah, Turnigy 5 Ah and the 280 Ah LFP
 validation/           dataset preparation, identification, M50 derivation and checks, processed test data
 docs/examples/        example study files, their results (JSON, CSV, charts) and module comparisons
 docs/figures/         model picture and 2D fields, with the scripts that draw them
@@ -250,8 +254,13 @@ docs/FAST_MODE.md     fast and normal modes: settings, speed and accuracy
 docs/STUDY_FILES.md   study, cell and results file formats
 docs/TEST_DATA.md     reading cell test data: formats, columns, units, sign, checks, parts
 docs/FITTING.md       fitting a cell model: the tests it needs, the method, the fitted cell file, results
+docs/FLAT_CELLS.md    pouch and prismatic cells: the flat-cell model, the fitted cells, tabs, the lumped check
+docs/PROFILES.md      cell profiles: what they show, and what they found
+docs/STORAGE.md       stationary storage duties and the 280 Ah example
+docs/PCM.md           phase-change material: when it pays, re-freezing, the four studies
 docs/API.md           the HTTP API: endpoints, limits, keys, settings
 docs/HISTORY.md       earlier versions, thesis results and figures (docs/history/)
+CHANGELOG.md          every version's changes
 tests/                parity, physics, module, design and validation tests
 matlab/               original thesis code and reference results
 ```
