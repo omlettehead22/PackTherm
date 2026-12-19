@@ -48,6 +48,7 @@ import numpy as np
 import pandas as pd
 
 from .cells import Cell, with_R0
+from .cost import Prices, mid, pack_cost, running_cost
 from .design import (
     DutyCycle,
     Requirements,
@@ -156,6 +157,7 @@ class ModuleStudy:
     life_years: float = 8.0
     life_park_C: float | None = None
     capacity_min_pct: float | None = None  # a design keeping less fails ("ages"); None: report only
+    prices: Prices = field(default_factory=Prices)  # v0.11.0: cost per pack (packtherm.cost)
     mode: str = "normal"  # numerical resolution: "normal" or "fast" (RESOLUTIONS)
     dt: float | None = None  # thermal step [s]; None = the mode's
     fins: FinPlates = field(default_factory=FinPlates)  # v0.7.1: its fin_mm and k_fin (coolant, plate set per design)
@@ -475,6 +477,11 @@ def evaluate_module_design(
     m_hw = hw["total"]
     m_fill = module_mass_per_cell_kg(cell, module)
     m_over = m_hw + m_fill
+    cost = pack_cost(cell, hw, m_fill, d.filler, KIND[d.topology], d.chilled, study.pack, study.prices)
+    run_kWh, run_gbp = running_cost(
+        aux_Wh, study.pack.cells(cell), float(res.t[-1] - res.t[0]), study.life_years, study.prices
+    )
+    life_gbp = (cost["total"][0] + run_gbp[0], cost["total"][1] + run_gbp[1])
     pitch_area = module.layout.area_per_cell(cell)
     vol_over_pct = 100.0 * (pitch_area / cell.base_area - 1.0)
 
@@ -593,6 +600,17 @@ def evaluate_module_design(
         "mass_overhead_g": 1e3 * m_over,
         "mass_overhead_pct": 100.0 * m_over / cell.mass,
         "volume_overhead_pct": vol_over_pct,
+        "cost_gbp": mid(cost["total"]),
+        "cost_low_gbp": cost["total"][0],
+        "cost_high_gbp": cost["total"][1],
+        **{f"cost_{k}_gbp": mid(v) for k, v in cost.items() if k != "total"},
+        "running_years": study.life_years,
+        "running_kWh": run_kWh,
+        "running_low_gbp": run_gbp[0],
+        "running_high_gbp": run_gbp[1],
+        "lifetime_cost_gbp": mid(life_gbp),
+        "lifetime_cost_low_gbp": life_gbp[0],
+        "lifetime_cost_high_gbp": life_gbp[1],
         "recovery_min": recovery_min,
         **charged,
         "T_limit_C": T_limit,

@@ -1,5 +1,31 @@
 # Changelog
 
+## 0.11.0
+
+Cost per pack. Every design in a module study now has a cost: its cooling parts priced for the whole pack, and its fans, pumps and chiller's electricity over the years of the life estimate. Each is a low–high range in pounds, because the public prices behind it are thin in places. Every price has its source, or is marked as an assumption ([docs/COST.md](docs/COST.md)).
+
+- **New: the parts.** The parts the mass model already weighs are priced:
+  - **Per kg:** aluminium, coolant, interface, and the filler (PCM, PCM with graphite, or foam).
+  - **Per pack:** the liquid loop, the air system, or the chiller additions.
+  - **Sources:** Argonne's BatPaC v5.0 for the loop and chiller; December 2026 market prices for aluminium, glycol and paraffin wax; a supplier's figure for gap filler; the Ofgem cap and overnight EV tariffs for electricity.
+  - **Assumptions:** the made cold plate, commercial PCM grades, expanded graphite, foam pads and the air system have no public price, so their ranges are labelled assumptions and kept wide.
+- **New: the running cost.** The fan, pump and chiller energy of the duty, once a day for `life_years`, as the life estimate counts it, at 6.5–32.69 p/kWh by default.
+- **New: where it shows.**
+  - **Results:** `cost_low_gbp`, `cost_high_gbp`, each part's cost, the running energy and its cost, and parts plus running (`lifetime_cost_*`), in the results file and the CSV.
+  - **Site:** the pick cards, two columns in the table (sorted by the middle of the range), and a switch that puts the parts cost across the trade-off chart, with its own front.
+  - **Command line:** each pick's summary line gives its parts range.
+  - **Search:** the `cost` objective.
+  - There is no fourth "cheapest" pick: the picks stay lightest, lowest energy and balanced.
+- **New: your own prices.** `options.electricity_p_kWh` (one price or `[low, high]`, also on the site under Advanced options) and `options.prices`, which replaces any price by name.
+- **Not counted:** the cells, housing, labour, the compressor (shared with the cabin, as in the mass model) and heaters (v0.11.1).
+- **Found: on the road trip, the lightest pick is the dearest to own.**
+  - **The air pick:** £20–60 of fans and plenum, but about 5,000 kWh over 8 years of the trip every day: £346–1,699 with the parts.
+  - **The balanced ribbon:** £63–217 in parts and £87–336 over the 8 years, the least of the three.
+  - **The lowest-energy pick:** its RT42 takes its parts to £96–502.
+- **Regenerated: the three M50 example studies and the flat-cell one,** so they carry costs. Every design's other numbers are unchanged. The four results files grow from 67–194 kB to 116–295 kB: they had not been rerun since v0.10.1, and now carry its run over time for the 3D view's slider.
+- **Fixed: the README's "hotter at the charge" gap.** The picks are 0.9–1.3 K hotter at the end of the charge than on the motorway, not 1.0–1.4 K. The regenerated results keep more points over the event (since v0.10.1), so the motorway's peak is caught more exactly; the old figure came from a coarser trace.
+- **Recorded:** the other example results list the two new options at their defaults. Nothing rerun there.
+
 ## 0.10.2.1
 
 The README brought up to date with what has shipped. Text only: nothing PackTherm does changes.

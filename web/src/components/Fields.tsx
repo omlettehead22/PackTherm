@@ -106,7 +106,7 @@ export function NumberListField({ path, rule, value, onChange }: FieldProps) {
         type="text"
         inputMode="decimal"
         value={text}
-        placeholder="none"
+        placeholder={l.empty ?? "none"}
         aria-invalid={parsed.problem ? true : undefined}
         aria-describedby={parsed.problem ? `${id}-problem` : l.help ? `${id}-help` : undefined}
         onChange={(e) => {

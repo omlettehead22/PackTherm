@@ -281,7 +281,8 @@ export function Setup({ schema, limits, checks, cells, form, setForm, onRun, onO
         </summary>
         <SectionBrief id="advanced" />
         <div className="grid">
-          {Object.entries(schema.options).map(([k, r]) => (
+          {/* prices (v0.11.0) is a mapping of price overrides: study files only */}
+          {Object.entries(schema.options).filter(([k]) => k !== "prices").map(([k, r]) => (
             <Field
               key={k}
               path={`options.${k}`}

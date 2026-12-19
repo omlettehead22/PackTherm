@@ -76,6 +76,26 @@ def test_road_trip_claims():
     assert not rt31[~rt31.chilled].feasible.any()  # "every RT31 design without a chiller fails"
 
 
+def test_road_trip_costs():
+    """v0.11.0: the pick costs the README quotes, as low-high ranges in pounds."""
+    picks = {p["pick"]: p for p in _results("roadtrip_130kmh_35c")["picks"]}
+
+    def rng(p, stem):
+        return f"£{p[stem + '_low_gbp']:,.0f}–{p[stem + '_high_gbp']:,.0f}"
+
+    light, low, bal = picks["lightest"], picks["lowest_energy"], picks["balanced"]
+    assert f"cost {rng(light, 'cost')} for the pack" in README
+    assert f"about {round(light['running_kWh'], -3):,.0f} kWh over {light['running_years']:g} years" in README
+    assert f"{rng(light, 'lifetime_cost')} with the parts" in README
+    assert f"costs {rng(bal, 'cost')} in parts and {rng(bal, 'lifetime_cost')} over the 8 years" in README
+    assert f"takes its parts to {rng(low, 'cost')}" in README
+    # "the least of the three" in parts (lightest) and over the years (balanced)
+    assert light["cost_gbp"] == min(p["cost_gbp"] for p in picks.values())
+    assert bal["lifetime_cost_gbp"] == min(p["lifetime_cost_gbp"] for p in picks.values())
+    # "the dearest to own"
+    assert light["lifetime_cost_gbp"] == max(p["lifetime_cost_gbp"] for p in picks.values())
+
+
 def test_wltc_claims():
     d = pd.DataFrame(_results("wltc3_35c")["designs"])
     cooled = d[d.cooling_kind != "natural"]

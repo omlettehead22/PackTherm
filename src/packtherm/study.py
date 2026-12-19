@@ -97,6 +97,43 @@ def _optional(check):
     return opt
 
 
+def _price_range(x):
+    """A number, or [low, high] with 0 <= low <= high (v0.11.0 prices). [x] is read as x, [] as unset."""
+    if x == []:
+        return None
+    pair = [x, x] if isinstance(x, (int, float)) and not isinstance(x, bool) else x
+    if isinstance(pair, list) and len(pair) == 1:
+        pair = pair * 2
+    ok = (
+        isinstance(pair, list)
+        and len(pair) == 2
+        and all(isinstance(v, (int, float)) and not isinstance(v, bool) and math.isfinite(v) and v >= 0 for v in pair)
+        and pair[0] <= pair[1]
+    )
+    return None if ok else "must be a number >= 0 or [low, high] with 0 <= low <= high"
+
+
+def _prices(x):
+    from .cost import Prices, with_overrides
+
+    try:
+        with_overrides(Prices(), x)
+    except (ValueError, TypeError) as e:
+        return str(e)
+    return None
+
+
+def _study_prices(o: dict):
+    from .cost import Prices, with_overrides
+
+    over = dict(o.get("prices") or {})
+    e = o.get("electricity_p_kWh")
+    if e is not None and e != []:  # [] is what the site's cleared field sends: the default range
+        lo, hi = (e, e) if isinstance(e, (int, float)) else (e[0], e[-1])
+        over["electricity_kWh"] = [lo / 100.0, hi / 100.0]
+    return with_overrides(Prices(), over)
+
+
 NUM = (int, float)
 OPT_NUM = (int, float, type(None))
 
@@ -229,6 +266,10 @@ OPTION_KEYS = {
     "chiller_kg": (NUM, 4.0, _nonneg),
     "life_years": (NUM, 8.0, _nonneg),  # v0.6.13: 0 = no life estimate
     "life_park_C": (OPT_NUM, None, None),  # null = ambient_C
+    # v0.11.0: cost per pack (packtherm.cost). Electricity for the running cost, p/kWh: a number or
+    # [low, high]; null = 6.5-32.69. prices: any packtherm.cost.Prices field, GBP, a number or [low, high].
+    "electricity_p_kWh": ((int, float, list), None, _optional(_price_range)),
+    "prices": (dict, None, _optional(_prices)),
 }
 
 TOP_KEYS = {
@@ -380,7 +421,7 @@ def validate(doc: Any, base_dir: str | Path | None = None) -> dict:
         spec["search"] = _check_section(sec, SEARCH_KEYS, "search.", errors)
         objs = spec["search"].get("objectives")
         if isinstance(objs, list):
-            allowed = ("mass", "energy", "volume", "life")
+            allowed = ("mass", "energy", "volume", "life", "cost")
             if not objs:
                 errors.append("search.objectives: must not be empty")
             for i, o in enumerate(objs):
@@ -671,6 +712,7 @@ class StudySpec:
                 chiller_kg=o["chiller_kg"],
             ),
             chiller=Chiller(cop=o["chiller_cop"]),
+            prices=_study_prices(o),
             chiller_runs=o["chiller_runs"],
             resistance_margin=o["r_margin"],
             mode=s["mode"],
@@ -1030,4 +1072,6 @@ options:
   chiller_kg: 4
   life_years: 8                 # battery life estimate: the duty once a day; 0 = none
   life_park_C: null             # parked between duties at; null = ambient_C
+  electricity_p_kWh: null       # running cost, p/kWh: a number or [low, high]; null = [6.5, 32.69]
+  prices: null                  # part price overrides, GBP: e.g. {aluminium_kg: [3, 8]} (docs/COST.md)
 """

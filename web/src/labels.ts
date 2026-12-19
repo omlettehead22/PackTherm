@@ -110,6 +110,13 @@ export const LABELS: Record<string, Label> = {
     help: "The duty once a day, parked in between (NREL BLAST-Lite ageing models). 0: no estimate.",
   },
   "options.life_park_C": { label: "Parked between duties at", unit: "°C", empty: "The ambient" },
+  "options.electricity_p_kWh": {
+    label: "Electricity price for the running cost",
+    unit: "p/kWh",
+    empty: "6.5–32.69 (overnight EV tariff to the Ofgem cap)",
+    help: "One price, or a low and a high one. The running cost is the fan, pump and chiller energy over the battery-life years.",
+  },
+  "options.prices": { label: "Part prices", help: "Price overrides in a study file: see docs/COST.md." },
 
   // -- a user-defined cell
   "cell.name": { label: "Name" },

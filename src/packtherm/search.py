@@ -6,7 +6,7 @@ between the smallest and largest listed (flows on a log scale), while the
 cooling type and the filler stay choices. pymoo's NSGA-II for mixed variables
 (``MixedVariableGA`` with rank-and-crowding survival) looks for designs that add
 the least mass and use the least running energy (the objectives can add the
-volume taken and the capacity lost) while meeting the study's limits, which are its constraints.
+volume taken, the capacity lost and the cost) while meeting the study's limits, which are its constraints.
 It judges each design at the worst-case resistance the picks are re-checked
 at, so what it finds survives that re-check (``worst_case``).
 
@@ -48,7 +48,8 @@ class SearchSettings:
     mode: str = "fast"  # resolution during the search; the final designs run at the study's mode
     final_designs: int = 12  # how many of the best are run again for the picks
     # What the search minimises: mass and energy (the grid's trade-off) by default; "volume"
-    # (space taken between and around the cells) and "life" (capacity lost after life_years) too.
+    # (space taken between and around the cells), "life" (capacity lost after life_years) and
+    # "cost" (v0.11.0: parts plus running cost over life_years, the middle of its range, GBP) too.
     objectives: tuple[str, ...] = ("mass", "energy")
     # Judge designs at worst-case resistance during the search (when the study re-checks its picks
     # there), so the designs it finds survive the re-check. Nominal resistance otherwise.
@@ -114,6 +115,7 @@ OBJECTIVES = {  # name -> the row's column, as a cost (lower is better)
     "energy": lambda r: r["aux_energy_pct"],
     "volume": lambda r: r["volume_overhead_pct"],
     "life": lambda r: 100.0 - r["capacity_after_pct"],
+    "cost": lambda r: r["lifetime_cost_gbp"],
 }
 
 

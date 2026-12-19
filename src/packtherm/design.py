@@ -551,9 +551,11 @@ class StudyResult:
             rec = f"{r.recovery_min:.0f} min" if np.isfinite(r.recovery_min) else "n/a"
             cap = r.get("capacity_after_pct", np.nan)
             life = f", {cap:.0f}% capacity after {r.life_years:g} yr" if pd.notna(cap) else ""
+            lo, hi = r.get("cost_low_gbp", np.nan), r.get("cost_high_gbp", np.nan)
+            cost = f", parts GBP {lo:,.0f}-{hi:,.0f} per pack" if pd.notna(lo) else ""  # v0.11.0
             lines.append(
                 f"{label:<14} {r.design}: T_peak {r.T_peak_C:.1f} degC, +{r.mass_overhead_pct:.1f}% mass, "
-                f"aux {r.aux_energy_pct:.2f}% of energy, recovery {rec}{life}{robust}"
+                f"aux {r.aux_energy_pct:.2f}% of energy, recovery {rec}{life}{cost}{robust}"
             )
             fmin = r.get("flow_min_g_s_per_cell", np.nan)
             if pd.notna(fmin):  # v0.7.5
