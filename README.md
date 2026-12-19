@@ -87,6 +87,15 @@ Four studies on the same M50 pack, one per question, with tables in [docs/PCM.md
 - **Instead of a chiller?** On a 30-minute 1C climb at 30 °C, a 0.02 g/s plate with RT42-EG passes at worst-case resistance on 0.14 % of the energy moved, against 1.30 % for the chiller. The chiller is lighter (10.0 against 18.2 % added mass).
 - **Between peaks?** With 20-minute rests at 30 °C, OM35 is still 21 % melted when the next peak starts, and 56 % in a sealed module; RT42, further above the coolant, freezes fully.
 
+### A cold morning (v0.11.1)
+
+A Samsung 30T pack soaked overnight at −10 °C, driven for a few minutes (15 % to 10 %), then rapid-charged to 80 % ([example](docs/examples/cold/30t_cold_charge_m10c.yaml), [docs/COLD.md](docs/COLD.md)). The 30T, because its circuit was fitted to tests down to −23 °C:
+
+- **Without a heater no design can take the charge.** The cells stay below 0 °C, where the 30T must not be charged, and all 23 designs leave 70 % of it undone.
+- **With 3 kW, every design passes.** The picks are a sealed module with film heaters: 1.02 kWh of warming, 0.69 kWh of it from the charger, warm after 20 min, and the charger holding back for 6 min. At 6 kW no design without PCM waits more than 1 min.
+- **PCM slows the warm-up.** Its heat capacity is more to warm: with 3 kW the charger holds back for 9–13 min with PCM, 6–7 min without.
+- **A coolant heater under a bottom plate opens a spread inside the cells:** 4.1–4.3 K at 6 kW, close to the 5 K limit, against 1.4–1.7 K with a side ribbon.
+
 ## Validation
 
 **Measured cell (Panasonic NCR18650PF):** 48 blind tests (drive cycles, 1C discharge, CC-CV charge) at chamber temperatures from 25 °C to −20 °C, from the open Kollmeyer dataset (CC BY 4.0). One parameter, the chamber's heat-transfer coefficient, is calibrated on one further test.
@@ -118,6 +127,7 @@ Method, per-test results and known gaps: [docs/VALIDATION.md](docs/VALIDATION.md
 - **Module:** one cell's share of a hex or square array of cans, or of a stack of flat cells. Gap filler: air, PCM (RT31, RT42 and others), PCM + expanded graphite, or a foam pad. Cooling: forced air through the gaps, a bottom cold plate (2D, radius or thickness × height), a side ribbon for cans (2D, radius × angle), or fin plates between flat cells. The coolant warms along the channel with its own thermal mass. Every design is judged on four cells: interior and on the module wall, at the coolant inlet and outlet.
 - **Energy:** fan and pump power from flow and pressure drop over the whole loop (laminar coolant channels, cross-flow air over the cans), the radiator fan, and chiller electricity with an ambient-dependent COP and heat leak.
 - **Mass:** filler plus cooling hardware built up from sourced dimensions (plate sheets and channels, ribbon walls and ribs, bond lines, pack-level loop, fans and chiller).
+- **The cold** (v0.11.1): below 10 °C the pack keeps its heat (the loop bypasses the radiator and the fans stay off until 30 °C), and each design can be tried with heaters: a coolant heater for liquid designs, film heaters on the cells otherwise, with their mass, cost and electricity, run while the cells are below 10 °C and optionally on the plug before the duty. The charge map holds the charge back while the cells are too cold, and a cell discharged below its datasheet limit fails ([docs/COLD.md](docs/COLD.md)).
 - **Cost** (v0.11.0): the same parts priced for the whole pack, plus the fan, pump and chiller electricity over the life estimate's years, each as a low–high range in pounds. Every price has its source or is marked as an assumption, and a study file can set its own ([docs/COST.md](docs/COST.md)). The cells, housing, labour and heaters are not counted.
 - **Duties:** constant C-rate, a road trip (motorway then rapid charge), WLTC Class 3b through a road-load model, or a current CSV; for stationary storage (v0.8.1), peak shaving after the DOE storage protocol's cycles and plain daily cycling ([docs/STORAGE.md](docs/STORAGE.md)). In a study the charge follows the cell's charge map, as a battery management system would (v0.7.4): held back when the cell is too cold or too hot, and made up afterwards, so a design that keeps the cells in the right band charges on time. Braking on a drive is held back the same way, but not made up (v0.8.2).
 - **Speed:** a normal mode for final numbers and a fast mode about 5× quicker for exploring, with the same verdicts on the example studies ([docs/FAST_MODE.md](docs/FAST_MODE.md)).
@@ -223,8 +233,8 @@ A module study of about 40 designs takes 2–3½ minutes on two cores, or under 
 | **v0.8.0** | Your own prismatic and pouch cells from a datasheet, with their charge map and a resistance in the cold; the lumped model checked against the fitted flat cells ([STUDY_FILES.md](docs/STUDY_FILES.md#flat-cells-from-a-datasheet)) |
 | **v0.9.2** | The profiles' findings checked: fitted resistances now fall as a cell warms (every fitted cell refitted; the HG2's checks 34.7 → 27.1 mV), and the 280 Ah LFP on its measured conductivity and heat capacity, compared with a published adiabatic charge. Before it (v0.9.1): inside each pick, its hottest cell's run over the duty and the temperature field across it at its peak. Before that (v0.9.0): cell profiles, any cell's voltage, resistance against temperature, heat by C-rate and temperature, reversible heat and charge map, from its own model, as a page and on the site ([PROFILES.md](docs/PROFILES.md)) |
 | **v0.10.2.1** | The README and FITTING.md brought up to date with what has shipped. Before it (v0.10.2): the coolant and the PCM in the 3D view: the plate or ribbon coloured by the coolant along the flow and the filler paling as it melts, at each moment; the view saved as a picture; each design's run kept once in a results file. Before that (v0.10.1): the 3D view over time: a slider plays the event, the four modelled cells' real temperatures at each moment and the cut-open cell's field nearest it; results files written more compactly. Before that (v0.10.0.1): the 3D view made sturdy, checked in a browser on every cooling type, cell shape and packing. Before that (v0.10.0): the module in 3D, on the site: each pick's cells laid out with their cooling hardware, coloured by their peaks, the modelled cell cut open beside them, and a table of the same cells. PackTherm models four cells' shares, not the whole module, so the cells between are interpolated and drawn as such |
-| **v0.11.0** (current) | Cost per pack: each design's cooling parts priced for the pack, and its fan, pump and chiller electricity over the life estimate, as low–high ranges in pounds with every price sourced or marked as an assumption; on the picks, in the table, across the trade-off chart and as a search objective ([COST.md](docs/COST.md)) |
-| Next | A cold climate: heaters, a cold-soaked start and charging after a cold night (v0.11.1) |
+| **v0.11.1** (current) | The cold: a pack that keeps its heat below 10 °C, heaters as design choices (coolant or film, with mass, cost and electricity), pre-warming on the plug, a cold morning (a cold soak, a short drive, a rapid charge), and the cold limits ([COLD.md](docs/COLD.md)). Before it (v0.11.0): cost per pack: each design's cooling parts priced for the pack, and its fan, pump and chiller electricity over the life estimate, as low–high ranges in pounds with every price sourced or marked as an assumption; on the picks, in the table, across the trade-off chart and as a search objective ([COST.md](docs/COST.md)) |
+| Next | Example studies and site presets for cost and the cold (v0.11.2) |
 | Later | A generic circuit model (your choice of RC branches); fitting in the web app; licence and PyPI |
 
 Every version is in [CHANGELOG.md](CHANGELOG.md) and its own [release](https://github.com/omlettehead22/PackTherm/releases).
@@ -262,6 +272,7 @@ docs/PROFILES.md      cell profiles: what they show, and what they found
 docs/STORAGE.md       stationary storage duties and the 280 Ah example
 docs/PCM.md           phase-change material: when it pays, re-freezing, the four studies
 docs/COST.md          cost per pack: what is counted, every price with its source, your own prices
+docs/COLD.md          the cold: a pack that keeps its heat, heaters, pre-warming, a cold morning
 docs/API.md           the HTTP API: endpoints, limits, keys, settings
 docs/HISTORY.md       earlier versions, thesis results and figures (docs/history/)
 CHANGELOG.md          every version's changes

@@ -169,6 +169,14 @@ class DutyCycle:
     # v0.8.2: a drive cycle's negative current is braking. The charge map limits it, but what it holds
     # back is not owed: the friction brakes take it, and nothing is made up afterwards.
     regen: bool = False
+    # v0.11.1: the duty opens with this long on the plug, at rest, so heaters can warm the pack from the grid first.
+    prewarm_s: float = 0.0
+
+    def __post_init__(self) -> None:
+        if self.prewarm_s < 0:
+            raise ValueError("prewarm_s must be >= 0")
+        if self.prewarm_s > 0 and self.repeat:
+            raise ValueError("a repeating duty can't open with a pre-warm")
 
     @classmethod
     def constant(cls, c_rate: float, mode: str = "discharge", soc0: float | None = None, soc_limits=(0.0, 1.0), **kw):
@@ -189,18 +197,23 @@ class DutyCycle:
 
     def profile(self, cell: Cell) -> CurrentProfile:
         """Current profile; zero after the event so the rest period is a true rest."""
+        pre = [(self.prewarm_s, 0.0)] if self.prewarm_s > 0 else []
         if self.steps:
-            return segments(cell, list(self.steps), repeat=self.repeat)
+            return segments(cell, pre + list(self.steps), repeat=self.repeat)
         sign = 1.0 if self.mode == "discharge" else -1.0
-        return segments(cell, [(self.event_duration(), sign * self.c_rate)])
+        return segments(cell, pre + [(self._own_duration(), sign * self.c_rate)])
 
-    def event_duration(self) -> float:
+    def _own_duration(self) -> float:
         if self.duration is not None:
             return self.duration
         if self.steps:
             return float(sum(d for d, _ in self.steps))
         window = self.soc_limits[1] - self.soc_limits[0]
         return 3600.0 * window / self.c_rate * 1.05
+
+    def event_duration(self) -> float:
+        """The duty, from the start of any pre-warm (v0.11.1) to the end of its last step."""
+        return self.prewarm_s + self._own_duration()
 
 
 READY_K = 1.0  # within this of ambient, a cell is ready again

@@ -13,9 +13,10 @@ Use it to compare designs within a study. It is not a quote: real prices depend 
 | Interface | the gap filler or bond between cells and the cooling | per kg |
 | Filler | the PCM, PCM-graphite composite or foam between the cells | per kg |
 | Pack units | the liquid loop (pump, heat exchanger, valves), the air system (fan, plenum, ducts) or the chiller additions | per pack |
+| Heater | a cold study's heater (v0.11.1, [COLD.md](COLD.md)): in the coolant for liquid designs, film on the cells otherwise | per kW |
 | Running | fan, pump and chiller energy of the duty, once a day for `life_years` | per kWh |
 
-Not counted: the cells, the module and pack housing, assembly labour, the heaters (they come in v0.11.1) and the compressor, which the cabin's air conditioning shares (as in the mass model). With `life_years: 0` there is no running cost.
+Not counted: the cells, the module and pack housing, assembly labour and the compressor, which the cabin's air conditioning shares (as in the mass model). With `life_years: 0` there is no running cost.
 
 The running cost repeats the study's duty once a day, as the battery-life estimate does, and charges only the energy until the pack is ready again (the same energy as the running-energy column). A hot-day study makes every day hot, so like the life estimate it is pessimistic as an absolute figure.
 
@@ -33,6 +34,8 @@ Pounds; dollar and euro figures converted at the Bank of England December 2026 a
 | `foam_kg` | £5/kg | £20/kg | **Assumption**: microcellular polyurethane pads; no public bulk price was found. |
 | `liquid_loop_pack` | £23 | £92 | BatPaC v5.0 (Argonne, 2022): coolant system per pack (coolant, pump, heat exchanger, valving), $30 at 0.5 kW to $120 at 3 kW. |
 | `chiller_pack` | £15 | £61 | BatPaC: air-conditioning additions $20–40 at the low end; the high end adds the step from a 3 kW to a 6 kW coolant system ($80 more), as fast charging needs. |
+| `heater_coolant_kW` | £15/kW | £40/kW | From v0.11.1. Low: BatPaC's heating system, about $20 a pack for its default 1 kW heater (the manual's table reads unclearly in extraction, so treat it as approximate). High: **assumption**, an automotive high-voltage coolant heater. |
+| `heater_film_kW` | £10/kW | £60/kW | From v0.11.1. **Assumption**: silicone-rubber film heaters on the cells; no public high-volume price was found. |
 | `air_system_pack` | £20 | £60 | **Assumption**: fan, plenum and ducts; no public high-volume price was found. |
 | `electricity_kWh` | 6.5 p/kWh | 32.69 p/kWh | Low: overnight EV tariffs (6.5–7.9 p/kWh, Fleet News). High: the Ofgem price cap for January–March 2027 (32.69 p/kWh, Direct Debit). Set your own with `options.electricity_p_kWh`. |
 
@@ -57,8 +60,8 @@ options:
 |---|---|
 | `cost_low_gbp`, `cost_high_gbp` | The parts for the pack, low and high |
 | `cost_gbp` | The middle of that range |
-| `cost_aluminium_gbp`, `cost_coolant_gbp`, `cost_interface_gbp`, `cost_filler_gbp`, `cost_pack_units_gbp` | Each part, the middle of its range |
-| `running_kWh` | Fan, pump and chiller energy over `running_years` (the study's `life_years`), for the pack |
+| `cost_aluminium_gbp`, `cost_coolant_gbp`, `cost_interface_gbp`, `cost_filler_gbp`, `cost_pack_units_gbp`, `cost_heater_gbp` (v0.11.1) | Each part, the middle of its range |
+| `running_kWh` | Fan, pump, chiller and (v0.11.1) heater energy over `running_years` (the study's `life_years`), for the pack |
 | `running_low_gbp`, `running_high_gbp` | Its cost at the low and high electricity price |
 | `lifetime_cost_low_gbp`, `lifetime_cost_high_gbp`, `lifetime_cost_gbp` | Parts plus running: low, high and the middle |
 

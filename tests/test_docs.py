@@ -96,6 +96,38 @@ def test_road_trip_costs():
     assert light["lifetime_cost_gbp"] == max(p["lifetime_cost_gbp"] for p in picks.values())
 
 
+def test_cold_morning_claims():
+    """v0.11.1: the README's cold-morning bullets, from the 30T example's results."""
+    import pandas as pd
+
+    doc = json.loads((EX / "cold" / "module_30t_roadtrip_130kmh_15to10_m10c_results.json").read_text(encoding="utf-8"))
+    t = pd.DataFrame(doc["designs"])
+    bare, heated = t[t.heater_kW == 0], t[t.heater_kW > 0]
+    assert f"all {len(bare)} designs leave {bare.charge_left_pct.min():.0f} % of it undone" in README
+    assert not bare.feasible.any() and (bare.charge_left_pct.max() - bare.charge_left_pct.min()) < 0.5
+    assert heated[heated.heater_kW == 3].feasible.all()
+    picks = {p["pick"]: p for p in doc["picks"]}
+    p = picks["lightest"]
+    assert all(q["design"] == p["design"] for q in picks.values())
+    assert p["design"].startswith("sealed") and p["heater_kW"] == 3 and p["filler"] == "none"
+    assert (
+        f"{p['heating_kWh']:.2f} kWh of warming, {p['heating_grid_kWh']:.2f} kWh of it from the charger, "
+        f"warm after {p['warm_min']:.0f} min, and the charger holding back for {p['charge_held_min']:.0f} min"
+    ) in README
+    six = t[(t.heater_kW == 6) & (t.filler == "none")]
+    assert six.charge_held_min.max() <= 1.0  # "no design without PCM waits more than 1 min"
+    three = t[t.heater_kW == 3]
+    pcm, none = three[three.filler != "none"], three[three.filler == "none"]
+    assert (
+        f"holds back for {pcm.charge_held_min.min():.0f}–{pcm.charge_held_min.max():.0f} min with PCM, "
+        f"{none.charge_held_min.min():.0f}–{none.charge_held_min.max():.0f} min without"
+    ) in README
+    b6 = t[(t.topology == "bottom") & (t.heater_kW == 6)]
+    r6 = t[(t.topology == "ribbon") & (t.heater_kW == 6)]
+    assert f"{b6.dT_cell_C.min():.1f}–{b6.dT_cell_C.max():.1f} K at 6 kW" in README
+    assert f"against {r6.dT_cell_C.min():.1f}–{r6.dT_cell_C.max():.1f} K with a side ribbon" in README
+
+
 def test_wltc_claims():
     d = pd.DataFrame(_results("wltc3_35c")["designs"])
     cooled = d[d.cooling_kind != "natural"]

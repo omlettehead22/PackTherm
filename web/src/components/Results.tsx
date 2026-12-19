@@ -4,6 +4,7 @@ import { useId, useMemo, useState } from "react";
 import { api } from "../api";
 import { chartSvg, svgToPng } from "../chart/export";
 import { chartLegend, failWords, PICK_LABEL, pickNumbers, TradeoffChart } from "../chart/TradeoffChart";
+import { heaterText, isCold, warmAfterText, warmingText } from "../cold";
 import { costRange, hasCosts } from "../cost";
 import { fileStem, toYaml } from "../study";
 import { studyLink } from "../share";
@@ -88,7 +89,7 @@ export function Results({ source, results, onEdit, onNew }: Props) {
       {results.picks.length > 0 ? (
         <>
           <SectionBrief id="picks" />
-          <PickCards picks={results.picks} designs={results.designs} />
+          <PickCards picks={results.picks} designs={results.designs} cold={isCold(results)} />
           <PickInside
             picks={results.picks}
             limitC={s.T_limit_C}
@@ -146,7 +147,13 @@ export function Results({ source, results, onEdit, onNew }: Props) {
 
       <PcmResults designs={results.designs} ambientC={typeof results.study.ambient_C === "number" ? results.study.ambient_C : 25} />
 
-      <DesignTable designs={results.designs} picks={results.picks} active={active} setActive={setActive} />
+      <DesignTable
+        designs={results.designs}
+        picks={results.picks}
+        active={active}
+        setActive={setActive}
+        cold={isCold(results)}
+      />
 
       {results.notes.length > 0 && (
         <section className="card">
@@ -277,7 +284,7 @@ const fmt = (v: unknown, d = 1) => (typeof v === "number" ? v.toFixed(d) : "–"
 const fmtFlow = (v: number) => String(Number(v.toPrecision(3))); // v0.7.5: flows to 3 figures, as the CLI prints
 
 /** One card per design: a design that is two picks (often lightest and balanced) gets one card with both names. */
-function PickCards({ picks, designs }: { picks: Pick[]; designs: Design[] }) {
+function PickCards({ picks, designs, cold }: { picks: Pick[]; designs: Design[]; cold: boolean }) {
   const numbers = pickNumbers(designs, picks);
   const cards: { p: Pick; names: string[] }[] = [];
   for (const p of picks) {
@@ -317,6 +324,30 @@ function PickCards({ picks, designs }: { picks: Pick[]; designs: Design[] }) {
                   <dt>Capacity after {fmt(p.life_years ?? 8, 0)} yr</dt>
                   <dd>{p.capacity_after_pct.toFixed(0)} %</dd>
                 </div>
+              )}
+              {cold && (
+                <>
+                  <div>
+                    <dt>Heater</dt>
+                    <dd>{heaterText(p)}</dd>
+                  </div>
+                  <div>
+                    <dt>Warm after</dt>
+                    <dd>{warmAfterText(p)}</dd>
+                  </div>
+                  {warmingText(p) !== null && (
+                    <div>
+                      <dt>Warming</dt>
+                      <dd>{warmingText(p)}</dd>
+                    </div>
+                  )}
+                  {typeof p.charge_held_min === "number" && p.charge_held_min > 0 && (
+                    <div>
+                      <dt>Charge held back</dt>
+                      <dd>{p.charge_held_min.toFixed(0)} min</dd>
+                    </div>
+                  )}
+                </>
               )}
               {costRange(p, "cost") !== null && (
                 <div>
@@ -364,6 +395,9 @@ type SortKey =
   | "capacity_after_pct"
   | "cost_gbp"
   | "lifetime_cost_gbp"
+  | "heater_kW"
+  | "warm_min"
+  | "heating_kWh"
   | "feasible";
 
 const COLUMNS: { key: SortKey; label: string; unit?: string; digits?: number }[] = [
@@ -375,11 +409,16 @@ const COLUMNS: { key: SortKey; label: string; unit?: string; digits?: number }[]
   { key: "mass_overhead_pct", label: "Mass added", unit: "%" },
   { key: "aux_energy_pct", label: "Running energy", unit: "%", digits: 2 },
   { key: "capacity_after_pct", label: "Capacity left", unit: "%", digits: 0 },
+  // v0.11.1: a cold study's
+  { key: "heater_kW", label: "Heater", unit: "kW", digits: 0 },
+  { key: "warm_min", label: "Warm after", unit: "min", digits: 0 },
+  { key: "heating_kWh", label: "Warming", unit: "kWh", digits: 2 },
   // v0.11.0: shown as low–high ranges, sorted by the middle of the range
   { key: "cost_gbp", label: "Parts", unit: "£" },
   { key: "lifetime_cost_gbp", label: "With running", unit: "£" },
   { key: "feasible", label: "Result" },
 ];
+const COLD_ONLY = new Set<SortKey>(["heater_kW", "warm_min", "heating_kWh"]);
 const RANGE: Partial<Record<SortKey, "cost" | "lifetime_cost">> = { cost_gbp: "cost", lifetime_cost_gbp: "lifetime_cost" };
 
 type Filter = "all" | "feasible" | "front";
@@ -389,17 +428,20 @@ export function DesignTable({
   picks,
   active,
   setActive,
+  cold = false,
 }: {
   designs: Design[];
   picks: Pick[];
   active: number | null;
   setActive: (i: number | null) => void;
+  /** v0.11.1: a cold study's results, with each design's heater and warming */
+  cold?: boolean;
 }) {
   const id = useId();
   const [sort, setSort] = useState<{ key: SortKey; asc: boolean }>({ key: "mass_overhead_pct", asc: true });
   const [filter, setFilter] = useState<Filter>("all");
   const numbers = pickNumbers(designs, picks);
-  const columns = hasCosts(designs) ? COLUMNS : COLUMNS.filter((c) => !RANGE[c.key]);
+  const columns = COLUMNS.filter((c) => (hasCosts(designs) || !RANGE[c.key]) && (cold || !COLD_ONLY.has(c.key)));
   const rows = useMemo(() => {
     const r = designs
       .map((d, i) => ({ d, i }))

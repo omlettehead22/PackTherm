@@ -183,11 +183,34 @@
      2
     ]
    },
+   "soc_start": {
+    "type": [
+     "number"
+    ],
+    "default": 0.9,
+    "min": 0,
+    "max": 1
+   },
+   "soc_arrive": {
+    "type": [
+     "number"
+    ],
+    "default": 0.1,
+    "min": 0,
+    "max": 1
+   },
    "rest_h": {
     "type": [
      "number"
     ],
     "default": 3.0,
+    "min": 0
+   },
+   "prewarm_min": {
+    "type": [
+     "number"
+    ],
+    "default": 0.0,
     "min": 0
    }
   },
@@ -196,6 +219,7 @@
     "c_rate",
     "direction",
     "pack_kWh",
+    "prewarm_min",
     "rest_h",
     "soc0",
     "soc_max",
@@ -205,18 +229,23 @@
     "cycles",
     "pack_V",
     "pack_kWh",
+    "prewarm_min",
     "rest_h"
    ],
    "roadtrip": [
     "charge_c_rate",
     "pack_V",
     "pack_kWh",
+    "prewarm_min",
     "rest_h",
+    "soc_arrive",
+    "soc_start",
     "speed_kmh"
    ],
    "segments": [
     "name",
     "pack_kWh",
+    "prewarm_min",
     "rest_h",
     "soc0",
     "soc_max",
@@ -406,6 +435,20 @@
     "hex",
     "square"
    ]
+  },
+  "heaters_kW": {
+   "type": [
+    "list"
+   ],
+   "default": [
+    0.0
+   ],
+   "items": {
+    "type": [
+     "number"
+    ],
+    "min": 0
+   }
   }
  },
  "options": {
@@ -489,6 +532,24 @@
     "list"
    ],
    "default": null
+  },
+  "heat_to_C": {
+   "type": [
+    "number"
+   ],
+   "default": 10.0
+  },
+  "cool_from_C": {
+   "type": [
+    "number"
+   ],
+   "default": 30.0
+  },
+  "heater_max_C": {
+   "type": [
+    "number"
+   ],
+   "default": 40.0
   },
   "prices": {
    "type": [

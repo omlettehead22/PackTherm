@@ -26,7 +26,10 @@
    "cycle": "A",
    "days": 3,
    "cycles_per_day": 1,
-   "rest_h": 3.0
+   "rest_h": 3.0,
+   "soc_start": 0.9,
+   "soc_arrive": 0.1,
+   "prewarm_min": 0.0
   },
   "requirements": {
    "T_max_C": null,
@@ -52,7 +55,10 @@
     "RT31-EG"
    ],
    "gaps_mm": [2.0],
-   "packing": "hex"
+   "packing": "hex",
+   "heaters_kW": [
+    0.0
+   ]
   },
   "options": {
    "edge_cells": true,
@@ -66,7 +72,10 @@
    "life_years": 8.0,
    "life_park_C": null,
    "electricity_p_kWh": null,
-   "prices": null
+   "prices": null,
+   "heat_to_C": 10.0,
+   "cool_from_C": 30.0,
+   "heater_max_C": 40.0
   }
  },
  "summary": {

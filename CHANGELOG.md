@@ -1,5 +1,39 @@
 # Changelog
 
+## 0.11.1
+
+The cold. PackTherm could already run a cold study, but nothing could warm the pack, so a cold study could only say a design was bad. Now the pack keeps its heat the way a real one does, and each design can be tried with heaters ([docs/COLD.md](docs/COLD.md)).
+
+- **New: a cold study keeps its heat.** A study is cold when `ambient_C` is below `options.heat_to_C` (10 °C). Then:
+  - **The liquid loop bypasses the radiator** until the coolant passes `options.cool_from_C` (30 °C), as a thermostat valve does. The loop's own coolant gets a heat capacity (1.5 kg in a 60 kWh pack, an assumption).
+  - **The fans of an air design stay off** until the cell passes 30 °C.
+  - **Recovery is reported, not required.**
+  - **Warm studies are unchanged:** all the existing example studies give the same numbers.
+- **New: heaters, as design choices.** `design_space.heaters_kW` lists powers per pack to try (default `[0]`: none).
+  - **Liquid designs:** a coolant heater in the loop, limited to its power and to `options.heater_max_C` (40 °C) at its outlet.
+  - **Air and sealed designs:** film heaters on the cells.
+  - **When they run:** while the cell is below `heat_to_C` during the duty. The inlet and edge cells' heaters follow the outlet cell's.
+  - **Mass:** 0.2 kg/kW for a coolant heater (BatPaC v5.0), 1 kg/kW for film heaters (an assumption).
+  - **Cost:** £15–40 per kW (coolant; the low end is BatPaC's, read from its table approximately) or £10–60 (film; an assumption).
+  - **Electricity:** counts in the running energy and lifetime cost.
+  - A warm study ignores heaters, and says so.
+- **New: pre-warming and a cold morning.**
+  - `duty.prewarm_min` opens a vehicle duty with minutes at rest on the plug, so a heater can warm the pack from the grid first.
+  - `duty.soc_start` and `duty.soc_arrive` shorten the road trip. From 15 % to 10 % it is a few minutes' drive and then the rapid charge: a cold morning.
+- **New: results.**
+  - **Heater and warming:** `heater_kW`, `heater_Wh` and `heater_grid_Wh` per cell, and `heating_kWh` and `heating_grid_kWh` for the pack.
+  - **Warm-up:** `warm_min`, when the cells first reached `heat_to_C`.
+  - **Cold limit:** `T_low_discharging_C`, the coldest any modelled cell got while discharging, and a new fail, `cold`, for discharging below the datasheet's lower limit.
+  - **Parts:** `mass_hw_heater_g` and `cost_heater_gbp`.
+  - **Site:** in a cold study the pick cards give the heater, warm-up, warming energy and how long the charger held back, and the table adds heater, warm-up and warming columns.
+- **New example: a cold morning on the Samsung 30T** (`docs/examples/cold/`). The 30T rather than the M50, because its circuit was fitted to tests down to −23 °C and the M50's cold is unmeasured. At −10 °C:
+  - **No heater:** all 23 designs fail, with 70 % of the charge left undone.
+  - **3 kW:** all pass. The picks are a sealed module with film heaters, using 1.02 kWh of warming, 0.69 kWh of it while charging, and the charger holds back for 6 min.
+  - **PCM:** slows the warm-up, to 9–13 min held back at 3 kW against 6–7.
+  - **A 6 kW coolant heater under a bottom plate:** opens a 4.1–4.3 K spread inside the cells.
+- **Fixed: "0 min" in charger notes.** A charger that held back for under half a minute said "for 0 min"; it now says "for under a minute".
+- **Recorded:** the other example results list the new options at their defaults. Nothing rerun there.
+
 ## 0.11.0
 
 Cost per pack. Every design in a module study now has a cost: its cooling parts priced for the whole pack, and its fans, pumps and chiller's electricity over the years of the life estimate. Each is a low–high range in pounds, because the public prices behind it are thin in places. Every price has its source, or is marked as an assumption ([docs/COST.md](docs/COST.md)).

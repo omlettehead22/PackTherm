@@ -27,7 +27,7 @@ import json
 import math
 import re
 import time
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
@@ -160,15 +160,20 @@ DUTY_KEYS = {
     "cycle": (str, "A", _choice("A", "B", "C")),
     "days": (int, 3, _pos),
     "cycles_per_day": (int, 1, _choice(1, 2)),
+    # v0.11.1, roadtrip: where the drive starts and ends (a short one makes a cold morning: drive, then charge)
+    "soc_start": (NUM, 0.9, _fraction),
+    "soc_arrive": (NUM, 0.1, _fraction),
     # all
     "rest_h": (NUM, 3.0, _nonneg),
+    # v0.11.1: minutes on the plug at rest before the duty, for heaters to warm the pack from the grid
+    "prewarm_min": (NUM, 0.0, _nonneg),
 }
 # pack_kWh is allowed everywhere: it also sizes the pack-level cooling hardware.
 DUTY_USES = {
-    "constant": {"c_rate", "direction", "soc0", "soc_min", "soc_max", "pack_kWh"},
-    "wltc": {"cycles", "pack_kWh", "pack_V"},
-    "roadtrip": {"speed_kmh", "charge_c_rate", "pack_kWh", "pack_V"},
-    "segments": {"steps", "name", "soc0", "soc_min", "soc_max", "pack_kWh"},
+    "constant": {"c_rate", "direction", "soc0", "soc_min", "soc_max", "pack_kWh", "prewarm_min"},
+    "wltc": {"cycles", "pack_kWh", "pack_V", "prewarm_min"},
+    "roadtrip": {"speed_kmh", "charge_c_rate", "soc_start", "soc_arrive", "pack_kWh", "pack_V", "prewarm_min"},
+    "segments": {"steps", "name", "soc0", "soc_min", "soc_max", "pack_kWh", "prewarm_min"},
     "peak_shaving": {"cycle", "days", "soc_min", "soc_max", "pack_kWh"},
     "daily": {"c_rate", "cycles_per_day", "days", "soc_min", "soc_max", "pack_kWh"},
 }
@@ -189,6 +194,8 @@ SPACE_KEYS = {
     "fillers": (list, ["none", "RT31", "RT42", "RT31-EG"], None),
     "gaps_mm": (list, [2.0], None),
     "packing": (str, "hex", _choice("hex", "square")),
+    # v0.11.1: heater powers to try, kW per pack (0: none); only a cold study (ambient below heat_to_C) uses them
+    "heaters_kW": (list, [0.0], None),
 }
 
 
@@ -253,6 +260,7 @@ SPACE_ITEMS = {  # per-item type and check for the lists
     "chiller_C": (NUM, None),
     "fillers": (str, None),  # checked against the PCM library
     "gaps_mm": (NUM, _nonneg),
+    "heaters_kW": (NUM, _nonneg),
 }
 
 OPTION_KEYS = {
@@ -269,6 +277,12 @@ OPTION_KEYS = {
     # v0.11.0: cost per pack (packtherm.cost). Electricity for the running cost, p/kWh: a number or
     # [low, high]; null = 6.5-32.69. prices: any packtherm.cost.Prices field, GBP, a number or [low, high].
     "electricity_p_kWh": ((int, float, list), None, _optional(_price_range)),
+    # v0.11.1: the cold (packtherm.module.Cold). A study colder than heat_to_C keeps its heat and tries the heaters:
+    # they run while the cell is below heat_to_C; the radiator valve opens and the fans start at cool_from_C; a
+    # coolant heater holds its outlet at or below heater_max_C.
+    "heat_to_C": (NUM, 10.0, None),
+    "cool_from_C": (NUM, 30.0, None),
+    "heater_max_C": (NUM, 40.0, None),
     "prices": (dict, None, _optional(_prices)),
 }
 
@@ -303,7 +317,7 @@ SENSITIVITY_KEYS = {
     "factors": (list, None, None),  # null: every input that applies to the design
     "ranges": (dict, {}, None),
 }
-SENSITIVITY_DESIGN_KEYS = ("topology", "flow_g_s", "chiller_C", "filler", "gap_mm")
+SENSITIVITY_DESIGN_KEYS = ("topology", "flow_g_s", "chiller_C", "filler", "gap_mm", "heater_kW")
 
 
 def _type_ok(value, types) -> bool:
@@ -412,6 +426,12 @@ def validate(doc: Any, base_dir: str | Path | None = None) -> dict:
             errors.append(f"{name}: must be a mapping")
             sec = {}
         spec[name] = _check_section(sec, keys, f"{name}.", errors)
+    o = spec.get("options", {})
+    if all(isinstance(o.get(k), (int, float)) for k in ("heat_to_C", "cool_from_C", "heater_max_C")):  # v0.11.1
+        if o["cool_from_C"] <= o["heat_to_C"]:
+            errors.append("options.cool_from_C: must be above heat_to_C")
+        if o["heater_max_C"] <= o["heat_to_C"]:
+            errors.append("options.heater_max_C: must be above heat_to_C")
 
     if "search" in doc:
         sec = doc["search"] if doc["search"] is not None else {}
@@ -456,6 +476,8 @@ def validate(doc: Any, base_dir: str | Path | None = None) -> dict:
                 errors.append(f"duty.{k}: not used by a {duty['type']} duty")
             if duty["type"] == "segments":
                 _check_steps(raw_duty.get("steps"), errors)
+            if duty["type"] == "roadtrip" and duty["soc_arrive"] >= duty["soc_start"]:  # v0.11.1
+                errors.append("duty.soc_arrive: must be below soc_start")
             if duty["type"] == "daily" and not errors:
                 from .storage import daily_steps
 
@@ -596,6 +618,14 @@ def load_study(path: str | Path) -> StudySpec:
 
 
 def _duty(spec: dict, cell):
+    duty = _duty_itself(spec, cell)
+    pre = spec["duty"].get("prewarm_min", 0.0) * 60.0  # v0.11.1
+    if pre > 0:
+        duty = replace(duty, prewarm_s=pre, name=f"{pre / 60:g} min warming on the plug, then {duty.name}")
+    return duty
+
+
+def _duty_itself(spec: dict, cell):
     from .design import DutyCycle
     from .ev import Pack, Vehicle, road_trip_duty, wltc_duty
 
@@ -626,7 +656,14 @@ def _duty(spec: dict, cell):
     if d["type"] == "wltc":
         return wltc_duty(cell, pack, Vehicle(), cycles=d["cycles"], rest_after_s=rest)
     return road_trip_duty(
-        cell, pack, Vehicle(), speed_kmh=d["speed_kmh"], charge_c_rate=d["charge_c_rate"], rest_after_s=rest
+        cell,
+        pack,
+        Vehicle(),
+        speed_kmh=d["speed_kmh"],
+        soc_start=d["soc_start"],
+        soc_arrive=d["soc_arrive"],
+        charge_c_rate=d["charge_c_rate"],
+        rest_after_s=rest,
     )
 
 
@@ -644,12 +681,16 @@ def file_stem(spec: dict) -> str:
         stem = f"{cell}_wltc{d['cycles']}"
     elif d["type"] == "roadtrip":
         stem = f"{cell}_roadtrip_{d['speed_kmh']:g}kmh"
+        if (d.get("soc_start", 0.9), d.get("soc_arrive", 0.1)) != (0.9, 0.1):  # v0.11.1: a shorter drive
+            stem += f"_{100 * d['soc_start']:g}to{100 * d['soc_arrive']:g}"
     elif d["type"] == "peak_shaving":
         stem = f"{cell}_peak_shaving_{d['cycle']}_{d['days']}d"
     elif d["type"] == "daily":
         stem = f"{cell}_daily_{d['c_rate']:g}C_x{d['cycles_per_day']}_{d['days']}d"
     else:  # v0.6.21: a named segments duty is named in the file, so two such studies don't collide
         stem = f"{cell}_{d['name']}" if d.get("name") else f"{cell}_segments"
+    if d.get("prewarm_min", 0.0) > 0:  # v0.11.1
+        stem += f"_prewarm{d['prewarm_min']:g}min"
     a = spec["ambient_C"]  # v0.8.2: "m5C" below freezing, so -5 and 5 degC don't share a name
     stem = f"module_{stem}_{'m' if a < 0 else ''}{abs(a):g}C" + ("_search" if "search" in spec else "")
     stem += "_sensitivity" if "sensitivity" in spec else ""
@@ -699,6 +740,10 @@ class StudySpec:
             fillers=tuple(None if f in ("none", "air") else f for f in sp["fillers"]),
             gaps_mm=tuple(sp["gaps_mm"]),
             packing=sp["packing"],
+            heaters_kW=tuple(float(h) for h in sp["heaters_kW"]),
+            heat_to_C=o["heat_to_C"],
+            cool_from_C=o["cool_from_C"],
+            heater_max_C=o["heater_max_C"],
             cell_to_cell_max_K=r["cell_to_cell_max_K"],
             capacity_min_pct=r["capacity_min_pct"],
             life_years=o["life_years"],
@@ -867,6 +912,7 @@ class StudyRun:
                 "chiller_C": d.inlet_C,
                 "filler": d.filler,
                 "gap_mm": d.gap_mm,
+                **({"heater_kW": d.heater_kW} if d.heater_kW > 0 else {}),  # v0.11.1
             },
             "inputs": [
                 {"name": n, "label": FACTORS[n][0], "unit": FACTORS[n][1], "low": lo, "high": hi}
@@ -968,6 +1014,9 @@ def _check_sensitivity(sec: dict, errors: list[str]) -> dict:
         gap = d.get("gap_mm", 2.0)
         if not _type_ok(gap, (int, float)) or not gap > 0:
             errors.append(f"sensitivity.design.gap_mm: a positive number, got {gap!r}")
+        hk = d.get("heater_kW", 0.0)
+        if not _type_ok(hk, (int, float)) or hk < 0:
+            errors.append(f"sensitivity.design.heater_kW: a number >= 0, got {hk!r}")
     if isinstance(sec.get("factors"), list):
         for i, n in enumerate(sec["factors"]):
             if n not in FACTORS:
@@ -1041,8 +1090,10 @@ duty:
   pack_kWh: 60                  # pack size: sets the EV duties' current and sizes pack hardware
   pack_V: 350
   rest_h: 3                     # rest simulated after the event, for recovery
+  prewarm_min: 0                # minutes warming on the plug before the duty (heaters, in a cold study)
   # constant: c_rate: 1.0, direction: discharge, soc0: null, soc_min: 0, soc_max: 1
   # wltc: cycles: 3
+  # roadtrip: soc_start: 0.9, soc_arrive: 0.1   (a short drive, e.g. 0.3 to 0.1, makes a cold morning)
   # segments: steps: [[600, 1.0], [300, -0.5]]   (seconds, C-rate; negative charges)
 
 requirements:
@@ -1060,6 +1111,7 @@ design_space:
   fillers: [none, RT31, RT42, RT31-EG]  # between the cans
   gaps_mm: [2]                          # ribbons widen to their minimum
   packing: hex                          # or square
+  heaters_kW: [0]                       # heater powers per pack to try in a cold study; 0 = none
 
 options:
   edge_cells: true              # also simulate cells on the module wall
@@ -1074,4 +1126,7 @@ options:
   life_park_C: null             # parked between duties at; null = ambient_C
   electricity_p_kWh: null       # running cost, p/kWh: a number or [low, high]; null = [6.5, 32.69]
   prices: null                  # part price overrides, GBP: e.g. {aluminium_kg: [3, 8]} (docs/COST.md)
+  heat_to_C: 10                 # a study colder than this keeps its heat; heaters warm the cells to it
+  cool_from_C: 30               # cold study: the radiator valve opens and the fans start here
+  heater_max_C: 40              # cold study: the coolant heater's outlet stays at or below this
 """

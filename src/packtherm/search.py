@@ -74,6 +74,8 @@ class Space:
         usable = [c for c in study.chiller_inlets_C if c < T_env]
         self.chiller = (min(usable), max(usable)) if usable else None
         self.ribbon_gap = SideRibbon(tim=study.tim, tube=study.ribbon).min_gap_mm
+        # v0.11.1: the heaters, a choice in a cold study (a warm study ignores them)
+        self.heaters = tuple(dict.fromkeys(float(h) for h in study.heaters_kW)) if study.is_cold else (0.0,)
 
     def variables(self) -> dict:
         from pymoo.core.variable import Binary, Choice, Real
@@ -85,6 +87,8 @@ class Space:
         }
         if self.gaps[1] > self.gaps[0]:
             v["gap"] = Real(bounds=self.gaps)
+        if len(self.heaters) > 1:
+            v["heater"] = Choice(options=list(self.heaters))
         if self.chiller is not None and any(KIND[t] == "liquid" for t in self.topologies):
             v["chilled"] = Binary()
             if self.chiller[1] > self.chiller[0]:
@@ -93,6 +97,10 @@ class Space:
 
     def design(self, x: dict) -> ModuleDesign:
         """A canonical design: values rounded, and parts a topology doesn't use dropped."""
+        heater = float(x["heater"]) if "heater" in x else self.heaters[0]
+        return replace(self._design(x), heater_kW=heater)
+
+    def _design(self, x: dict) -> ModuleDesign:
         topo = str(x["topology"])
         filler = None if str(x["filler"]) == "none" else str(x["filler"])
         gap = round(float(x["gap"]), 1) if "gap" in x else self.gaps[0]

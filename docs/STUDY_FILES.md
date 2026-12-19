@@ -153,6 +153,7 @@ A derived circuit is not measured. For the LG M50 a derivation like this gave ab
 |---|---|---|---|
 | `type` | all | required | `constant`, `wltc`, `roadtrip`, `segments`, or for stationary storage (v0.8.1) `peak_shaving` or `daily` |
 | `rest_h` | all | 3 | Rest simulated after the event, for recovery |
+| `prewarm_min` | constant, wltc, roadtrip, segments | 0 | Minutes on the plug, at rest, before the duty, for heaters to warm the pack from the grid in a cold study (from v0.11.1) |
 | `pack_kWh` | all | 60 | Pack size: sets the EV duties' current, and sizes pack-level cooling hardware |
 | `c_rate` | constant | 1.0 | Current, in C (> 0) |
 | `direction` | constant | `discharge` | `discharge` or `charge` |
@@ -161,6 +162,7 @@ A derived circuit is not measured. For the LG M50 a derivation like this gave ab
 | `cycles` | wltc | 3 | WLTC Class 3b cycles back to back |
 | `speed_kmh` | roadtrip | 130 | Motorway speed, driven from 90 % to 10 %, then a rapid charge to 80 % |
 | `charge_c_rate` | roadtrip | null | Rapid-charge rate; null: the cell's maximum charge rate |
+| `soc_start`, `soc_arrive` | roadtrip | 0.9, 0.1 | Where the drive starts and ends (`soc_arrive` < `soc_start`); a short drive, such as 0.15 to 0.1, makes a cold morning: a cold soak, a few minutes' drive, then the rapid charge (from v0.11.1) |
 | `pack_V` | wltc, roadtrip | 350 | Pack voltage, for the series count |
 | `steps` | segments | required | `[[duration_s, c_rate], ...]`; positive discharges, negative charges, 0 rests |
 | `name` | segments | `custom segments` | Label for the duty |
@@ -194,6 +196,7 @@ Every combination is simulated (ribbons and fin plates widen to their minimum ga
 | `fillers` | `[none, RT31, RT42, RT31-EG]` | `none`, a grade from the PCM library (`-EG`: with expanded graphite), or `FOAM` (a compression pad, v0.7.1) |
 | `gaps_mm` | `[2]` | Gap between cans or flat cells, ≥ 0 |
 | `packing` | `hex` | `hex` or `square` (cans only) |
+| `heaters_kW` | `[0]` | Heater powers to try, kW per pack, ≥ 0 (0: none). Only a cold study tries them ([COLD.md](COLD.md), from v0.11.1) |
 
 ## `options`
 
@@ -207,6 +210,9 @@ Every combination is simulated (ribbons and fin plates widen to their minimum ga
 | `liquid_loop_kg`, `air_system_kg`, `chiller_kg` | 3, 4, 4 | Pack-level hardware mass |
 | `life_years` | 8 | Battery life estimate: capacity left after this many years of the duty once a day (from v0.6.13); 0: no estimate |
 | `life_park_C` | null | Where the cell waits between duties; null: `ambient_C` |
+| `heat_to_C` | 10 | A study colder than this is a cold study: the pack keeps its heat, and heaters warm the cells to it ([COLD.md](COLD.md), from v0.11.1) |
+| `cool_from_C` | 30 | Cold study: the liquid loop's radiator valve opens, and the fans start, above this (above `heat_to_C`) |
+| `heater_max_C` | 40 | Cold study: a coolant heater's outlet stays at or below this (above `heat_to_C`) |
 | `electricity_p_kWh` | null | Electricity price for the running cost, pence per kWh: a number or `[low, high]`; null or `[]`: `[6.5, 32.69]`, an overnight EV tariff to the Ofgem cap (from v0.11.0) |
 | `prices` | null | Part price overrides in pounds, by the names in [COST.md](COST.md): a number, or `[low, high]`; e.g. `{aluminium_kg: [3, 8], chiller_pack: 60}` (from v0.11.0) |
 
@@ -303,7 +309,9 @@ It uses Morris screening (SALib): each input moves across its range one level at
 
 `packtherm run` draws them as `<stem>_picks.png`, and the site shows them under the picks.
 
-Each design's `fail_reason` lists what it fails, joined by ` · `: `hot` (peak over the limit), `uneven` (in-cell spread over the limit), `slow` (not ready again in time), `spread` (cell-to-cell over the limit), `ages` (less capacity left than `capacity_min_pct`), `not charged` (the charge map left over 1 % of the charge undone, v0.7.4) and `short`, when the cell reached its voltage cut-off and delivered less than 80% of the discharge the duty asks for. A run like that understates the heat, so it fails whatever the cooling, and `rating_warning` says how much was delivered. `rating_warning` also holds datasheet-rating breaches, which are warnings only.
+In a cold study (v0.11.1) recovery is reported but not required: a pack that stays warm is the point.
+
+Each design's `fail_reason` lists what it fails, joined by ` · `: `hot` (peak over the limit), `uneven` (in-cell spread over the limit), `slow` (not ready again in time), `spread` (cell-to-cell over the limit), `ages` (less capacity left than `capacity_min_pct`), `not charged` (the charge map left over 1 % of the charge undone, v0.7.4), `cold` (a cell discharged below its datasheet's lower limit, v0.11.1) and `short`, when the cell reached its voltage cut-off and delivered less than 80% of the discharge the duty asks for. A run like that understates the heat, so it fails whatever the cooling, and `rating_warning` says how much was delivered. `rating_warning` also holds datasheet-rating breaches, which are warnings only.
 
 **The least flow (v0.7.5).** After the picks are re-checked at worst-case resistance, each pick cooled by a flow (air or coolant) is run again at lower flows, bisecting in log flow from a tenth of its own, to find the least flow per cell at which it still passes every limit at worst-case resistance (within about 4 %: seven runs per pick, the picks side by side). Three columns, on the picks' rows only: `flow_min_g_s_per_cell`, and at that flow `aux_min_pct` (fan, pump and chiller energy) and `T_peak_min_flow_C` (the peak at worst case). It sizes a pump or fan; it doesn't change the picks, and the least flow is not always the least energy (a slower flow can keep the pump or chiller on for longer). Searches find it too; the single-cell advisor (`packtherm design`) doesn't. In Python, `run_module_study(..., least_flow=False)` skips it.
 

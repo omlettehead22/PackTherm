@@ -78,6 +78,8 @@ export const BRIEFS = {
     line: "Three suggestions from the designs that pass: the lightest, the cheapest to run, and a balance of the two.",
     more: [
       "All three come from the trade-off front. The balanced pick is the front design closest to ideal (lightest and cheapest to run at once), with mass and energy each scaled across the front. Each pick is re-run with a worn cell's higher resistance; one that fails then is flagged.",
+
+      "In a cold study (results from 0.11.1) each card also gives the design's heater, when the cells were warm, the energy spent warming them (and how much of it came from the grid, before the duty or while charging), and how long the charger held back. A heater's energy counts in the running energy, so it is only picked where a design needs it to pass.",
     ],
   },
   chart: {
@@ -92,6 +94,7 @@ export const BRIEFS = {
     more: [
       "Peak is the hottest any cell gets; in-cell spread is the largest difference inside a cell; cell to cell, between the hottest and coolest cells at the same moment; ready again, the time to recover. A design that fails says which limit it missed.",
       "Parts is the cost of the cooling parts for the whole pack, as a low–high range in pounds: aluminium, coolant, interface, the filler and the pump, fan or chiller. With running adds the electricity for the fans, pumps and chiller over the years of the life estimate, the duty once a day. Neither counts the cells, housing, labour or heaters. Each price, its source and which ones are assumptions are in the docs (COST.md); the ranges are wide where the public prices are thin.",
+      "A cold study (results from 0.11.1) adds the heater, when the cells were first warm (minutes from the start), and the energy spent warming them, for the pack. The pack keeps its heat in the cold: the liquid loop bypasses the radiator and the fans stay off until the cells or coolant pass 30 °C. Recovery is reported, not required. See the docs (COLD.md).",
     ],
   },
   pcm_results: {

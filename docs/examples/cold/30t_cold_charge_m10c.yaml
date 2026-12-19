@@ -1,0 +1,15 @@
+# Samsung 30T pack on a cold morning (v0.11.1): soaked overnight at -10 degC, a few minutes' motorway
+# drive (15 % to 10 %), then a rapid charge to 80 %. Without a heater the cells stay below 0 degC,
+# where the 30T must not be charged; each design is tried with no heater, 3 kW and 6 kW (docs/COLD.md).
+# The 30T, not the M50, because its circuit was fitted to tests down to -23 degC.
+packtherm_study: 1
+name: 30T cold morning, -10 degC
+cell: 30T
+ambient_C: -10
+duty:
+  type: roadtrip
+  speed_kmh: 130
+  soc_start: 0.15
+  soc_arrive: 0.1
+design_space:
+  heaters_kW: [0, 3, 6]
