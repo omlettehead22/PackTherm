@@ -87,9 +87,9 @@ try {
   await page.screenshot({ path: join(outDir, "results.png"), fullPage: true });
 
   // v0.11.2: the cold presets open, and a small cold study runs
+  await page.getByRole("button", { name: "New study" }).click(); // from the road trip's results to the form
   for (const [label, n] of [["Cold morning: heater or not?", 69], ["Cold commute: does a heater pay?", 46]]) {
-    await page.getByRole("button", { name: "New study" }).click();
-    await page.getByRole("button", { name: label }).click();
+    await page.getByRole("button", { name: label }).click(); // the presets sit on the form itself
     await page.getByText(new RegExp(`${n} designs in fast mode`)).waitFor({ timeout: 120_000 });
     say(`Preset "${label}" opens: ${n} designs`);
   }
