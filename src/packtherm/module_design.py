@@ -59,6 +59,7 @@ from .design import (
 )
 from .electrothermal import (
     CHARGE_LEFT_MAX,
+    LOW_T_SLACK_K,
     MIN_DELIVERED,
     charge_map_notes,
     charge_map_summary,
@@ -67,13 +68,14 @@ from .electrothermal import (
     delivered_share,
     shortfall_warning,
 )
-from .hardware import PackHardware, hardware_mass_per_cell
+from .hardware import PackHardware, hardware_mass_per_cell, heater_kind
 from .materials import get_pcm, melt_midpoint_C
 from .module import (
     RESOLUTIONS,
     AirFlow,
     BottomPlate,
     Chiller,
+    Cold,
     Coolant,
     FinPlates,
     Interface,
@@ -103,6 +105,7 @@ class ModuleDesign:
     inlet_C: float | None = None  # coolant inlet; None = ambient
     filler: str | None = None
     gap_mm: float = 2.0
+    heater_kW: float = 0.0  # v0.11.1: per pack; in the coolant (liquid) or film on the cells (air, sealed)
 
     @property
     def chilled(self) -> bool:
@@ -115,6 +118,7 @@ class ModuleDesign:
         else:
             s = f"{self.topology} {self.flow_g_s:g} g/s"
             s += f", chiller {self.inlet_C:g} °C" if self.chilled else ""
+        s += f", {self.heater_kW:g} kW heater" if self.heater_kW > 0 else ""
         return s + (f", {self.gap_mm:g} mm gap" if show_gap else "")
 
     def filler_label(self) -> str:
@@ -158,6 +162,13 @@ class ModuleStudy:
     life_park_C: float | None = None
     capacity_min_pct: float | None = None  # a design keeping less fails ("ages"); None: report only
     prices: Prices = field(default_factory=Prices)  # v0.11.0: cost per pack (packtherm.cost)
+    # v0.11.1: the cold. A study colder than heat_to_C keeps its heat (packtherm.module.Cold) and tries each design
+    # with each heater power (kW per pack; 0: none). Heaters run while the cell is below heat_to_C, during the
+    # duty; cool_from_C opens the radiator valve and starts the fans. A warmer study ignores heaters.
+    heaters_kW: tuple[float, ...] = (0.0,)
+    heat_to_C: float = 10.0
+    cool_from_C: float = 30.0
+    heater_max_C: float = 40.0
     mode: str = "normal"  # numerical resolution: "normal" or "fast" (RESOLUTIONS)
     dt: float | None = None  # thermal step [s]; None = the mode's
     fins: FinPlates = field(default_factory=FinPlates)  # v0.7.1: its fin_mm and k_fin (coolant, plate set per design)
@@ -189,7 +200,36 @@ class ModuleStudy:
     def R0_worst(self) -> float:
         return max(self.cell.R0_range[1], self.cell.R0_25C) * (1.0 + self.resistance_margin)
 
+    @property
+    def is_cold(self) -> bool:
+        """A cold study (v0.11.1): ambient below the warm-to temperature."""
+        return self.requirements.T_env_C < self.heat_to_C
+
+    def cold_for(self, d: ModuleDesign, cell: Cell | None = None) -> Cold | None:
+        """The cold settings of one design's runs (v0.11.1); None in a warm study."""
+        if not self.is_cold:
+            return None
+        cell = cell or self.cell
+        n = self.pack.cells(cell)
+        module = self.module(d)
+        return Cold(
+            heater_W=d.heater_kW * 1e3 / n,
+            heater_kind=heater_kind(module),
+            heat_to_C=self.heat_to_C,
+            until_s=self.duty.event_duration(),
+            cool_from_C=self.cool_from_C,
+            heater_max_C=self.heater_max_C,
+            loop_coolant_kg=self.pack.loop_coolant_kg / n,
+        )
+
     def designs(self) -> list[ModuleDesign]:
+        base = self._designs()
+        heaters = tuple(dict.fromkeys(self.heaters_kW)) if self.is_cold else (0.0,)
+        if heaters == (0.0,):
+            return base
+        return [replace(d, heater_kW=float(h)) for d in base for h in heaters]
+
+    def _designs(self) -> list[ModuleDesign]:
         out: list[ModuleDesign] = []
         inlets = [None] + [c for c in self.chiller_inlets_C if c < self.requirements.T_env_C]
         ribbon_gap = SideRibbon(tim=self.tim, tube=self.ribbon).min_gap_mm
@@ -451,7 +491,10 @@ def evaluate_module_design(
         "charger": True,  # v0.7.4: the charge map
         "regen": duty.regen,
     }
-    r = simulate_module(cell, module, duty.profile(cell), duration, req.T_env_C, position="outlet", **kw)
+    cold = study.cold_for(d, cell)
+    r = simulate_module(cell, module, duty.profile(cell), duration, req.T_env_C, position="outlet", cold=cold, **kw)
+    # v0.11.1: the other cells' heaters follow this one's (one controller switches them all)
+    cold_others = replace(cold, schedule=r.cold.schedule) if cold is not None else None
     res = r.res
     a = r.load.arrays()
     dt = np.diff(res.t)
@@ -469,15 +512,33 @@ def evaluate_module_design(
     t_ready = t_stop + recovery_min * 60.0 if recovered else float(res.t[-1])
 
     radiator_fan_Wh = r.radiator_fan_energy_Wh(until_s=t_ready)
-    fan_pump_Wh = r.pump_W_per_cell * t_ready / 3600.0 + radiator_fan_Wh
+    # v0.11.1: in a cold study the fans run only while the cell is warm
+    fan_s = r.cold.fan_time_s(until_s=t_ready) if (cold is not None and isinstance(module.cooling, AirFlow)) else t_ready
+    fan_pump_Wh = r.pump_W_per_cell * fan_s / 3600.0 + radiator_fan_Wh
     chiller_Wh = r.chiller_energy_Wh(study.chiller, until_s=t_ready)
-    aux_Wh = fan_pump_Wh + chiller_Wh
+    heater_Wh = heater_grid_Wh = 0.0
+    warm_min = np.nan
+    if cold is not None:
+        prof = duty.profile(cell)
+        prewarm = duty.prewarm_s
 
-    hw = hardware_mass_per_cell(cell, module, study.pack, chilled=d.chilled)
+        def plugged(t, prof=prof, prewarm=prewarm):  # warming on the plug: before the duty, or while charging
+            return t < prewarm or (not duty.regen and float(prof(t)) < 0.0)
+
+        heater_Wh = r.cold.energy_Wh(until_s=t_ready)
+        heater_grid_Wh = r.cold.energy_Wh(until_s=t_ready, mask=plugged)
+        T_mean = 0.5 * (res.T_max + res.T_min) - KELVIN
+        warm = np.flatnonzero(T_mean >= study.heat_to_C)
+        warm_min = float(res.t[warm[0]] / 60.0) if warm.size else np.nan
+    aux_Wh = fan_pump_Wh + chiller_Wh + heater_Wh
+
+    hw = hardware_mass_per_cell(cell, module, study.pack, chilled=d.chilled, heater_kW=d.heater_kW)
     m_hw = hw["total"]
     m_fill = module_mass_per_cell_kg(cell, module)
     m_over = m_hw + m_fill
-    cost = pack_cost(cell, hw, m_fill, d.filler, KIND[d.topology], d.chilled, study.pack, study.prices)
+    cost = pack_cost(
+        cell, hw, m_fill, d.filler, KIND[d.topology], d.chilled, study.pack, study.prices, heater_kW=d.heater_kW
+    )
     run_kWh, run_gbp = running_cost(
         aux_Wh, study.pack.cells(cell), float(res.t[-1] - res.t[0]), study.life_years, study.prices
     )
@@ -488,16 +549,16 @@ def evaluate_module_design(
     T_interior = r.T_peak_C
     dT = r.dT_cell_max
     sim = lambda pos, edge: simulate_module(
-        cell, module, duty.profile(cell), event, req.T_env_C, position=pos, edge=edge, **kw
+        cell, module, duty.profile(cell), event, req.T_env_C, position=pos, edge=edge, cold=cold_others, **kw
     )
     flows = d.topology != "none"  # without a coolant, inlet and outlet cells are the same
-    hot, cold = [r], []  # simulations of the hottest and coolest candidate cells
+    hot, cold_runs = [r], []  # simulations of the hottest and coolest candidate cells
     T_peak_inlet = np.nan
     ri = re = rei = None  # the inlet and edge cells' runs, kept for the trace (v0.10.1)
     if inlet:
         ri = sim("inlet", False) if flows else r
         T_peak_inlet = ri.T_peak_C
-        cold.append(ri)
+        cold_runs.append(ri)
     T_edge_out = T_edge_in = np.nan
     if study.edge_cells:
         re = sim("outlet", True)
@@ -506,13 +567,14 @@ def evaluate_module_design(
         if inlet:
             rei = sim("inlet", True) if flows else re
             T_edge_in = rei.T_peak_C
-            cold.append(rei)
+            cold_runs.append(rei)
     T_peak = float(np.nanmax([T_interior, T_edge_out]))
-    c2c = cell_to_cell_spread(hot, cold) if inlet else np.nan
+    c2c = cell_to_cell_spread(hot, cold_runs) if inlet else np.nan
     c2c_lim = study.cell_to_cell_max_K
     c2c_ok = c2c_lim is None or not np.isfinite(c2c) or c2c <= c2c_lim
 
-    if duty.repeat or req.recovery_max_min == math.inf:
+    if duty.repeat or req.recovery_max_min == math.inf or study.is_cold:
+        # v0.11.1: in the cold, a pack that stays warm is the point, so recovery is reported, not required
         rec_ok = True
     elif req.recovery_max_min is None:
         rec_ok = recovered
@@ -527,6 +589,9 @@ def evaluate_module_design(
         T_cell = 0.5 * (res.T_max + res.T_min) - KELVIN  # the cell's mean, roughly
         life = capacity_after(cell, res.t, np.interp(res.t, a["t"], a["soc"]), T_cell, park, years=study.life_years)
     charged = charge_map_summary(cell, r.load)
+    # v0.11.1: the coldest any modelled cell got while discharging, against its datasheet's lower limit
+    T_low_dis = min(_coldest_discharging(x) for x in {id(x): x for x in [r, *hot, *cold_runs]}.values())
+    too_cold = cell.T_min_discharge_C is not None and T_low_dis < cell.T_min_discharge_C - LOW_T_SLACK_K
     cap_min = study.capacity_min_pct
     life_ok = cap_min is None or life is None or life.capacity_pct >= cap_min
     fails = (
@@ -537,6 +602,7 @@ def evaluate_module_design(
         ("short", share < MIN_DELIVERED),
         ("ages", not life_ok),
         ("not charged", charged["charge_left_pct"] > 100.0 * CHARGE_LEFT_MAX),  # v0.7.4
+        ("cold", too_cold),  # v0.11.1: discharged below the datasheet's lower limit
     )
     # Current ratings, and the lower temperature limits (v0.6.7); the upper ones are the peak criterion.
     rating = [w for w in check_limits(cell, r.load, res) if "rating" in w or "below the" in w]
@@ -589,6 +655,13 @@ def evaluate_module_design(
         "fan_pump_Wh": fan_pump_Wh,
         "radiator_fan_Wh": radiator_fan_Wh,
         "chiller_Wh": chiller_Wh,
+        "heater_kW": d.heater_kW,  # v0.11.1
+        "heater_Wh": heater_Wh,
+        "heater_grid_Wh": heater_grid_Wh,
+        "heating_kWh": heater_Wh * study.pack.cells(cell) / 1e3,
+        "heating_grid_kWh": heater_grid_Wh * study.pack.cells(cell) / 1e3,
+        "warm_min": warm_min,
+        "T_low_discharging_C": T_low_dis,
         "aux_energy_Wh": aux_Wh,
         "aux_energy_pct": 100.0 * aux_Wh / throughput_Wh if throughput_Wh > 0 else np.nan,
         "mass_filler_g": 1e3 * m_fill,
@@ -597,6 +670,7 @@ def evaluate_module_design(
         "mass_hw_coolant_g": 1e3 * hw["coolant"],
         "mass_hw_interface_g": 1e3 * hw["interface"],
         "mass_hw_pack_share_g": 1e3 * hw["pack_share"],
+        "mass_hw_heater_g": 1e3 * hw["heater"],
         "mass_overhead_g": 1e3 * m_over,
         "mass_overhead_pct": 100.0 * m_over / cell.mass,
         "volume_overhead_pct": vol_over_pct,
@@ -618,11 +692,22 @@ def evaluate_module_design(
         "feasible": not any(bad for _, bad in fails),
         # hot = peak over limit, uneven = in-cell spread over limit,
         # slow = not ready in time, spread = inlet-to-outlet over limit,
-        # short = the cell could not deliver the duty's current (voltage cut-off)
+        # short = the cell could not deliver the duty's current (voltage cut-off),
+        # cold = discharged below the datasheet's lower limit (v0.11.1)
         "fail_reason": " · ".join(r_ for r_, bad in fails if bad),
         "rating_warning": "; ".join(rating),
         **({"trace": design_trace(study, d, r, ri, re, rei, event_s=event)} if trace else {}),
     }
+
+
+def _coldest_discharging(run) -> float:
+    """The coldest the cell got while discharging [degC] (v0.11.1); inf if it never discharged."""
+    a = run.load.arrays()
+    on = np.asarray(a["current_A"]) > 0
+    if not on.any():
+        return math.inf
+    T_low = np.interp(np.asarray(a["t"])[on], run.res.t, run.res.T_min)
+    return float(T_low.min() - KELVIN)
 
 
 def _eval_args(args):
@@ -691,6 +776,26 @@ class ModuleStudyResult(StudyResult):
             out.append(
                 f"NOTE: liquid pump power covers the whole loop ({liquid.pump_mW_per_cell.max():.1f} mW/cell at most) "
                 "and the radiator fan is charged at 3 % of the heat it rejects; chiller idle losses are not included."
+            )
+        st = self.study
+        if st.is_cold:  # v0.11.1
+            heaters = sorted({h for h in st.heaters_kW if h > 0})
+            heat = (
+                f"Heaters ({', '.join(f'{h:g}' for h in heaters)} kW per pack) warm the cells to {st.heat_to_C:g} degC "
+                "during the duty: in the coolant for liquid designs, film on the cells otherwise. "
+                if heaters
+                else "No heaters were tried (design_space.heaters_kW). "
+            )
+            pre = f"The duty opens with {st.duty.prewarm_s / 60:g} min on the plug. " if st.duty.prewarm_s > 0 else ""
+            out.append(
+                f"NOTE: a cold study (ambient below {st.heat_to_C:g} degC): the pack keeps its heat, the liquid loop "
+                f"bypassing the radiator and the fans off until {st.cool_from_C:g} degC. {heat}{pre}Recovery is "
+                "reported, not required."
+            )
+        elif any(h > 0 for h in st.heaters_kW):
+            out.append(
+                f"NOTE: heaters are tried only in a cold study (ambient below heat_to_C, {st.heat_to_C:g} degC); "
+                "this one ignores them."
             )
         if self.search is not None:
             from .search import search_note

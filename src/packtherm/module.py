@@ -632,6 +632,7 @@ class ModuleResult:
     T_top: np.ndarray  # K, estimated hottest point (top of cell for bottom cooling)
     dT_axial: np.ndarray  # K, estimated top-to-bottom difference inside the roll
     edge: bool = False  # cell on the module wall
+    cold: ColdState | None = None  # v0.11.1: the heater and fans in a cold study
 
     @property
     def T_peak_C(self) -> float:
@@ -764,6 +765,201 @@ def _coolant_temperature(T_in, coolant, position: str, holdup_kg: float = 0.0):
     return T
 
 
+# ---------------------------------------------------------------------------
+# v0.11.1: the cold. In a study colder than the warm-to temperature the pack keeps its heat: the liquid loop
+# bypasses the radiator until the coolant passes ``cool_from_C`` (a thermostat valve) and the fans stay off until
+# the cell does, instead of chilling a cold pack with the ambient. A heater, if the design has one, runs while the
+# cell is below ``heat_to_C`` during the duty: a coolant heater in the loop (liquid designs, limited to its power
+# and to ``heater_max_C`` at its outlet) or film heaters on the cells (air and sealed designs, their heat spread
+# through the cell). ASSUMPTIONS, all overridable: 2 K of hysteresis; the valve and the fans at 30 degC; the
+# coolant heater's outlet at most 40 degC; the loop's coolant outside the modules (1.5 kg in a 60 kWh pack,
+# PackHardware.loop_coolant_kg) shared out per cell; heaters turn all their electricity into heat.
+# ---------------------------------------------------------------------------
+
+HEAT_BAND_K = 2.0
+
+
+@dataclass(frozen=True)
+class Cold:
+    """How a pack keeps warm in a cold study (v0.11.1); per cell, as everything here."""
+
+    heater_W: float = 0.0  # per cell; 0: no heater
+    heater_kind: str = "coolant"  # "coolant" (liquid designs) or "film" (air and sealed)
+    heat_to_C: float = 10.0
+    until_s: float = math.inf  # heaters run only during the duty
+    cool_from_C: float = 30.0
+    heater_max_C: float = 40.0
+    loop_coolant_kg: float = 0.0  # per cell, in the loop outside the modules
+    # (t, on) of another cell's heater to follow: in a pack one controller switches every heater, so the inlet
+    # and edge cells' runs replay the outlet cell's. None: decide from this cell's temperature.
+    schedule: tuple[tuple[float, ...], tuple[bool, ...]] | None = None
+
+    def __post_init__(self) -> None:
+        if self.heater_kind not in ("coolant", "film"):
+            raise ValueError("heater_kind must be 'coolant' or 'film'")
+        if self.heater_W < 0 or self.loop_coolant_kg < 0:
+            raise ValueError("heater power and loop coolant must be >= 0")
+
+
+class ColdState:
+    """One run's controller and record (v0.11.1): the heater and fans by step."""
+
+    def __init__(self, cold: Cold):
+        self.cold = cold
+        self.T_cell: float | None = None  # K, the cell's mean, as the load last saw it
+        self._heat = False
+        self._fan = False
+        self.t: list[float] = []  # each step's start
+        self.on: list[bool] = []  # the heater asked to run
+        self.P_W: list[float] = []  # heat the heater delivered
+        self.fan: list[bool] = []  # air designs: the fans ran
+        if cold.schedule is not None:
+            self._sched_t = np.asarray(cold.schedule[0], float)
+            self._sched_on = np.asarray(cold.schedule[1], bool)
+
+    def heater_on(self, t: float) -> bool:
+        c = self.cold
+        if c.heater_W <= 0 or t >= c.until_s:
+            on = False
+        elif c.schedule is not None:
+            k = int(np.searchsorted(self._sched_t, t, side="right")) - 1
+            on = bool(self._sched_on[k]) if k >= 0 else False
+        elif self.T_cell is None:
+            on = False
+        else:
+            T_C = self.T_cell - KELVIN
+            self._heat = T_C < c.heat_to_C if self._heat else T_C < c.heat_to_C - HEAT_BAND_K
+            on = self._heat
+        return on
+
+    def fan_on(self) -> bool:
+        if self.T_cell is None:
+            return False
+        T_C = self.T_cell - KELVIN
+        c = self.cold.cool_from_C
+        self._fan = T_C > c - HEAT_BAND_K if self._fan else T_C >= c
+        return self._fan
+
+    def record(self, t: float, on: bool, P_W: float, fan: bool = False) -> None:
+        self.t.append(float(t))
+        self.on.append(bool(on))
+        self.P_W.append(float(P_W))
+        self.fan.append(bool(fan))
+
+    @property
+    def schedule(self) -> tuple[tuple[float, ...], tuple[bool, ...]]:
+        """This run's heater, for the other cells to follow."""
+        return tuple(self.t), tuple(self.on)
+
+    def energy_Wh(self, until_s: float | None = None, mask=None) -> float:
+        """Heat delivered [Wh per cell], up to ``until_s``; ``mask(t)`` picks the steps to count."""
+        if not self.t:
+            return 0.0
+        t = np.asarray(self.t)
+        dt = np.diff(t, append=t[-1] + (t[-1] - t[-2] if t.size > 1 else 0.0))
+        keep = np.ones(t.size, bool) if until_s is None else t < until_s
+        if mask is not None:
+            keep &= np.asarray([bool(mask(x)) for x in t])
+        return float(np.sum(np.asarray(self.P_W) * dt * keep)) / 3600.0
+
+    def fan_time_s(self, until_s: float | None = None) -> float:
+        if not self.t:
+            return 0.0
+        t = np.asarray(self.t)
+        dt = np.diff(t, append=t[-1] + (t[-1] - t[-2] if t.size > 1 else 0.0))
+        keep = np.ones(t.size, bool) if until_s is None else t < until_s
+        return float(np.sum(dt * keep * np.asarray(self.fan)))
+
+
+class ColdLoad:
+    """The cell's electrical load, telling the cold controller the cell's temperature each step, and adding a film
+    heater's heat (spread through the cell, as its own heat is) (v0.11.1)."""
+
+    def __init__(self, load, state: ColdState, air: bool):
+        self._load, self._state, self._air = load, state, air
+
+    def power(self, t: float, dt: float, T_cell: float) -> float:
+        st = self._state
+        st.T_cell = T_cell
+        q = self._load.power(t, dt, T_cell)
+        if st.cold.heater_kind == "film":
+            on = st.heater_on(t)
+            P = st.cold.heater_W if on else 0.0
+            st.record(t, on, P, st.fan_on() if self._air else False)
+            return q + P
+        if self._air:  # air design without a film heater (no heater)
+            st.record(t, False, 0.0, st.fan_on())
+        return q
+
+    def __getattr__(self, name):
+        return getattr(self._load, name)
+
+
+def _gated_air(inner, state: ColdState):
+    """Air with the fans stopped while the cell is cool (v0.11.1): no heat moves through the gap then."""
+
+    def T(t: float, T_nodes: np.ndarray, G: np.ndarray) -> float:
+        if state.fan and state.fan[-1]:
+            return inner(t, T_nodes, G)
+        gs = float(G.sum())
+        return float(np.dot(G, T_nodes) / gs) if gs > 0 else float(T_nodes[-1])
+
+    return T
+
+
+def _cold_loop_temperature(coolant, position: str, holdup_kg: float, state: ColdState, T_amb: float):
+    """Coolant at this cell in a cold study (v0.11.1): the loop's coolant (inlet) is a node of its own with the
+    loop's heat capacity, warmed by the coolant heater and by heat coming back from the cells, and the radiator
+    only takes heat once the coolant passes ``cool_from_C``.
+
+        M_loop cp dT_in/dt = P_heater - Q_cell
+
+    with Q_cell the heat this cell takes from the coolant (every cell of the path taking the same), solved
+    implicitly with the cell's channel balance of ``_coolant_temperature``.
+    """
+    frac = {"outlet": 1.0, "inlet": 0.0, "mean": 0.5}[position]
+    c = state.cold
+    cp = coolant.cp
+    T_open, T_max = c.cool_from_C + KELVIN, c.heater_max_C + KELVIN
+    st = {"t": None, "Tc": None, "Tin": T_amb}
+
+    def T(t: float, T_nodes: np.ndarray, G: np.ndarray) -> float:
+        dt = t - st["t"] if st["t"] is not None else 0.0
+        gs, gt = float(G.sum()), float(np.dot(G, T_nodes))
+        if frac == 0.0:
+            alpha, beta = 1.0, 0.0
+        else:
+            flow = coolant.mdot * cp / frac
+            b = holdup_kg * cp / dt if (holdup_kg > 0 and dt > 0) else 0.0
+            Tc_old = st["Tc"] if st["Tc"] is not None else st["Tin"]
+            den = b + flow + gs
+            alpha, beta = flow / den, (b * Tc_old + gt) / den
+        on = state.heater_on(t) if c.heater_kind == "coolant" else False
+        P = c.heater_W if on else 0.0
+        Tin_old = st["Tin"]
+        if dt > 0:
+            m = c.loop_coolant_kg * cp / dt
+            k = gs * alpha  # Q_cell = k T_in + gs beta - gt
+            if m + k > 0:
+                Tin = (m * Tin_old + P - gs * beta + gt) / (m + k)
+                if P > 0 and Tin > T_max:  # the heater holds its outlet at T_max
+                    Tin = T_max
+                    P = min(max((m + k) * T_max - m * Tin_old + gs * beta - gt, 0.0), c.heater_W)
+                if P == 0.0 and Tin > max(T_open, T_amb):  # the radiator valve opens
+                    Tin = max(T_open, T_amb)
+            else:
+                Tin = Tin_old
+        else:
+            Tin, P = Tin_old, 0.0
+        Tc = alpha * Tin + beta
+        if c.heater_kind == "coolant":
+            state.record(t, on, P)
+        st["t"], st["Tc"], st["Tin"] = t, Tc, Tin
+        return Tc
+
+    return T
+
+
 def simulate_module(
     cell: Cell,
     module: Module,
@@ -785,6 +981,7 @@ def simulate_module(
     exact_volumes: bool = True,
     charger: bool = False,
     regen: bool = False,
+    cold: Cold | None = None,
 ) -> ModuleResult:
     """Simulate one cell of the module (the coolant-outlet cell by default).
 
@@ -799,6 +996,7 @@ def simulate_module(
     contact spread evenly round the can). ``dr_mm`` is the radial spacing;
     ``electrical_dt`` caps the cell model's step inside a longer thermal step;
     ``exact_volumes`` gives each region its exact volume on a coarse mesh.
+    ``cold`` (v0.11.1): run as a cold study, with this design's heater (see ``Cold``).
     """
     if cell.is_flat and isinstance(module.cooling, SideRibbon):
         raise ValueError(f"{cell.name} is a flat cell: a side ribbon is for cans (use fins between flat cells)")
@@ -809,6 +1007,9 @@ def simulate_module(
     cooling = module.cooling
     sinks: list[Sink] = []
     h_outer = 0.0
+    cold_state = ColdState(cold) if cold is not None else None
+    if cold is not None and isinstance(cooling, AirFlow) and not cooling.track_rise:
+        raise ValueError("a cold study needs air that tracks its rise (track_rise=True)")
     if isinstance(cooling, AirFlow):
         h_air = flat_air_flow(cell, cooling, T_ambient_C).h_wall if cell.is_flat else cooling.h
         if cooling.track_rise:
@@ -822,13 +1023,17 @@ def simulate_module(
                 G[-1] = area / (grid.dr / (2.0 * k_out) + 1.0 / h)
                 return G
 
-            sinks.append(Sink(G_air, _coolant_temperature(T_amb, cooling, position), "coolant"))
+            T_air = _coolant_temperature(T_amb, cooling, position)
+            sinks.append(Sink(G_air, _gated_air(T_air, cold_state) if cold_state else T_air, "coolant"))
         else:
             h_outer = h_air
     elif isinstance(cooling, (BottomPlate, SideRibbon)):
         c = cooling.coolant
         holdup = coolant_holdup_kg(cell, module) if coolant_mass else 0.0
-        T_sink = _coolant_temperature(lambda t, c=c: c.inlet_K(t, T_amb), c, position, holdup)
+        if cold_state is not None:
+            T_sink = _cold_loop_temperature(c, position, holdup, cold_state, T_amb)
+        else:
+            T_sink = _coolant_temperature(lambda t, c=c: c.inlet_K(t, T_amb), c, position, holdup)
         R_path = cooling.tim.R + 1.0 / cooling.h_contact(cell, module.layout, c.property_T_C(T_amb))
         if isinstance(cooling, BottomPlate):
             k_fill = P.pcm.k_along or P.pcm.k
@@ -870,6 +1075,8 @@ def simulate_module(
         charger=charger,
         regen=regen,
     )
+    if cold_state is not None:
+        load = ColdLoad(load, cold_state, air=isinstance(cooling, AirFlow))
     if isinstance(cooling, BottomPlate) and nz > 0:
         # Full radius x height field (v0.4.8): replaces the quasi-steady axial estimate.
         from .model2d import Axial, simulate_2d
@@ -895,6 +1102,7 @@ def simulate_module(
             res.T_max.copy(),
             dT_axial,
             edge,
+            cold_state,
         )
     if isinstance(cooling, SideRibbon) and n_theta > 0:
         # Radius x angle field (v0.4.9): the ribbon cools a strip of the can.
@@ -931,6 +1139,7 @@ def simulate_module(
             res.T_max.copy(),
             np.zeros_like(res.t),
             edge,
+            cold_state,
         )
     res = simulate(P, duration=duration, h=h_outer, T_env=T_amb, load=load, sinks=sinks)
 
@@ -954,7 +1163,7 @@ def simulate_module(
     else:
         dT_axial = np.zeros_like(res.t)
         T_top = res.T_max.copy()
-    return ModuleResult(cell, module, position, res, load, T_amb, T_coolant, Q_coolant, T_top, dT_axial, edge)
+    return ModuleResult(cell, module, position, res, load, T_amb, T_coolant, Q_coolant, T_top, dT_axial, edge, cold_state)
 
 
 def _wall_perimeter(cell: Cell, module: Module) -> float:

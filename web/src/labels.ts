@@ -22,6 +22,11 @@ export const LABELS: Record<string, Label> = {
   // -- duty
   "duty.type": { label: "Duty type" },
   "duty.rest_h": { label: "Rest after the event", unit: "h", help: "Simulated for recovery." },
+  "duty.prewarm_min": {
+    label: "Warming on the plug first",
+    unit: "min",
+    help: "At rest before the duty, for heaters to warm the pack from the grid in a cold study.",
+  },
   "duty.pack_kWh": {
     label: "Pack size",
     unit: "kWh",
@@ -37,8 +42,18 @@ export const LABELS: Record<string, Label> = {
   "duty.soc_min": { label: "Lowest state of charge", unit: "0–1", help: "Current stops outside the window." },
   "duty.soc_max": { label: "Highest state of charge", unit: "0–1" },
   "duty.cycles": { label: "WLTC cycles", help: "Class 3b cycles back to back." },
-  "duty.speed_kmh": { label: "Motorway speed", unit: "km/h", help: "Driven from 90 % to 10 %, then a rapid charge to 80 %." },
+  "duty.speed_kmh": {
+    label: "Motorway speed",
+    unit: "km/h",
+    help: "Driven from 90 % to 10 % (unless set below), then a rapid charge to 80 %.",
+  },
   "duty.charge_c_rate": { label: "Rapid-charge rate", unit: "C", empty: "The cell's maximum charge rate" },
+  "duty.soc_start": { label: "Drive starts at", unit: "0–1", help: "State of charge." },
+  "duty.soc_arrive": {
+    label: "Arrive at the charger at",
+    unit: "0–1",
+    help: "A short drive (0.15 to 0.1, say) makes a cold morning: a cold soak, a few minutes' drive, then the charge.",
+  },
   "duty.pack_V": { label: "Pack voltage", unit: "V", help: "For the series count." },
   "duty.steps": {
     label: "Segments",
@@ -90,6 +105,11 @@ export const LABELS: Record<string, Label> = {
   "design_space.fillers": { label: "Fillers between the cells", help: "-EG: with expanded graphite." },
   "design_space.gaps_mm": { label: "Gaps between cells", unit: "mm" },
   "design_space.packing": { label: "Packing" },
+  "design_space.heaters_kW": {
+    label: "Heaters to try",
+    unit: "kW per pack",
+    help: "Only a cold study (ambient below the warm-to temperature) tries them; 0 is no heater.",
+  },
 
   // -- options
   "options.edge_cells": { label: "Simulate the cells on the module wall too" },
@@ -110,6 +130,17 @@ export const LABELS: Record<string, Label> = {
     help: "The duty once a day, parked in between (NREL BLAST-Lite ageing models). 0: no estimate.",
   },
   "options.life_park_C": { label: "Parked between duties at", unit: "°C", empty: "The ambient" },
+  "options.heat_to_C": {
+    label: "Warm the cells to",
+    unit: "°C",
+    help: "A study colder than this keeps its heat and tries the heaters.",
+  },
+  "options.cool_from_C": {
+    label: "Cooling starts at",
+    unit: "°C",
+    help: "Cold study: the radiator valve opens and the fans start above this.",
+  },
+  "options.heater_max_C": { label: "Coolant heater outlet at most", unit: "°C", help: "Cold study." },
   "options.electricity_p_kWh": {
     label: "Electricity price for the running cost",
     unit: "p/kWh",

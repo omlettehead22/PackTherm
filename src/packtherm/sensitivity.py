@@ -127,7 +127,10 @@ def design_from_row(row) -> ModuleDesign:
     if not isinstance(filler, str) or filler in ("", "none"):
         filler = None
     inlet = float(row["inlet_C"]) if bool(row.get("chilled", False)) else None
-    return ModuleDesign(str(row["topology"]), float(row["flow_g_s_per_cell"]), inlet, filler, float(row["gap_mm"]))
+    heater = float(row.get("heater_kW", 0.0) or 0.0)  # v0.11.1; results before it have none
+    return ModuleDesign(
+        str(row["topology"]), float(row["flow_g_s_per_cell"]), inlet, filler, float(row["gap_mm"]), heater
+    )
 
 
 def design_from_spec(d: dict) -> ModuleDesign:
@@ -138,6 +141,7 @@ def design_from_spec(d: dict) -> ModuleDesign:
         d.get("chiller_C"),
         None if filler in (None, "none") else filler,
         float(d.get("gap_mm", 2.0)),
+        float(d.get("heater_kW", 0.0) or 0.0),  # v0.11.1
     )
 
 

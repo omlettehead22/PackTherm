@@ -395,6 +395,11 @@ def charge_map_summary(cell: Cell, load) -> dict:
     }
 
 
+def _minutes(m: float) -> str:
+    """Minutes for a note: "under a minute" rather than "0 min" (v0.11.1)."""
+    return "under a minute" if m < 0.5 else f"{m:.0f} min"
+
+
 def charge_map_notes(cell: Cell, load) -> list[str]:
     """Notes on what the charger did (v0.7.4); empty when it never held the current back. Each without a full
     stop, as the rating warnings are joined with "; " (v0.9.1)."""
@@ -405,16 +410,16 @@ def charge_map_notes(cell: Cell, load) -> list[str]:
     if getattr(load, "regen", False):  # v0.8.2: a drive cycle's braking
         return [
             (
-                f"The charger held the braking current back for {s['charge_held_min']:.0f} min ({which}, at the "
+                f"The charger held the braking current back for {_minutes(s['charge_held_min'])} ({which}, at the "
                 "cell's mean temperature): the friction brakes take the rest"
             )
         ]
     out = [
         (
-            f"The charger held the current back for {s['charge_held_min']:.0f} min ({which}, at the cell's mean "
+            f"The charger held the current back for {_minutes(s['charge_held_min'])} ({which}, at the cell's mean "
             f"temperature)"
             + (
-                f" and made up the charge in {s['charge_late_min']:.0f} min after the duty"
+                f" and made up the charge in {_minutes(s['charge_late_min'])} after the duty"
                 if s["charge_late_min"] > 0
                 else ""
             )

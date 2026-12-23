@@ -9,8 +9,8 @@ at an electricity price.
 
 What is counted: materials of the cooling parts and the pack-level cooling
 units. What is not: the cells, the module and pack housing, assembly labour,
-the heaters (v0.11.1) and the compressor, which the cabin air conditioning
-shares (as in the mass model).
+and the compressor, which the cabin air conditioning shares (as in the mass
+model). From v0.11.1 a design's heater is counted too.
 
 Every price below is a (low, high) pair in GBP with its source. Where no
 public source was found the pair is marked ASSUMPTION, and the range is kept
@@ -25,7 +25,9 @@ Sources
     for Electric-Drive Vehicles (BatPaC v5.0), ANL-22/27, Argonne, 2022.
     Coolant-management system per pack (coolant, pump, heat exchanger,
     valving, added refrigerant): $30 at 0.5 kW, $80 at 1 kW, $120 at 3 kW,
-    $200 at 6 kW (used for fast charging); air-conditioning additions $20-40.
+    $200 at 6 kW (used for fast charging); air-conditioning additions $20-40;
+    heaters 0.2 kg per kW, a 1 kW heater by default, its heating system about
+    $20 a pack for an EV (Section 8.5, Table 9.3).
 [LME] Aluminium cash price, December 2026: about $2,720-3,000 per tonne.
 [WoodMac] MEG West European contract price, December 2026 settlement:
     EUR 1,050 per tonne.
@@ -72,6 +74,8 @@ class Prices:
     liquid_loop_pack: tuple[float, float] = (30.0 * USD, 120.0 * USD)
     chiller_pack: tuple[float, float] = (20.0 * USD, 80.0 * USD)
     air_system_pack: tuple[float, float] = (20.0, 60.0)
+    heater_coolant_kW: tuple[float, float] = (20.0 * USD, 40.0)  # v0.11.1
+    heater_film_kW: tuple[float, float] = (10.0, 60.0)  # v0.11.1
     electricity_kWh: tuple[float, float] = (0.065, 0.3269)
 
 
@@ -89,6 +93,10 @@ PRICE_SOURCES: dict[str, str] = {
     "chiller_pack": "low: air-conditioning additions [BatPaC]; high: also the step from a 3 kW to a 6 kW "
     "coolant system, as fast charging needs [BatPaC]",
     "air_system_pack": "ASSUMPTION: fan, plenum and ducts; no public high-volume price was found",
+    "heater_coolant_kW": "low: BatPaC's heating system, about $20 a pack for its default 1 kW heater [BatPaC] "
+    "(the table's layout reads unclearly); high: ASSUMPTION, an automotive high-voltage coolant heater at GBP 40/kW",
+    "heater_film_kW": "ASSUMPTION: silicone-rubber film heaters on the cells, GBP 10-60 per kW; "
+    "no public high-volume price was found",
     "electricity_kWh": "low: overnight EV tariff 6.5 p/kWh [FleetNews]; high: Ofgem cap 32.69 p/kWh "
     "for January-March 2027 [Ofgem]",
 }
@@ -136,11 +144,13 @@ def pack_cost(
     chilled: bool,
     pack: PackHardware | None = None,
     prices: Prices | None = None,
+    heater_kW: float = 0.0,
 ) -> dict[str, tuple[float, float]]:
     """Cooling system parts per pack [GBP], (low, high) each, and ``total``.
 
     ``hw`` is :func:`packtherm.hardware.hardware_mass_per_cell`'s result for the
     design (kg per cell); ``cooling_kind`` is "liquid", "air" or "none".
+    ``heater_kW`` (v0.11.1): the design's heater, in the coolant for "liquid", film on the cells otherwise.
     """
     pack = pack or PackHardware()
     prices = prices or Prices()
@@ -159,6 +169,8 @@ def pack_cost(
     if chilled:
         unit = (unit[0] + prices.chiller_pack[0], unit[1] + prices.chiller_pack[1])
     parts["pack_units"] = unit
+    per_kW = prices.heater_coolant_kW if cooling_kind == "liquid" else prices.heater_film_kW
+    parts["heater"] = (heater_kW * per_kW[0], heater_kW * per_kW[1])
     parts["total"] = (sum(v[0] for v in parts.values()), sum(v[1] for v in parts.values()))
     return parts
 

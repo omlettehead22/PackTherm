@@ -43,12 +43,24 @@ class PackHardware:
       refrigerant module including the compressor weighs 16 kg (Hanon, BMW iX3).
 
     The radiator is shared with the drive unit and is not charged either.
+
+    v0.11.1, heaters (a design's ``heater_kW``):
+    * coolant heater, 0.2 kg per kW: BatPaC v5.0's heater mass (Argonne, 2022);
+    * film heaters on the cells, 1 kg per kW. ASSUMPTION: silicone-rubber pads
+      at about 1 kW per square metre of cell surface, 1 kg per square metre;
+      no public figure for a pack was found.
+    * loop_coolant_kg, 1.5 kg: the coolant in the liquid loop outside the
+      modules, half of the loop's 3 kg (ASSUMPTION). Only a cold study uses it,
+      as the loop's heat capacity (packtherm.module.Cold).
     """
 
     pack_kWh: float = 60.0
     liquid_loop_kg: float = 3.0
     air_system_kg: float = 4.0
     chiller_kg: float = 4.0
+    heater_coolant_kg_per_kW: float = 0.2
+    heater_film_kg_per_kW: float = 1.0
+    loop_coolant_kg: float = 1.5
 
     def cells(self, cell: Cell) -> float:
         return self.pack_kWh * 1e3 / (cell.capacity_Ah * cell.V_nominal)
@@ -77,11 +89,18 @@ def _ribbon_parts(cell: Cell, module: Module, c: SideRibbon) -> dict[str, float]
     }
 
 
-def hardware_mass_per_cell(cell: Cell, module: Module, pack: PackHardware | None = None, chilled: bool = False) -> dict:
-    """Cooling hardware per cell [kg], by part. ``total`` is the sum."""
+def heater_kind(module: Module) -> str:
+    """The heater a design takes (v0.11.1): in the coolant for a liquid loop, film on the cells otherwise."""
+    return "coolant" if isinstance(module.cooling, (BottomPlate, SideRibbon)) else "film"
+
+
+def hardware_mass_per_cell(
+    cell: Cell, module: Module, pack: PackHardware | None = None, chilled: bool = False, heater_kW: float = 0.0
+) -> dict:
+    """Cooling hardware per cell [kg], by part. ``total`` is the sum. ``heater`` (v0.11.1): the design's heater."""
     pack = pack or PackHardware()
     c = module.cooling
-    parts = {"aluminium": 0.0, "coolant": 0.0, "interface": 0.0, "pack_share": 0.0}
+    parts = {"aluminium": 0.0, "coolant": 0.0, "interface": 0.0, "pack_share": 0.0, "heater": 0.0}
     n = pack.cells(cell)
     if isinstance(c, BottomPlate):
         parts.update(_plate_parts(cell, module, c))
@@ -97,8 +116,11 @@ def hardware_mass_per_cell(cell: Cell, module: Module, pack: PackHardware | None
         parts["pack_share"] = pack.air_system_kg / n
     if chilled:
         parts["pack_share"] += pack.chiller_kg / n
+    if heater_kW > 0:
+        per_kW = pack.heater_coolant_kg_per_kW if heater_kind(module) == "coolant" else pack.heater_film_kg_per_kW
+        parts["heater"] = heater_kW * per_kW / n
     parts["total"] = sum(parts.values())
     return parts
 
 
-__all__ = ["RHO_AL", "PackHardware", "hardware_mass_per_cell"]
+__all__ = ["RHO_AL", "PackHardware", "hardware_mass_per_cell", "heater_kind"]
