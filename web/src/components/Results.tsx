@@ -4,7 +4,7 @@ import { useId, useMemo, useState } from "react";
 import { api } from "../api";
 import { chartSvg, svgToPng } from "../chart/export";
 import { chartLegend, failWords, PICK_LABEL, pickNumbers, TradeoffChart } from "../chart/TradeoffChart";
-import { heaterText, isCold, warmAfterText, warmingText } from "../cold";
+import { brakingRefusedText, heaterText, isCold, warmAfterText, warmingText } from "../cold";
 import { costRange, hasCosts } from "../cost";
 import { fileStem, toYaml } from "../study";
 import { studyLink } from "../share";
@@ -341,11 +341,19 @@ function PickCards({ picks, designs, cold }: { picks: Pick[]; designs: Design[];
                       <dd>{warmingText(p)}</dd>
                     </div>
                   )}
-                  {typeof p.charge_held_min === "number" && p.charge_held_min > 0 && (
+                  {brakingRefusedText(p) !== null ? (
                     <div>
-                      <dt>Charge held back</dt>
-                      <dd>{p.charge_held_min.toFixed(0)} min</dd>
+                      <dt>Braking refused</dt>
+                      <dd>{brakingRefusedText(p)}</dd>
                     </div>
+                  ) : (
+                    typeof p.charge_held_min === "number" &&
+                    p.charge_held_min > 0 && (
+                      <div>
+                        <dt>Charge held back</dt>
+                        <dd>{p.charge_held_min.toFixed(0)} min</dd>
+                      </div>
+                    )
                   )}
                 </>
               )}

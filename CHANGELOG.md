@@ -1,5 +1,23 @@
 # Changelog
 
+## 0.11.2
+
+Example studies and site presets for cost and the cold. One new result column, and one fix the new examples turned up.
+
+- **New example: the cheapest pack to own** (`docs/examples/m50_roadtrip_35c_cost_search.yaml`). The hot road trip searched for the least lifetime cost against the least mass.
+  - **The cheapest found:** a side ribbon at 0.03 g/s, £80–300 over 8 years (£63–217 of parts). That is below the grid's balanced pick at 0.05 g/s (£87–336), and it still passes at worst-case resistance.
+  - **Air gets cheap by opening the gap:** at 3.6 mm and 0.245 g/s its fans use about 1,060 kWh over 8 years against 5,010 kWh at 2 mm and 0.3 g/s. That makes £89–405 instead of £346–1,699, for the same mass but 51 % added volume against 32 %.
+  - **The two cost ranges overlap,** so prices you put in decide.
+- **New example: a cold commute** (`docs/examples/cold/30t_cold_commute_m10c.yaml`, the Samsung 30T on three WLTC cycles at −10 °C).
+  - **The cost of a cold pack is braking:** below 0 °C the charge map refuses the braking current, 2.4 kWh of it for the pack without a heater.
+  - **A 3 kW heater roughly pays for itself:** it spends 1.62 kWh and wins back 1.98 kWh, at the cell's nominal voltage, before charging losses.
+  - **The picks still choose no heater,** because the running energy doesn't credit the braking. COLD.md says so.
+- **New result: refused braking.** `regen_lost_Wh` per cell and `regen_lost_kWh` for the pack: the braking energy the charge map refused, at the cell's nominal voltage. It is reported only; the running energy, picks and cost don't count it.
+- **New presets on the site:** "Cold morning: heater or not?" and "Cold commute: does a heater pay?".
+- **The in-browser engine check now covers the cold.** CI opens both cold presets, runs a small cold study (film and coolant heaters, a pre-warm) in the browser, and checks its results file against `packtherm run`.
+- **Fixed: search file names.** A search with objectives other than mass and energy wrote its files under the same name as the plain search of the same study, overwriting them. Its name now carries the objectives (`..._search_mass_cost_...`).
+- **Docs:** README findings for both examples, a "found" section in COST.md and a second in COLD.md.
+
 ## 0.11.1
 
 The cold. PackTherm could already run a cold study, but nothing could warm the pack, so a cold study could only say a design was bad. Now the pack keeps its heat the way a real one does, and each design can be tried with heaters ([docs/COLD.md](docs/COLD.md)).

@@ -62,7 +62,9 @@ jobs:
         env:
           NODE_PATH: web/node_modules
       - name: Same results as packtherm run
-        run: python web/e2e/compare.py e2e-out/browser_results.json
+        run: |
+          python web/e2e/compare.py e2e-out/browser_results.json
+          python web/e2e/compare.py e2e-out/browser_cold_results.json
       - name: Timings
         if: always()
         run: cat e2e-out/summary.md >> "$GITHUB_STEP_SUMMARY" || true

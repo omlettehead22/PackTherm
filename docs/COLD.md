@@ -31,7 +31,7 @@ The charge map was already in force, and stays so: a design whose cells are too 
 
 ## A cold morning
 
-The road trip's drive can now be shortened with `duty.soc_start` and `duty.soc_arrive`. From 15 % to 10 % it is a few minutes on the motorway, and then the rapid charge: the cold morning, when a pack soaked overnight reaches a charger still cold. The example is [`examples/cold/30t_cold_charge_m10c.yaml`](examples/cold/30t_cold_charge_m10c.yaml), on the Samsung 30T, a cell fitted to tests down to −23 °C.
+The road trip's drive can now be shortened with `duty.soc_start` and `duty.soc_arrive`. From 15 % to 10 % it is a few minutes on the motorway, and then the rapid charge: the cold morning, when a pack soaked overnight reaches a charger still cold. The example is [`examples/cold/30t_cold_charge_m10c.yaml`](examples/cold/30t_cold_charge_m10c.yaml), on the Samsung 30T, a cell fitted to tests down to −23 °C. It and the cold commute below are presets on the site (v0.11.2).
 
 ## Found: a cold morning on the Samsung 30T
 
@@ -42,6 +42,14 @@ At −10 °C, a few minutes' drive and a rapid charge to 80 % (the example above
 - At 6 kW the designs without PCM wait under a minute; with PCM, up to 4 min. PCM's heat capacity is more to warm: at 3 kW it waits 9–13 min against 6–7 without.
 - A coolant heater warms a bottom plate's cells from the base: at 6 kW their in-cell spread is 4.1–4.3 K, near the 5 K limit, against 1.4–1.7 K for a side ribbon.
 
+## Found: a cold commute on the Samsung 30T (v0.11.2)
+
+Three WLTC cycles of city and suburban driving at −10 °C, no charging ([example](examples/cold/30t_cold_commute_m10c.yaml)), with no heater and with 3 kW:
+
+- **Braking is the cost of a cold pack.** Below 0 °C the charge map refuses the braking current and the friction brakes take it: without a heater, 2.4 kWh of it for the pack over the 90 minutes (`regen_lost_kWh`). The cells barely warm themselves (to −6.5 °C at most): at a commute's currents they make little heat.
+- **A 3 kW heater roughly pays for itself, and no more.** Without PCM it spends 1.62 kWh warming the cells (warm after 32 min) and cuts the refused braking to 0.42 kWh, winning back 1.98 kWh. That is counted at the cell's nominal voltage, before the losses of charging cold cells, so the real gain is smaller. With PCM it spends 2.0–2.4 kWh for a little less back.
+- **The picks choose no heater.** The running energy counts the heater's electricity but not the braking it wins back, so here the picks are not the whole answer: compare `heating_kWh` with the difference in `regen_lost_kWh`.
+
 ## In the results
 
 | Column | Meaning |
@@ -51,6 +59,7 @@ At −10 °C, a few minutes' drive and a rapid charge to 80 % (the example above
 | `heating_kWh`, `heating_grid_kWh` | The same for the pack |
 | `warm_min` | Minutes from the start until the cell's mean first reached `heat_to_C`; blank if it never did |
 | `T_low_discharging_C` | The coldest any modelled cell got while discharging |
+| `regen_lost_Wh`, `regen_lost_kWh` | Braking energy the charge map refused (the friction brakes took it), per cell and for the pack, at the cell's nominal voltage (v0.11.2) |
 | `mass_hw_heater_g`, `cost_heater_gbp` | The heater's mass per cell and cost per pack |
 
 The site shows the heater, when the cells were warm, the warming energy and how long the charger held back on the pick cards, and the heater, warm-up time and warming energy in the table.
@@ -62,4 +71,5 @@ The site shows the heater, when the cells were warm, the warming energy and how 
 - **The charger follows the cell's mean temperature** (as since v0.7.4). While a cell warms, its coldest point can still be a degree or two below 0 °C when charging starts; the results warn when it is ("Charging at −1.6 degC, below the 0 degC limit").
 - **The 30T in the cold** is its fit's weakest part: its voltage checks below 0 °C are 44–79 mV, against 13–28 mV from 40 to 0 °C ([BACKLOG.md](BACKLOG.md) items 6 and 7).
 - **One controller per design.** The outlet cell's temperature switches every heater. A real pack switches on its coldest sensor, often an edge cell, so it may heat a little longer.
+- **Refused braking is reported, not charged.** The running energy and the picks don't count it (v0.11.2).
 - **No cabin.** A car warming its cabin draws from the same pack; that energy is not counted.

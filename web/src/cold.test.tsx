@@ -4,7 +4,8 @@ import { render, screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import coldDoc from "../../docs/examples/cold/module_30t_roadtrip_130kmh_15to10_m10c_results.json";
 import warmDoc from "../../docs/examples/module_m50_roadtrip_130kmh_35c_results.json";
-import { heaterText, isCold, warmAfterText, warmingText } from "./cold";
+import { brakingRefusedText, heaterText, isCold, warmAfterText, warmingText } from "./cold";
+import commuteDoc from "../../docs/examples/cold/module_30t_wltc3_m10c_results.json";
 import { Results } from "./components/Results";
 import type { Design, Results as ResultsDoc } from "./types";
 
@@ -30,6 +31,8 @@ describe("cold formatting", () => {
     expect(warmingText(d({ heating_kWh: 0 }))).toBeNull();
     expect(warmAfterText(d({ warm_min: 10.6 }))).toBe("11 min");
     expect(warmAfterText(d({ warm_min: null }))).toBe("never");
+    expect(brakingRefusedText(d({ regen_lost_kWh: 2.4071, charge_held_min: 21.9 }))).toBe("22 min, 2.41 kWh");
+    expect(brakingRefusedText(d({ regen_lost_kWh: 0, charge_held_min: 5 }))).toBeNull();
   });
   it("tells a cold study's results from a warm one's", () => {
     expect(isCold(cold)).toBe(true);
@@ -65,5 +68,13 @@ describe("a cold study on the results screen", () => {
     show(warm);
     expect(screen.queryByText("Warm after")).toBeNull();
     expect(heads().some((x) => x.startsWith("Heater"))).toBe(false);
+  });
+
+  it("says how much braking a cold commute refused, instead of a charge held back", () => {
+    show(commuteDoc as unknown as ResultsDoc);
+    const card = within(screen.getByRole("region", { name: "Recommended designs" })).getAllByRole("article")[0];
+    const p = (commuteDoc as unknown as ResultsDoc).picks[0];
+    expect(within(card).getByText("Braking refused").nextSibling?.textContent).toBe(brakingRefusedText(p));
+    expect(within(card).queryByText("Charge held back")).toBeNull();
   });
 });

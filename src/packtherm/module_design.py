@@ -687,6 +687,7 @@ def evaluate_module_design(
         "lifetime_cost_high_gbp": life_gbp[1],
         "recovery_min": recovery_min,
         **charged,
+        "regen_lost_kWh": charged["regen_lost_Wh"] * study.pack.cells(cell) / 1e3,  # v0.11.2, for the pack
         "T_limit_C": T_limit,
         "T_margin_C": T_limit - T_peak,
         "feasible": not any(bad for _, bad in fails),

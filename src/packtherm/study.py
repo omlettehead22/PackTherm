@@ -693,6 +693,9 @@ def file_stem(spec: dict) -> str:
         stem += f"_prewarm{d['prewarm_min']:g}min"
     a = spec["ambient_C"]  # v0.8.2: "m5C" below freezing, so -5 and 5 degC don't share a name
     stem = f"module_{stem}_{'m' if a < 0 else ''}{abs(a):g}C" + ("_search" if "search" in spec else "")
+    objs = list((spec.get("search") or {}).get("objectives") or ["mass", "energy"])
+    if "search" in spec and objs != ["mass", "energy"]:  # v0.11.2: another search's files don't overwrite these
+        stem += "_" + "_".join(objs)
     stem += "_sensitivity" if "sensitivity" in spec else ""
     return re.sub(r"_+", "_", re.sub(r"[^a-z0-9_.]+", "_", stem.lower()))
 
