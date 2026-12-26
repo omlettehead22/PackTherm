@@ -29,7 +29,11 @@ def test_example_study_reproduces_in_fast_mode(name):
     now = pd.DataFrame(run.to_json()["designs"]).set_index("design")
     ref = pd.DataFrame(stored["designs"]).set_index("design")
     assert list(now.index) == list(ref.index)
-    bad = now.index[now.feasible != ref.feasible]
+    # v0.12.0: a verdict may differ only for a design whose in-cell spread sits on its 5 K limit, closer than
+    # fast mode's own difference (docs/FAST_MODE.md names them).
+    limit = spec["requirements"]["dT_cell_max_C"]
+    on_the_limit = (ref.fail_reason == "uneven") & ((ref.dT_cell_C - limit).abs() <= 0.15)
+    bad = now.index[(now.feasible != ref.feasible) & ~on_the_limit]
     assert not len(bad), f"verdict changed: {list(bad)}"
     for col, tol in (("T_peak_C", 0.5), ("dT_cell_C", 0.4), ("cell_to_cell_K", 1.0), ("recovery_min", 3.0)):
         a, b = now[col].astype(float), ref[col].astype(float)

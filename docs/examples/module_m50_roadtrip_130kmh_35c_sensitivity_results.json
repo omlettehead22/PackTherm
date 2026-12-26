@@ -1,8 +1,8 @@
 {
  "packtherm_results": 1,
- "packtherm_version": "0.6.15.1",
- "created": "2026-11-26T13:32:39+00:00",
- "elapsed_s": 196.48,
+ "packtherm_version": "0.12.0",
+ "created": "2026-12-26T18:50:24+00:00",
+ "elapsed_s": 231.68,
  "study": {
   "packtherm_study": 1,
   "name": "M50 road trip, 35 degC, sensitivity of the balanced design",
@@ -23,13 +23,13 @@
    "pack_V": 350.0,
    "steps": null,
    "name": null,
-   "rest_h": 3.0,
-   "soc_start": 0.9,
-   "soc_arrive": 0.1,
-   "prewarm_min": 0.0,
    "cycle": "A",
    "days": 3,
-   "cycles_per_day": 1
+   "cycles_per_day": 1,
+   "soc_start": 0.9,
+   "soc_arrive": 0.1,
+   "rest_h": 3.0,
+   "prewarm_min": 0.0
   },
   "requirements": {
    "T_max_C": null,
@@ -45,31 +45,18 @@
     "bottom",
     "ribbon"
    ],
-   "air_flows_g_s": [
-    0.15,
-    0.3,
-    0.6
-   ],
-   "coolant_flows_g_s": [
-    0.02,
-    0.05
-   ],
-   "chiller_C": [
-    15.0
-   ],
+   "air_flows_g_s": [0.15, 0.3, 0.6],
+   "coolant_flows_g_s": [0.02, 0.05],
+   "chiller_C": [15.0],
    "fillers": [
     "none",
     "RT31",
     "RT42",
     "RT31-EG"
    ],
-   "gaps_mm": [
-    2.0
-   ],
+   "gaps_mm": [2.0],
    "packing": "hex",
-   "heaters_kW": [
-    0.0
-   ]
+   "heaters_kW": [0.0]
   },
   "options": {
    "edge_cells": true,
@@ -83,10 +70,10 @@
    "life_years": 8.0,
    "life_park_C": null,
    "electricity_p_kWh": null,
-   "prices": null,
    "heat_to_C": 10.0,
    "cool_from_C": 30.0,
-   "heater_max_C": 40.0
+   "heater_max_C": 40.0,
+   "prices": null
   },
   "sensitivity": {
    "design": {
@@ -189,321 +176,321 @@
   {
    "output": "T_peak_C",
    "factor": "ambient",
-   "mu_star": 8.881701540769683,
-   "mu_star_conf": 0.09168281179355069,
-   "sigma": 0.15295494931008818,
+   "mu_star": 8.881701540764448,
+   "mu_star_conf": 0.09168281180226988,
+   "sigma": 0.1529549493220224,
    "rank": 1
   },
   {
    "output": "T_peak_C",
    "factor": "resistance",
-   "mu_star": 1.4958849070864146,
-   "mu_star_conf": 0.12424606414233604,
-   "sigma": 0.22391375722636792,
+   "mu_star": 1.4958849070892541,
+   "mu_star_conf": 0.12424606414273634,
+   "sigma": 0.22391375722499438,
    "rank": 2
   },
   {
    "output": "T_peak_C",
    "factor": "cell_heat_capacity",
-   "mu_star": 0.026979468438995013,
-   "mu_star_conf": 0.00652094072057357,
-   "sigma": 0.011480825084079518,
+   "mu_star": 0.0269794684462596,
+   "mu_star_conf": 0.0065209407189217704,
+   "sigma": 0.01148082507864035,
    "rank": 8
   },
   {
    "output": "T_peak_C",
    "factor": "cell_conductivity",
-   "mu_star": 0.5005940186708188,
-   "mu_star_conf": 0.06292234198595946,
-   "sigma": 0.10910784632089746,
+   "mu_star": 0.5005940186611155,
+   "mu_star_conf": 0.0629223419839701,
+   "sigma": 0.10910784631542336,
    "rank": 4
   },
   {
    "output": "T_peak_C",
    "factor": "entropic_heat",
-   "mu_star": 0.41049243408238567,
-   "mu_star_conf": 0.02722465578415654,
-   "sigma": 0.0429946257371427,
+   "mu_star": 0.41049243408325536,
+   "mu_star_conf": 0.027224655786314434,
+   "sigma": 0.04299462574135553,
    "rank": 5
   },
   {
    "output": "T_peak_C",
    "factor": "tim_conductivity",
-   "mu_star": 0.1733155297499252,
-   "mu_star_conf": 0.042229128967108544,
-   "sigma": 0.06792124744409514,
+   "mu_star": 0.1733155297432404,
+   "mu_star_conf": 0.04222912897022802,
+   "sigma": 0.06792124745142505,
    "rank": 7
   },
   {
    "output": "T_peak_C",
    "factor": "heat_transfer",
-   "mu_star": 0.1903691141235413,
-   "mu_star_conf": 0.02844955149283619,
-   "sigma": 0.047229059904842156,
+   "mu_star": 0.1903691141189114,
+   "mu_star_conf": 0.028449551498952595,
+   "sigma": 0.04722905991411599,
    "rank": 6
   },
   {
    "output": "T_peak_C",
    "factor": "flow",
-   "mu_star": 1.246460768935907,
-   "mu_star_conf": 0.1061578925548807,
-   "sigma": 0.20190012618279365,
+   "mu_star": 1.2464607689433165,
+   "mu_star_conf": 0.10615789255196152,
+   "sigma": 0.2019001261793088,
    "rank": 3
   },
   {
    "output": "dT_cell_C",
    "factor": "ambient",
-   "mu_star": 0.20646960983752366,
-   "mu_star_conf": 0.034398368270516295,
-   "sigma": 0.05515722468060851,
+   "mu_star": 0.20646960984165902,
+   "mu_star_conf": 0.034398368279903085,
+   "sigma": 0.05515722469521248,
    "rank": 3
   },
   {
    "output": "dT_cell_C",
    "factor": "resistance",
-   "mu_star": 0.3027515975965656,
-   "mu_star_conf": 0.029474448190868894,
-   "sigma": 0.05336128748112123,
+   "mu_star": 0.30275159760063275,
+   "mu_star_conf": 0.02947444818727657,
+   "sigma": 0.053361287473149374,
    "rank": 2
   },
   {
    "output": "dT_cell_C",
    "factor": "cell_heat_capacity",
-   "mu_star": 0.005504295938209225,
-   "mu_star_conf": 0.0012093505388195045,
-   "sigma": 0.002160919798649924,
+   "mu_star": 0.005504295945559079,
+   "mu_star_conf": 0.0012093505394017302,
+   "sigma": 0.002160919797046469,
    "rank": 6
   },
   {
    "output": "dT_cell_C",
    "factor": "cell_conductivity",
-   "mu_star": 0.5533449719790638,
-   "mu_star_conf": 0.07195001211499336,
-   "sigma": 0.12547860099400154,
+   "mu_star": 0.5533449719690708,
+   "mu_star_conf": 0.07195001211313627,
+   "sigma": 0.12547860098815453,
    "rank": 1
   },
   {
    "output": "dT_cell_C",
    "factor": "entropic_heat",
-   "mu_star": 0.07940646964817404,
-   "mu_star_conf": 0.01026782872636623,
-   "sigma": 0.01786155901059504,
+   "mu_star": 0.0794064696479353,
+   "mu_star_conf": 0.010267828720291245,
+   "sigma": 0.01786155899805383,
    "rank": 4
   },
   {
    "output": "dT_cell_C",
    "factor": "tim_conductivity",
-   "mu_star": 0.0014963777096909324,
-   "mu_star_conf": 0.0007432401394414228,
-   "sigma": 0.001648223998623318,
+   "mu_star": 0.0014963776998854427,
+   "mu_star_conf": 0.0007432401416636558,
+   "sigma": 0.0016482239846534238,
    "rank": 7
   },
   {
    "output": "dT_cell_C",
    "factor": "heat_transfer",
-   "mu_star": 0.0012125772410399803,
-   "mu_star_conf": 0.000484802020056762,
-   "sigma": 0.0013972208495378294,
+   "mu_star": 0.001212577247068225,
+   "mu_star_conf": 0.0004848020201612583,
+   "sigma": 0.0013972208530560908,
    "rank": 8
   },
   {
    "output": "dT_cell_C",
    "factor": "flow",
-   "mu_star": 0.037976531079752365,
-   "mu_star_conf": 0.006687885021730317,
-   "sigma": 0.013157579598233781,
+   "mu_star": 0.03797653107317842,
+   "mu_star_conf": 0.006687885023047768,
+   "sigma": 0.013157579598057974,
    "rank": 5
   },
   {
    "output": "cell_to_cell_K",
    "factor": "ambient",
-   "mu_star": 0.7440465325374447,
-   "mu_star_conf": 0.0704161888581981,
-   "sigma": 0.1274217904529976,
+   "mu_star": 0.744046532530436,
+   "mu_star_conf": 0.0704161888746111,
+   "sigma": 0.12742179047430385,
    "rank": 3
   },
   {
    "output": "cell_to_cell_K",
    "factor": "resistance",
-   "mu_star": 0.9844358363826473,
-   "mu_star_conf": 0.12322524744687749,
-   "sigma": 0.21570707084505705,
+   "mu_star": 0.9844358363785546,
+   "mu_star_conf": 0.12322524745337608,
+   "sigma": 0.2157070708569178,
    "rank": 2
   },
   {
    "output": "cell_to_cell_K",
    "factor": "cell_heat_capacity",
-   "mu_star": 0.0277604149986729,
-   "mu_star_conf": 0.006265307835919985,
-   "sigma": 0.010958579177335531,
+   "mu_star": 0.027760415018659047,
+   "mu_star_conf": 0.006265307833187144,
+   "sigma": 0.010958579170718396,
    "rank": 7
   },
   {
    "output": "cell_to_cell_K",
    "factor": "cell_conductivity",
-   "mu_star": 0.08543377545323097,
-   "mu_star_conf": 0.025402751725771992,
-   "sigma": 0.04703830231179812,
+   "mu_star": 0.08543377546348836,
+   "mu_star_conf": 0.02540275172088765,
+   "sigma": 0.04703830230131749,
    "rank": 5
   },
   {
    "output": "cell_to_cell_K",
    "factor": "entropic_heat",
-   "mu_star": 0.25978637564784035,
-   "mu_star_conf": 0.019303821073329973,
-   "sigma": 0.033199776189780116,
+   "mu_star": 0.25978637565024487,
+   "mu_star_conf": 0.019303821073699004,
+   "sigma": 0.033199776190891574,
    "rank": 4
   },
   {
    "output": "cell_to_cell_K",
    "factor": "tim_conductivity",
-   "mu_star": 0.029610319988620404,
-   "mu_star_conf": 0.005375290628902598,
-   "sigma": 0.010465436149174156,
+   "mu_star": 0.02961031999237207,
+   "mu_star_conf": 0.0053752906350664365,
+   "sigma": 0.010465436152273539,
    "rank": 6
   },
   {
    "output": "cell_to_cell_K",
    "factor": "heat_transfer",
-   "mu_star": 0.02711097092530963,
-   "mu_star_conf": 0.00623215123506549,
-   "sigma": 0.009422759312560655,
+   "mu_star": 0.027110970933981092,
+   "mu_star_conf": 0.006232151233032322,
+   "sigma": 0.009422759307549496,
    "rank": 8
   },
   {
    "output": "cell_to_cell_K",
    "factor": "flow",
-   "mu_star": 1.2426580019594495,
-   "mu_star_conf": 0.10595751738269689,
-   "sigma": 0.20155748011909777,
+   "mu_star": 1.2426580019625533,
+   "mu_star_conf": 0.1059575173813514,
+   "sigma": 0.20155748011680144,
    "rank": 1
   },
   {
    "output": "aux_energy_pct",
    "factor": "ambient",
-   "mu_star": 0.02746441465083867,
-   "mu_star_conf": 0.0023791887023757977,
-   "sigma": 0.003657354272955044,
+   "mu_star": 0.027464414650853808,
+   "mu_star_conf": 0.0023791887023641017,
+   "sigma": 0.0036573542729376103,
    "rank": 3
   },
   {
    "output": "aux_energy_pct",
    "factor": "resistance",
-   "mu_star": 0.0371857109405893,
-   "mu_star_conf": 0.0017425636956226725,
-   "sigma": 0.002903930795822701,
+   "mu_star": 0.03718571094057439,
+   "mu_star_conf": 0.0017425636956272259,
+   "sigma": 0.0029039307958305355,
    "rank": 2
   },
   {
    "output": "aux_energy_pct",
    "factor": "cell_heat_capacity",
-   "mu_star": 0.0005541026222580195,
-   "mu_star_conf": 0.00010898435240511197,
-   "sigma": 0.00019453076759309374,
+   "mu_star": 0.0005541026222524115,
+   "mu_star_conf": 0.00010898435241253816,
+   "sigma": 0.00019453076760510396,
    "rank": 5
   },
   {
    "output": "aux_energy_pct",
    "factor": "cell_conductivity",
-   "mu_star": 0.0002688099294348309,
-   "mu_star_conf": 0.00010951021871616902,
-   "sigma": 0.0003480414392981515,
+   "mu_star": 0.0002688099294392815,
+   "mu_star_conf": 0.0001095102187081541,
+   "sigma": 0.00034804143929718256,
    "rank": 6
   },
   {
    "output": "aux_energy_pct",
    "factor": "entropic_heat",
-   "mu_star": 0.0006718896418726257,
-   "mu_star_conf": 2.442148127985343e-05,
-   "sigma": 4.2890184558152104e-05,
+   "mu_star": 0.0006718896418204882,
+   "mu_star_conf": 2.4421481294349026e-05,
+   "sigma": 4.289018457665031e-05,
    "rank": 4
   },
   {
    "output": "aux_energy_pct",
    "factor": "tim_conductivity",
-   "mu_star": 0.0001523828799632393,
-   "mu_star_conf": 4.320854171227641e-05,
-   "sigma": 9.093143037915358e-05,
+   "mu_star": 0.0001523828799628396,
+   "mu_star_conf": 4.320854170256851e-05,
+   "sigma": 9.093143037000647e-05,
    "rank": 7
   },
   {
    "output": "aux_energy_pct",
    "factor": "heat_transfer",
-   "mu_star": 0.0001136336561980783,
-   "mu_star_conf": 4.617581772568143e-05,
-   "sigma": 0.00010742050474309095,
+   "mu_star": 0.0001136336562129997,
+   "mu_star_conf": 4.617581773608224e-05,
+   "sigma": 0.00010742050476604428,
    "rank": 8
   },
   {
    "output": "aux_energy_pct",
    "factor": "flow",
-   "mu_star": 0.06314479691864486,
-   "mu_star_conf": 0.004885496861418692,
-   "sigma": 0.008316249890929895,
+   "mu_star": 0.06314479691863455,
+   "mu_star_conf": 0.004885496861411725,
+   "sigma": 0.008316249890921685,
    "rank": 1
   },
   {
    "output": "capacity_after_pct",
    "factor": "ambient",
-   "mu_star": 9.18055717815202,
-   "mu_star_conf": 0.400048814276927,
-   "sigma": 0.6205074022426131,
+   "mu_star": 9.180557178151986,
+   "mu_star_conf": 0.4000488142768483,
+   "sigma": 0.6205074022424738,
    "rank": 1
   },
   {
    "output": "capacity_after_pct",
    "factor": "resistance",
-   "mu_star": 0.07852823466529593,
-   "mu_star_conf": 0.0058838352349620295,
-   "sigma": 0.009785424539894456,
+   "mu_star": 0.07852823466530445,
+   "mu_star_conf": 0.005883835234915082,
+   "sigma": 0.009785424539825652,
    "rank": 2
   },
   {
    "output": "capacity_after_pct",
    "factor": "cell_heat_capacity",
-   "mu_star": 0.0015270489468740323,
-   "mu_star_conf": 0.00034669414017361836,
-   "sigma": 0.0005909693563997889,
+   "mu_star": 0.0015270489468569791,
+   "mu_star_conf": 0.0003466941400596199,
+   "sigma": 0.0005909693562425653,
    "rank": 8
   },
   {
    "output": "capacity_after_pct",
    "factor": "cell_conductivity",
-   "mu_star": 0.012709362827314052,
-   "mu_star_conf": 0.0018379688261986541,
-   "sigma": 0.0030738475390438688,
+   "mu_star": 0.012709362827336434,
+   "mu_star_conf": 0.0018379688260614312,
+   "sigma": 0.003073847538853256,
    "rank": 4
   },
   {
    "output": "capacity_after_pct",
    "factor": "entropic_heat",
-   "mu_star": 0.0031678464677074914,
-   "mu_star_conf": 0.0004927588058233549,
-   "sigma": 0.0007834899371231739,
+   "mu_star": 0.003167846467525237,
+   "mu_star_conf": 0.0004927588060350942,
+   "sigma": 0.0007834899374749015,
    "rank": 7
   },
   {
    "output": "capacity_after_pct",
    "factor": "tim_conductivity",
-   "mu_star": 0.009815418996331714,
-   "mu_star_conf": 0.0024454217603312204,
-   "sigma": 0.003942500844961069,
+   "mu_star": 0.009815418996321056,
+   "mu_star_conf": 0.0024454217602768733,
+   "sigma": 0.00394250084488682,
    "rank": 6
   },
   {
    "output": "capacity_after_pct",
    "factor": "heat_transfer",
-   "mu_star": 0.010679891503708206,
-   "mu_star_conf": 0.0017482903423230375,
-   "sigma": 0.002961442504674636,
+   "mu_star": 0.010679891503384198,
+   "mu_star_conf": 0.0017482903421996213,
+   "sigma": 0.0029614425045468734,
    "rank": 5
   },
   {
    "output": "capacity_after_pct",
    "factor": "flow",
-   "mu_star": 0.0758518534977334,
-   "mu_star_conf": 0.007256189251255095,
-   "sigma": 0.013643411753405143,
+   "mu_star": 0.0758518534977867,
+   "mu_star_conf": 0.007256189251191433,
+   "sigma": 0.013643411753319493,
    "rank": 3
   }
  ],
@@ -547,7 +534,10 @@
    "pack_kWh": 60.0,
    "liquid_loop_kg": 3.0,
    "air_system_kg": 4.0,
-   "chiller_kg": 4.0
+   "chiller_kg": 4.0,
+   "heater_coolant_kg_per_kW": 0.2,
+   "heater_film_kg_per_kW": 1.0,
+   "loop_coolant_kg": 1.5
   }
  }
 }

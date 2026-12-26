@@ -380,11 +380,23 @@ class RibbonGeometry:
 class BottomPlate:
     coolant: Coolant = field(default_factory=Coolant)
     tim: Interface = field(default_factory=Interface)
-    # ASSUMPTION: roll-to-can-bottom resistance (insulating end disc, single
-    # tab): ~0.1 mm of polymer. The largest uncertainty in bottom cooling.
-    R_end: float = 5e-4  # m^2 K / W
+    # Resistance between the roll's end and the outside of the cell's base [m^2 K/W]; None: R_END_CAN for a can,
+    # R_END_FLAT for a flat cell.
+    R_end: float | None = None
     plate: PlateGeometry = field(default_factory=PlateGeometry)
     name: str = "bottom plate"
+
+    # Cans (v0.12.0): set by measured base cooling. Marzook et al. 2022 (J. Energy Storage) pass 0.139 W/K through
+    # the base of an LG M50T and 0.115 W/K through a Samsung 30Q's, which need 1.10e-3 and 0.92e-3 with the roll's
+    # k_axial. A steady test can't split the two, so this also holds any error in k_axial. It was 5e-4, assumed.
+    R_END_CAN: ClassVar[float] = 1.0e-3
+    # ASSUMPTION: flat cells, about 0.1 mm of polymer under the stack. No base-cooling test found.
+    R_END_FLAT: ClassVar[float] = 5e-4
+
+    def end_resistance(self, cell: Cell) -> float:
+        if self.R_end is not None:
+            return self.R_end
+        return self.R_END_FLAT if cell.is_flat else self.R_END_CAN
 
     def passage(self, cell: Cell, layout: Layout):
         """The channels under one row of cells along the coolant path (v0.6.12)."""
@@ -1037,8 +1049,9 @@ def simulate_module(
         R_path = cooling.tim.R + 1.0 / cooling.h_contact(cell, module.layout, c.property_T_C(T_amb))
         if isinstance(cooling, BottomPlate):
             k_fill = P.pcm.k_along or P.pcm.k
+            R_roll = cooling.end_resistance(cell)
 
-            def G_bottom(grid, params, R_end=cooling.R_end, R_path=R_path):
+            def G_bottom(grid, params, R_end=R_roll, R_path=R_path):
                 k_ax = np.where(grid.region == CELL, cell.k_axial, k_fill)
                 R_e = np.where(grid.region == CELL, R_end, 0.0)
                 g = 1.0 / (L * L / (3.0 * k_ax) + L * (R_e + R_path))
@@ -1082,7 +1095,7 @@ def simulate_module(
         from .model2d import Axial, simulate_2d
 
         R_film = cooling.tim.R + 1.0 / cooling.h_contact(cell, module.layout, cooling.coolant.property_T_C(T_amb))
-        axial = Axial(nz, cell.k_axial, cooling.R_end + R_film, R_film)
+        axial = Axial(nz, cell.k_axial, cooling.end_resistance(cell) + R_film, R_film)
         wall = None
         if edge:
             wall = (_wall_perimeter(cell, module), module.wall.U)

@@ -4,6 +4,7 @@
 - **Thermal model:** with one calibrated parameter, it predicts the measured surface temperature of a commercial 18650 cell within **0.60 K median RMSE** over 48 blind tests (a 49th test is used for the calibration), from 25 °C down to −20 °C. That covers drive cycles, constant-current discharge and CC-CV charging.
 - **Fully predictive model** (current in, voltage and temperature out): **0.65 K median RMSE** for temperature over the same 48 blind tests, with 88 % within 1 K and every ambient's median at or below 0.77 K. Voltage error is **17–34 mV** from 25 °C to 0 °C and 53–70 mV at −10 and −20 °C (v0.4.10; it was 84–177 mV).
 - **LG M50** (the default design cell): no measured data is used. Its circuit is derived from a physics model, and its heat agrees with that model within −6 % to +13 % ([below](#lg-m50-checked-against-a-physics-model-not-measured)).
+- **Cooling hardware (v0.12.0):** cooling through a can's base is matched to two measured cells within 4 %. The one air-cooled module that could be reproduced ran 9–13 K hotter than the model, unexplained. The ribbon is unchecked ([below](#cooling-hardware-against-published-tests-v0120)).
 
 ## Data
 
@@ -126,6 +127,27 @@ The derived circuit stays within 6 % except at 25 °C 0.5C (+13 %), where the he
 
 This checks the circuit against the model it was derived from, so it shows the fit is faithful, not that the DFN is right about a real M50. The circuit also stops at its voltage cut-off, which in the cold comes later than the DFN's (up to 0.75 Ah later at 0 °C, 1.4C).
 
+## Cooling hardware, against published tests (v0.12.0)
+
+Everything above is one cell in a chamber. `validation/check_modules.py` sets the cooling itself against the tests that could be found. About twenty papers and datasets were looked at. Three had enough numbers to try, and only the first is a clean check.
+
+| Test | What was measured | Model | Verdict |
+|---|---|---|---|
+| **Base cooling, LG M50T** (Marzook et al. 2022, J. Energy Storage, CC BY 4.0) | 0.139 W/K from base to cap (±2.8 %), everything else insulated | 0.145 W/K (+4 %); **0.183 (+32 %) before v0.12.0** | Fixed |
+| **Base cooling, Samsung 30Q** (same paper) | 0.115 W/K (±1.5 %) | 0.111 W/K (−4 %); **0.142 (+23 %) before v0.12.0** | Fixed |
+| **252 Molicel P42A on a cold plate** (Batteries 2026, 12(3), 107, CC BY) | upper face 3.7 K above the lower at 1C, 28.2 K at 10C | 6.1 K and 31.6 K (4.8 and 29.5 before) | Can't decide |
+| **Six 32700 LFP cells in 2.5 m/s air** (ASME JTSEA 16(12) 121004) | 54.4–55.8 °C after 900 s at 4C, 27 °C air | 43–46 °C | **Unexplained: the model is 9–13 K colder** |
+
+- **The cold plate was too good.** The resistance between the end of the roll and the can's base was an assumption (5e-4 m²K/W), marked as the largest uncertainty in bottom cooling. The two measured cells need 1.10e-3 and 0.92e-3, so cans now use **1.0e-3**. The value was set on these two cells, so ±4 % is how well one number fits both, not a blind check. A steady test can't separate this resistance from the roll's axial conductivity: the change could belong to either.
+- **Flat cells keep 5e-4.** No base-cooling test of a pouch or prismatic cell was found, so theirs is still an assumption.
+- **The 252-cell module can't settle anything.** Its heat was assumed (5 % of the module's power), not measured, and its sensors sit on the busbars, not the cells. The model gives the right size of difference, but reads high on both.
+- **The air test disagrees, and it isn't clear which side is wrong.** The heat was taken from the authors' own uncooled cell (6.4–7.6 W, more than the 5.3 W they state). With 2.5 m/s of air their cells ran only 2–4 K cooler than with none, which needs only 8–18 W/m²K. PackTherm's 36 W/m²K at that speed sits between the standard correlations for one cylinder alone (Churchill–Bernstein, 30) and a staggered bank (Zukauskas, 43). Air that went round the cells and not between them would explain it, but the paper doesn't give the air path. **So treat air designs as the best case for a well-ducted pack.**
+- **Not checked at all:** the side ribbon, the cold plate's own channels, the coolant warming along a real module, and pressure drops. No open test gave geometry, flow and measured heat together.
+
+Also looked at and not used, because the geometry, the flow or the heat was missing: 100 NCR18650B in forced air (Appl. Sci. 2020, 10, 3732), six Samsung 18650 cells with cooling tubes (Energies 2020, 13, 1477), eight NCR18650GA with a fan (Processes 2025, 13, 848) and a single 21700 on a cold plate (Energies 2021, 14, 1259).
+
+Results: [`validation/module_checks.json`](../validation/module_checks.json).
+
 ## Reproduce
 
 ```bash
@@ -149,4 +171,7 @@ python validation/fit_m50_scale.py --json validation/m50_pulse_scale.json
 python validation/check_m50_core.py --json validation/m50_core_check.json   # rounded when committed
 python docs/figures/make_m50_measured.py
 pytest tests/test_m50_measured.py
+# cooling hardware against published tests (v0.12.0):
+python validation/check_modules.py --json
+pytest tests/test_module_checks.py
 ```
