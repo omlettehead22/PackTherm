@@ -270,6 +270,45 @@ It uses Morris screening (SALib): each input moves across its range one level at
 
 `packtherm run` names a sensitivity study's files `<stem>_sensitivity_…`: the results document (the design, the inputs and their ranges, the ranking), the ranking CSV, every simulation's inputs and results (`_samples.csv`), and a chart with one panel per result.
 
+## `uncertainty`
+
+From v0.13.0. Optional: with this section the study asks how sure its picks are. It runs the grid study first, then every design that passes it again under many draws of the inputs the model is least sure of, all moving together. Every design meets the same draws. It runs from the command line, not in the web app or through the API, and a study can have only one of `search`, `sensitivity` and `uncertainty`. No extra packages are needed.
+
+It answers two questions that the picks alone don't:
+
+- **How often does a design pass every limit?** `pass_pct`, a share of the draws.
+- **How often would it still be the pick?** `wins_lightest_pct`, `wins_lowest_energy_pct`, `wins_balanced_pct` and `wins_cheapest_pct`, by the study's own rules in each draw. A design competes only if it passes in at least `min_pass_pct` of the draws.
+
+**The shares are of the draws, not the chance that a real pack passes.** The ranges below are judgements, drawn evenly (multipliers evenly in log) and independently.
+
+| Key | Default | Meaning |
+|---|---|---|
+| `samples` | 60 | Draws (≥ 10), by Latin hypercube, so each input's range is covered evenly. With 60, a share is good to about ± 6 to 13 points |
+| `seed` | 1 | The same seed gives the same draws |
+| `mode` | `fast` | Resolution of the drawn simulations (the grid runs in the study's own) |
+| `min_pass_pct` | 90 | A design must pass this share of the draws to compete for the picks |
+| `inputs` | null | Inputs to draw; null: all of them |
+| `ranges` | `{}` | `{input: [low, high]}` replacing an input's default range |
+
+| Input | Default range | What moves |
+|---|---|---|
+| `ambient` | −3 to +3 K | The study's ambient |
+| `resistance` | 0 to 1 | The cell's resistance, from its own (0) to the study's worst case (1) |
+| `cell_heat_capacity` | × 0.9 to 1.1 | The cell's specific heat |
+| `cell_conductivity` | × 0.7 to 1.3 | The cell's radial and axial thermal conductivity |
+| `entropic_heat` | × 0.5 to 1.5 | The reversible heat, dU/dT |
+| `tim_conductivity` | × 0.5 to 1.5 | The interface material's conductivity (cold plate and ribbon) |
+| `air_heat_transfer` | × 0.5 to 1.3 | The air's h. The low end covers the upper estimate from the one air-cooled module test found, which ran hotter than the model ([VALIDATION.md](VALIDATION.md#cooling-hardware-against-published-tests-v0120)) |
+| `coolant_heat_transfer` | × 0.7 to 1.3 | The coolant's h |
+| `flow` | × 0.8 to 1.2 | The air or coolant flow |
+| `roll_end` | × 0.7 to 1.5 | The resistance between the roll's end and a cold plate |
+| `fan_power` | × 0.5 to 2 | Fan power at a given flow (pressure drop and fan efficiency are assumed) |
+| `pump_power` | × 0.5 to 2 | Pump power at a given flow |
+| `electricity` | low to high | The price, across its low–high range |
+| `part_prices` | low to high | Every other price in [COST.md](COST.md), each across its own low–high range and independently |
+
+`packtherm run` names the files `<stem>_uncertainty_…`: the results document, one row per design (`_designs.csv`, with the 5th, 50th and 95th percentiles of its peak, running energy and cost), every draw's inputs (`_draws.csv`) and results (`_samples.csv`), and a chart (`_picks.png`). In the results document `picks` names the grid's picks, and `ranking` holds the rows per design. `cheapest` is the cheapest design on the grid's trade-off front.
+
 ## Results document
 
 `packtherm run` writes `<stem>_results.json` next to the designs CSV and the chart (`<stem>` is the name `packtherm design` uses). Format `packtherm_results: 1`, strict JSON (NaN and infinities become `null`):
