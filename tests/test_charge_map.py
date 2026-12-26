@@ -1,6 +1,7 @@
 """The charge map (v0.7.4): a charger that holds the current to what the datasheet allows."""
 
 import dataclasses
+import math
 
 import pytest
 
@@ -39,12 +40,15 @@ def test_the_bands():
 
 def test_off_by_default_so_measured_tests_replay_as_measured():
     _, load = _charge(LFP, 5.0, charger=False)
-    assert charge_map_summary(LFP, load) == {
+    s = charge_map_summary(LFP, load)
+    assert {k: s[k] for k in ("charge_held_min", "charge_late_min", "charge_left_pct", "regen_lost_Wh", "regen_in_Wh")} == {
         "charge_held_min": 0.0,
         "charge_late_min": 0.0,
         "charge_left_pct": 0.0,
         "regen_lost_Wh": 0.0,
+        "regen_in_Wh": 0.0,
     }
+    assert math.isnan(s["regen_recovered_pct"])  # no braking in a charge
     assert load.arrays()["current_A"].min() == pytest.approx(-LFP.capacity_Ah)  # the 1C asked for, at 5 degC
 
 

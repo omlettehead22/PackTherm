@@ -4,7 +4,7 @@ import { render, screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import coldDoc from "../../docs/examples/cold/module_30t_roadtrip_130kmh_15to10_m10c_results.json";
 import warmDoc from "../../docs/examples/module_m50_roadtrip_130kmh_35c_results.json";
-import { brakingRefusedText, heaterText, isCold, warmAfterText, warmingText } from "./cold";
+import { brakingBackText, brakingRefusedText, hasBraking, heaterText, isCold, warmAfterText, warmingText } from "./cold";
 import commuteDoc from "../../docs/examples/cold/module_30t_wltc3_m10c_results.json";
 import { Results } from "./components/Results";
 import type { Design, Results as ResultsDoc } from "./types";
@@ -76,5 +76,19 @@ describe("a cold study on the results screen", () => {
     const p = (commuteDoc as unknown as ResultsDoc).picks[0];
     expect(within(card).getByText("Braking refused").nextSibling?.textContent).toBe(brakingRefusedText(p));
     expect(within(card).queryByText("Charge held back")).toBeNull();
+  });
+
+  it("gives the braking taken back on the cards and in the table, for a drive with braking only", () => {
+    const doc = commuteDoc as unknown as ResultsDoc;
+    expect(brakingBackText({ regen_in_kWh: 2.208, regen_recovered_pct: 82.2 } as unknown as Design)).toBe("2.21 kWh (82 %)");
+    expect(brakingBackText({ regen_in_kWh: 0 } as unknown as Design)).toBeNull();
+    expect(hasBraking(doc.designs)).toBe(true);
+    expect(hasBraking(cold.designs)).toBe(false); // the cold morning: a road trip, no braking
+    show(doc);
+    for (const card of within(screen.getByRole("region", { name: "Recommended designs" })).getAllByRole("article")) {
+      const p = doc.picks.find((q) => q.design === within(card).getByRole("heading").textContent)!;
+      expect(within(card).getByText("Braking taken back").nextSibling?.textContent).toBe(brakingBackText(p));
+    }
+    expect(heads().some((x) => x.startsWith("Braking back"))).toBe(true);
   });
 });

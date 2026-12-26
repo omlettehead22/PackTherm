@@ -40,3 +40,15 @@ export function brakingRefusedText(d: Design): string | null {
   const m = num(d.charge_held_min) ?? 0;
   return `${m.toFixed(0)} min, ${kWh.toFixed(2)} kWh`;
 }
+
+/** "1.23 kWh (52 %)": braking the pack took back and its share of what the drive offered (v0.11.3); null
+ *  for a duty without braking, or results from before 0.11.3. */
+export function brakingBackText(d: Design): string | null {
+  const got = num(d.regen_in_kWh);
+  const pct = num(d.regen_recovered_pct);
+  if (got === null || pct === null) return null;
+  return `${got.toFixed(2)} kWh (${pct.toFixed(0)} %)`;
+}
+
+/** Do these results have braking to report (a braking duty, 0.11.3 or later)? */
+export const hasBraking = (designs: Design[]) => designs.some((d) => num(d.regen_recovered_pct) !== null);

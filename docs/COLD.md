@@ -20,7 +20,7 @@ The charge map was already in force, and stays so: a design whose cells are too 
 - **Liquid designs** (bottom plate, side ribbon, fin plates) get an electric coolant heater in the loop. It is limited to its power, and holds its outlet at or below `options.heater_max_C` (40 °C).
 - **Air and sealed designs** get film heaters on the cells. Their heat is spread through the cell, as the cell's own heat is: for the tens of minutes a warm-up takes, a cell evens out inside.
 - **When:** while the cell is below `heat_to_C`, during the duty, with 2 K of hysteresis. The modelled outlet cell's temperature switches the heater, and the inlet and edge cells' heaters follow it, as one controller switches a whole pack.
-- **Electricity:** all of it becomes heat. It counts in the running energy (`aux_energy_Wh`, and so the running-energy share, the picks, a search's `energy` and the cost), and is reported on its own as `heater_Wh` per cell and `heating_kWh` for the pack.
+- **Electricity:** all of it becomes heat. It counts in the running energy (`aux_energy_Wh`, and so the running-energy share, the picks, a search's `energy` and the cost), as does any braking the charge map refused (v0.11.3), and is reported on its own as `heater_Wh` per cell and `heating_kWh` for the pack.
 - **From the grid:** energy spent before the duty (a pre-warm, below) or while charging is `heater_grid_Wh` and `heating_grid_kWh`; the rest came from the pack.
 - **Mass:** 0.2 kg per kW for a coolant heater (BatPaC v5.0, Argonne), 1 kg per kW for film heaters (an assumption: silicone-rubber pads at about 1 kW per square metre of cell, 1 kg per square metre; no public figure was found).
 - **Cost** ([COST.md](COST.md)): a coolant heater £15–40 per kW (the low end is BatPaC's heating system, about $20 a pack for its default 1 kW heater; the high end an assumption), film heaters £10–60 per kW (an assumption).
@@ -42,13 +42,13 @@ At −10 °C, a few minutes' drive and a rapid charge to 80 % (the example above
 - At 6 kW the designs without PCM wait under a minute; with PCM, up to 4 min. PCM's heat capacity is more to warm: at 3 kW it waits 9–13 min against 6–7 without.
 - A coolant heater warms a bottom plate's cells from the base: at 6 kW their in-cell spread is 4.1–4.3 K, near the 5 K limit, against 1.4–1.7 K for a side ribbon.
 
-## Found: a cold commute on the Samsung 30T (v0.11.2)
+## Found: a cold commute on the Samsung 30T (v0.11.2, braking counted from v0.11.3)
 
 Three WLTC cycles of city and suburban driving at −10 °C, no charging ([example](examples/cold/30t_cold_commute_m10c.yaml)), with no heater and with 3 kW:
 
-- **Braking is the cost of a cold pack.** Below 0 °C the charge map refuses the braking current and the friction brakes take it: without a heater, 2.4 kWh of it for the pack over the 90 minutes (`regen_lost_kWh`). The cells barely warm themselves (to −6.5 °C at most): at a commute's currents they make little heat.
-- **A 3 kW heater roughly pays for itself, and no more.** Without PCM it spends 1.62 kWh warming the cells (warm after 32 min) and cuts the refused braking to 0.42 kWh, winning back 1.98 kWh. That is counted at the cell's nominal voltage, before the losses of charging cold cells, so the real gain is smaller. With PCM it spends 2.0–2.4 kWh for a little less back.
-- **The picks choose no heater.** The running energy counts the heater's electricity but not the braking it wins back, so here the picks are not the whole answer: compare `heating_kWh` with the difference in `regen_lost_kWh`.
+- **Braking is the cost of a cold pack.** Below 0 °C the charge map refuses the braking current and the friction brakes take it: without a heater the pack takes back none of its 2.65 kWh of braking over the 90 minutes (`regen_lost_kWh`). The cells barely warm themselves (to −6.5 °C at most): at a commute's currents they make little heat.
+- **A 3 kW heater pays for itself.** Without PCM it spends 1.62 kWh warming the cells (warm after 32 min), and the pack then takes back 2.21 kWh of braking, 82 % of what the drive offers (`regen_in_kWh`, `regen_recovered_pct`); 0.48 kWh is still refused before the cells are warm. Both are measured at the cell's terminals, so the energy taken back includes the losses of charging cold cells.
+- **The picks credit it (v0.11.3).** Refused braking counts in the running energy, so the heated sealed pack is the lowest-energy pick: 14.4 % of the energy the cells move, against 21.1 % without a heater, and £429–2,185 over 8 years against £503–2,532. The balanced pick still has no heater, which costs 0.8 % of mass. In v0.11.2, before braking was counted, every pick had no heater.
 
 ## In the results
 
@@ -59,7 +59,8 @@ Three WLTC cycles of city and suburban driving at −10 °C, no charging ([examp
 | `heating_kWh`, `heating_grid_kWh` | The same for the pack |
 | `warm_min` | Minutes from the start until the cell's mean first reached `heat_to_C`; blank if it never did |
 | `T_low_discharging_C` | The coldest any modelled cell got while discharging |
-| `regen_lost_Wh`, `regen_lost_kWh` | Braking energy the charge map refused (the friction brakes took it), per cell and for the pack, at the cell's nominal voltage (v0.11.2) |
+| `regen_lost_Wh`, `regen_lost_kWh` | Braking energy the charge map refused (the friction brakes took it), per cell and for the pack (v0.11.2; at the cell's terminal voltage from v0.11.3). It counts in the running energy from v0.11.3 |
+| `regen_in_Wh`, `regen_in_kWh`, `regen_recovered_pct` | Braking energy the cell took back at its terminals, and its share of the braking offered (taken back plus refused) (v0.11.3) |
 | `mass_hw_heater_g`, `cost_heater_gbp` | The heater's mass per cell and cost per pack |
 
 The site shows the heater, when the cells were warm, the warming energy and how long the charger held back on the pick cards, and the heater, warm-up time and warming energy in the table.
@@ -71,5 +72,5 @@ The site shows the heater, when the cells were warm, the warming energy and how 
 - **The charger follows the cell's mean temperature** (as since v0.7.4). While a cell warms, its coldest point can still be a degree or two below 0 °C when charging starts; the results warn when it is ("Charging at −1.6 degC, below the 0 degC limit").
 - **The 30T in the cold** is its fit's weakest part: its voltage checks below 0 °C are 44–79 mV, against 13–28 mV from 40 to 0 °C ([BACKLOG.md](BACKLOG.md) items 6 and 7).
 - **One controller per design.** The outlet cell's temperature switches every heater. A real pack switches on its coldest sensor, often an edge cell, so it may heat a little longer.
-- **Refused braking is reported, not charged.** The running energy and the picks don't count it (v0.11.2).
+- **Refused braking is charged at the cell's terminal voltage** of the moment it was refused, and braking taken back is measured at the terminals, so it includes the losses of charging. Braking only happens on WLTC duties; the road trip drives at a steady speed.
 - **No cabin.** A car warming its cabin draws from the same pack; that energy is not counted.

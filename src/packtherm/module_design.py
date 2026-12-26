@@ -530,7 +530,10 @@ def evaluate_module_design(
         T_mean = 0.5 * (res.T_max + res.T_min) - KELVIN
         warm = np.flatnonzero(T_mean >= study.heat_to_C)
         warm_min = float(res.t[warm[0]] / 60.0) if warm.size else np.nan
-    aux_Wh = fan_pump_Wh + chiller_Wh + heater_Wh
+    # v0.11.3: braking the charge map refused (the friction brakes took it) is energy the design costs the car, as
+    # the fans' is: a design that keeps the cells able to take braking is credited for it
+    braking_lost_Wh = getattr(r.load, "regen_lost_Ws", 0.0) / 3600.0
+    aux_Wh = fan_pump_Wh + chiller_Wh + heater_Wh + braking_lost_Wh
 
     hw = hardware_mass_per_cell(cell, module, study.pack, chilled=d.chilled, heater_kW=d.heater_kW)
     m_hw = hw["total"]
@@ -688,6 +691,7 @@ def evaluate_module_design(
         "recovery_min": recovery_min,
         **charged,
         "regen_lost_kWh": charged["regen_lost_Wh"] * study.pack.cells(cell) / 1e3,  # v0.11.2, for the pack
+        "regen_in_kWh": charged["regen_in_Wh"] * study.pack.cells(cell) / 1e3,  # v0.11.3
         "T_limit_C": T_limit,
         "T_margin_C": T_limit - T_peak,
         "feasible": not any(bad for _, bad in fails),
