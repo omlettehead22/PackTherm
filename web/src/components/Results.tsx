@@ -4,7 +4,7 @@ import { useId, useMemo, useState } from "react";
 import { api } from "../api";
 import { chartSvg, svgToPng } from "../chart/export";
 import { chartLegend, failWords, PICK_LABEL, pickNumbers, TradeoffChart } from "../chart/TradeoffChart";
-import { brakingRefusedText, heaterText, isCold, warmAfterText, warmingText } from "../cold";
+import { brakingBackText, brakingRefusedText, hasBraking, heaterText, isCold, warmAfterText, warmingText } from "../cold";
 import { costRange, hasCosts } from "../cost";
 import { fileStem, toYaml } from "../study";
 import { studyLink } from "../share";
@@ -357,6 +357,12 @@ function PickCards({ picks, designs, cold }: { picks: Pick[]; designs: Design[];
                   )}
                 </>
               )}
+              {brakingBackText(p) !== null && (
+                <div>
+                  <dt>Braking taken back</dt>
+                  <dd>{brakingBackText(p)}</dd>
+                </div>
+              )}
               {costRange(p, "cost") !== null && (
                 <div>
                   <dt>Parts per pack</dt>
@@ -406,6 +412,7 @@ type SortKey =
   | "heater_kW"
   | "warm_min"
   | "heating_kWh"
+  | "regen_recovered_pct"
   | "feasible";
 
 const COLUMNS: { key: SortKey; label: string; unit?: string; digits?: number }[] = [
@@ -421,6 +428,8 @@ const COLUMNS: { key: SortKey; label: string; unit?: string; digits?: number }[]
   { key: "heater_kW", label: "Heater", unit: "kW", digits: 0 },
   { key: "warm_min", label: "Warm after", unit: "min", digits: 0 },
   { key: "heating_kWh", label: "Warming", unit: "kWh", digits: 2 },
+  // v0.11.3: a braking duty's
+  { key: "regen_recovered_pct", label: "Braking back", unit: "%", digits: 0 },
   // v0.11.0: shown as low–high ranges, sorted by the middle of the range
   { key: "cost_gbp", label: "Parts", unit: "£" },
   { key: "lifetime_cost_gbp", label: "With running", unit: "£" },
@@ -449,7 +458,13 @@ export function DesignTable({
   const [sort, setSort] = useState<{ key: SortKey; asc: boolean }>({ key: "mass_overhead_pct", asc: true });
   const [filter, setFilter] = useState<Filter>("all");
   const numbers = pickNumbers(designs, picks);
-  const columns = COLUMNS.filter((c) => (hasCosts(designs) || !RANGE[c.key]) && (cold || !COLD_ONLY.has(c.key)));
+  const braking = hasBraking(designs);
+  const columns = COLUMNS.filter(
+    (c) =>
+      (hasCosts(designs) || !RANGE[c.key]) &&
+      (cold || !COLD_ONLY.has(c.key)) &&
+      (braking || c.key !== "regen_recovered_pct"),
+  );
   const rows = useMemo(() => {
     const r = designs
       .map((d, i) => ({ d, i }))

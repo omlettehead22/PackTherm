@@ -245,6 +245,13 @@ def test_cold_braking_is_refused_and_counted():
     assert bare["regen_lost_Wh"] > 0 and bare["charge_held_min"] > 0
     assert heated["regen_lost_Wh"] < bare["regen_lost_Wh"]
     assert bare["regen_lost_kWh"] == pytest.approx(bare["regen_lost_Wh"] * N / 1e3)
+    # v0.11.3: what the heater wins back is braking taken back, and refused braking is energy the design costs
+    assert heated["regen_in_Wh"] > bare["regen_in_Wh"] >= 0.0
+    assert heated["regen_in_kWh"] == pytest.approx(heated["regen_in_Wh"] * N / 1e3)
+    assert 0 <= bare["regen_recovered_pct"] < heated["regen_recovered_pct"] < 100
+    for r in (bare, heated):
+        parts = r["fan_pump_Wh"] + r["chiller_Wh"] + r["heater_Wh"] + r["regen_lost_Wh"]
+        assert r["aux_energy_Wh"] == pytest.approx(parts)
     # A warm study refuses nothing
     warm = StudySpec(
         validate(
@@ -256,4 +263,5 @@ def test_cold_braking_is_refused_and_counted():
             )
         )
     ).build()
-    assert evaluate_module_design(warm, warm.designs()[0], inlet=False)["regen_lost_Wh"] == 0.0
+    w = evaluate_module_design(warm, warm.designs()[0], inlet=False)
+    assert w["regen_lost_Wh"] == 0.0 and w["regen_in_Wh"] > 0 and w["regen_recovered_pct"] == pytest.approx(100.0)

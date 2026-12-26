@@ -79,13 +79,14 @@ export const BRIEFS = {
     more: [
       "All three come from the trade-off front. The balanced pick is the front design closest to ideal (lightest and cheapest to run at once), with mass and energy each scaled across the front. Each pick is re-run with a worn cell's higher resistance; one that fails then is flagged.",
 
-      "In a cold study (results from 0.11.1) each card also gives the design's heater, when the cells were warm, the energy spent warming them (and how much of it came from the grid, before the duty or while charging), and how long the charger held back (on a drive with braking, the braking it refused instead: 0.11.2). A heater's energy counts in the running energy but the braking it wins back does not, so it is only picked where a design needs it to pass.",
+      "On a drive with braking (results from 0.11.3) each card gives the braking the pack took back, and its share of the braking the drive offered. Braking the charge map refused (cells too cold or too hot to charge) counts in the running energy, as the fans' energy does: the friction brakes took it, and the car has to make it up.",
+      "In a cold study (results from 0.11.1) each card also gives the design's heater, when the cells were warm, the energy spent warming them (and how much of it came from the grid, before the duty or while charging), and how long the charger held back (on a drive with braking, the braking it refused instead: 0.11.2). From 0.11.3 the refused braking counts in the running energy too, so a heater that wins braking back is credited for it.",
     ],
   },
   chart: {
     line: "Each dot is a design: across, the mass it adds; up, the energy its cooling uses. Lower and further left is better.",
     more: [
-      "Mass added is the filler and cooling hardware per cell, as a share of the cell's own mass. Energy is what the fans, pumps and chiller use, as a share of the energy the cells move in and out. Designs that fail a limit are drawn hollow, squares have a chiller, and the stepped line is the trade-off front.",
+      "Mass added is the filler and cooling hardware per cell, as a share of the cell's own mass. Energy is what the fans, pumps, chiller and any heater use, with any braking the charge map refused, as a share of the energy the cells move in and out. Designs that fail a limit are drawn hollow, squares have a chiller, and the stepped line is the trade-off front.",
       "Parts cost (results from 0.11.0) puts the cooling parts' cost per pack across instead: the middle of its low–high range in pounds. The stepped line is then the front for cost and energy, drawn as the study's own is: from the designs that pass, less any that failed the worst-case resistance check. Only designs on the mass front are re-checked, so a design on the cost front may not have been.",
     ],
   },

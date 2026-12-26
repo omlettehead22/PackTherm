@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.11.3
+
+Braking energy, counted. The WLTC duty always sent braking back to the battery (70 % from the wheels, up to 80 kW), but the results didn't say what it was worth, and the picks didn't credit a design that kept the cells able to take it.
+
+- **New: braking taken back.**
+  - `regen_in_Wh` per cell and `regen_in_kWh` for the pack: the braking energy the cells took back, at their terminals.
+  - `regen_recovered_pct`: its share of the braking the drive offered (taken back plus refused).
+  - The site shows it on the pick cards, and a "Braking back" column in the table, for any duty with braking.
+- **Changed: refused braking counts in the running energy.** Braking the charge map refused (cells too cold or too hot to charge) is energy the friction brakes threw away and the car has to make up. It now counts in the running energy with the fans, pumps, chiller and heater, so the picks, a search's `energy` objective and the lifetime cost all credit a design that keeps the cells able to take braking.
+- **Changed: refused braking is measured at the cell's terminal voltage** at the moment it was refused, not the nominal voltage (`regen_lost_Wh`, `regen_lost_kWh`).
+- **Unchanged: every study without refused braking.** The road trip, constant and storage duties have no braking, and the hot WLTC example refuses none: its rerun gives the same numbers in every column, with the new ones added.
+- **Found, the cold commute again (30T, three WLTC cycles at −10 °C):** the heater now pays for itself in the results.
+  - **No heater:** the pack takes back none of its 2.65 kWh of braking.
+  - **A 3 kW heater:** spends 1.62 kWh and the pack takes back 2.21 kWh, 82 % of it.
+  - **The heated pack is now the lowest-energy pick:** 14.4 % of the energy moved against 21.1 %, and £429–2,185 over 8 years against £503–2,532. In v0.11.2 no pick had a heater.
+- **Regenerated:** the cold commute and the hot WLTC examples.
+
 ## 0.11.2
 
 Example studies and site presets for cost and the cold. One new result column, and one fix the new examples turned up.

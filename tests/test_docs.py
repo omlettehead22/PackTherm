@@ -149,7 +149,10 @@ def test_cheapest_to_own_and_cold_commute_claims():
     air = srch.loc[srch.design.str.startswith("air") & srch.pareto.astype(bool)].iloc[0]
     gair = grid.loc["air 0.3 g/s, no filler"]
     assert air.design == "air 0.245 g/s, 3.6 mm gap, no filler"
-    assert f"about {round(air.running_kWh, -1):,.0f} kWh over 8 years, against {round(gair.running_kWh, -1):,.0f} kWh" in README
+    assert (
+        f"about {round(air.running_kWh, -1):,.0f} kWh over 8 years, against {round(gair.running_kWh, -1):,.0f} kWh"
+        in README
+    )
     assert f"{rng(air.lifetime_cost_low_gbp, air.lifetime_cost_high_gbp)} with the parts instead of " in README
     assert rng(gair.lifetime_cost_low_gbp, gair.lifetime_cost_high_gbp) in README
     assert air.mass_overhead_pct == pytest.approx(gair.mass_overhead_pct)  # "the same mass"
@@ -159,9 +162,24 @@ def test_cheapest_to_own_and_cold_commute_claims():
         json.loads((EX / "cold" / "module_30t_wltc3_m10c_results.json").read_text(encoding="utf-8"))["designs"]
     ).set_index("design")
     bare, heated = t.loc["sealed (no cooling), no filler"], t.loc["sealed (no cooling), 3 kW heater, no filler"]
-    assert f"{bare.regen_lost_kWh:.1f} kWh of it for the pack without a heater" in README
-    assert f"spends {heated.heating_kWh:.2f} kWh warming the cells and cuts that to {heated.regen_lost_kWh:.2f} kWh" in README
-    assert f"wins back {bare.regen_lost_kWh - heated.regen_lost_kWh:.2f} kWh" in README
+    assert bare.regen_in_kWh == 0.0  # "takes back none"
+    assert f"takes back none of its {bare.regen_lost_kWh:.2f} kWh of braking" in README
+    assert (
+        f"spends {heated.heating_kWh:.2f} kWh warming the cells and the pack then takes back "
+        f"{heated.regen_in_kWh:.2f} kWh, {heated.regen_recovered_pct:.0f} % of it"
+    ) in README
+    assert heated.heating_kWh < bare.regen_lost_kWh - heated.regen_lost_kWh  # "pays for itself"
+    picks = {
+        p["pick"]: p
+        for p in json.loads((EX / "cold" / "module_30t_wltc3_m10c_results.json").read_text(encoding="utf-8"))["picks"]
+    }
+    assert picks["lowest_energy"]["design"] == heated.name and picks["balanced"]["design"] == bare.name
+    assert f"{heated.aux_energy_pct:.1f} % of the energy moved against {bare.aux_energy_pct:.1f} %" in README
+    assert (
+        f"£{heated.lifetime_cost_low_gbp:,.0f}–{heated.lifetime_cost_high_gbp:,.0f} over 8 years against "
+        f"£{bare.lifetime_cost_low_gbp:,.0f}–{bare.lifetime_cost_high_gbp:,.0f}"
+    ) in README
+    assert f"for its {heated.mass_overhead_pct:.1f} % of mass" in README
 
 
 def test_wltc_claims():
