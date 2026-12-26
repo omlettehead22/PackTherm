@@ -936,6 +936,7 @@ def design_of_row(row, flow_g_s: float | None = None) -> ModuleDesign:
         inlet_C=float(row["inlet_C"]) if row["chilled"] else None,
         filler=None if row["filler"] == "none" else row["filler"],
         gap_mm=float(row["gap_mm"]),
+        heater_kW=float(row.get("heater_kW", 0.0) or 0.0),  # v0.12.0: the least flow used to drop the heater
     )
 
 
