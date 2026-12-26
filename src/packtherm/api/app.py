@@ -220,7 +220,7 @@ def create_app(settings: Settings | None = None, start_scheduler: bool = True) -
         study = StudySpec(spec).build()
         n = len(study.designs())
         problems = []
-        for sec in ("search", "sensitivity"):  # v0.6.14-15: many simulations, and optional extras
+        for sec in ("search", "sensitivity", "uncertainty"):  # v0.6.14-15: many simulations, and optional extras
             if sec in spec:
                 problems.append(f"{sec}: runs from the command line (packtherm run), not through the API yet")
         if not unlimited:
