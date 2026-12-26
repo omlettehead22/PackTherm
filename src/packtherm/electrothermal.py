@@ -120,6 +120,7 @@ class ElectroThermalLoad:
         self.charge_owed_As = 0.0
         self._makeup_A = 0.0
         self.charge_held_s = 0.0
+        self.regen_lost_As = 0.0  # v0.11.2: braking charge the map refused (the friction brakes took it)
         self.charge_makeup_s = 0.0
         self.log = {k: [] for k in ("t", "current_A", "soc", "R_ohm", "Q_irr_W", "Q_rev_W", "V", "I_abs_A", "I_req_A")}
 
@@ -180,6 +181,7 @@ class ElectroThermalLoad:
             q = self._step(t, dt, T_cell, target)
             if target - current > 1e-12:
                 self.charge_held_s += dt
+                self.regen_lost_As += (target - current) * dt
             return q
         if current < 0.0:
             self._makeup_A = -current
@@ -382,7 +384,8 @@ CHARGE_LEFT_MAX = (
 
 def charge_map_summary(cell: Cell, load) -> dict:
     """What the charger did (v0.7.4): minutes it held the current back, minutes it spent making that up
-    after the duty, and the share of the capacity never made up by the end of the run (%)."""
+    after the duty, and the share of the capacity never made up by the end of the run (%). With braking
+    (v0.11.2): the braking energy the map refused, at the cell's nominal voltage (Wh per cell)."""
     held = getattr(load, "charge_held_s", 0.0)
     makeup = getattr(load, "charge_makeup_s", 0.0)
     owed = getattr(load, "charge_owed_Ah", 0.0)
@@ -392,6 +395,7 @@ def charge_map_summary(cell: Cell, load) -> dict:
         "charge_held_min": held / 60.0,
         "charge_late_min": makeup / 60.0,
         "charge_left_pct": 100.0 * owed / cell.capacity_Ah,
+        "regen_lost_Wh": getattr(load, "regen_lost_As", 0.0) * cell.V_nominal / 3600.0,
     }
 
 

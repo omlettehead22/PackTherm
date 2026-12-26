@@ -214,5 +214,48 @@
     ]
    }
   }
+ },
+ {
+  "label": "Cold morning: heater or not?",
+  "file": "cold/30t_cold_charge_m10c.yaml",
+  "study": {
+   "packtherm_study": 1,
+   "name": "30T cold morning, -10 degC",
+   "cell": "30T",
+   "ambient_C": -10,
+   "duty": {
+    "type": "roadtrip",
+    "speed_kmh": 130,
+    "soc_start": 0.15,
+    "soc_arrive": 0.1
+   },
+   "design_space": {
+    "heaters_kW": [
+     0,
+     3,
+     6
+    ]
+   }
+  }
+ },
+ {
+  "label": "Cold commute: does a heater pay?",
+  "file": "cold/30t_cold_commute_m10c.yaml",
+  "study": {
+   "packtherm_study": 1,
+   "name": "30T cold commute, -10 degC",
+   "cell": "30T",
+   "ambient_C": -10,
+   "duty": {
+    "type": "wltc",
+    "cycles": 3
+   },
+   "design_space": {
+    "heaters_kW": [
+     0,
+     3
+    ]
+   }
+  }
  }
 ]

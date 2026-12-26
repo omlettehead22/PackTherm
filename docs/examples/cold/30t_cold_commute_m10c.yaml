@@ -1,0 +1,12 @@
+# Samsung 30T pack on a cold commute (v0.11.2): soaked at -10 degC, then three WLTC cycles
+# of city and suburban driving, no charging. Does warming the cells pay for itself in lower
+# losses? Each design is tried with no heater and with 3 kW (docs/COLD.md).
+packtherm_study: 1
+name: 30T cold commute, -10 degC
+cell: 30T
+ambient_C: -10
+duty:
+  type: wltc
+  cycles: 3
+design_space:
+  heaters_kW: [0, 3]

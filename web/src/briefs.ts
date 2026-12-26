@@ -79,7 +79,7 @@ export const BRIEFS = {
     more: [
       "All three come from the trade-off front. The balanced pick is the front design closest to ideal (lightest and cheapest to run at once), with mass and energy each scaled across the front. Each pick is re-run with a worn cell's higher resistance; one that fails then is flagged.",
 
-      "In a cold study (results from 0.11.1) each card also gives the design's heater, when the cells were warm, the energy spent warming them (and how much of it came from the grid, before the duty or while charging), and how long the charger held back. A heater's energy counts in the running energy, so it is only picked where a design needs it to pass.",
+      "In a cold study (results from 0.11.1) each card also gives the design's heater, when the cells were warm, the energy spent warming them (and how much of it came from the grid, before the duty or while charging), and how long the charger held back (on a drive with braking, the braking it refused instead: 0.11.2). A heater's energy counts in the running energy but the braking it wins back does not, so it is only picked where a design needs it to pass.",
     ],
   },
   chart: {

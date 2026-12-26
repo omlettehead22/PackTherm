@@ -45,6 +45,9 @@ PRESETS = [  # (file, label), in the order the app shows them
     ("pcm/m50_pcm_no_chiller_30c.yaml", "PCM instead of a chiller?"),
     ("pcm/m50_pcm_repeated_peaks_30c.yaml", "PCM between repeated peaks"),
     ("flat/calb_roadtrip_35c.yaml", "Prismatic cells in a stack"),  # v0.7.1
+    # v0.11.2: the cold (docs/COLD.md)
+    ("cold/30t_cold_charge_m10c.yaml", "Cold morning: heater or not?"),
+    ("cold/30t_cold_commute_m10c.yaml", "Cold commute: does a heater pay?"),
 ]
 CELLS = [
     ("user_cell_mj1.yaml", "LG MJ1 (NMC 18650)"),

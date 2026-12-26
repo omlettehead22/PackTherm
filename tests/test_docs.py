@@ -128,6 +128,42 @@ def test_cold_morning_claims():
     assert f"against {r6.dT_cell_C.min():.1f}–{r6.dT_cell_C.max():.1f} K with a side ribbon" in README
 
 
+def test_cheapest_to_own_and_cold_commute_claims():
+    """v0.11.2: the README's cost-search and cold-commute figures, from their example results."""
+    import pandas as pd
+
+    def rng(lo, hi):
+        return f"£{lo:,.0f}–{hi:,.0f}"
+
+    srch = pd.DataFrame(_results("roadtrip_130kmh_35c_search_mass_cost")["designs"])
+    grid = pd.DataFrame(_results("roadtrip_130kmh_35c")["designs"]).set_index("design")
+    ok = srch[srch.feasible & ~srch.fragile.astype(bool)]
+    cheap = ok.loc[ok.lifetime_cost_gbp.idxmin()]
+    assert cheap.design.startswith("ribbon 0.0298 g/s")
+    assert f"{rng(cheap.lifetime_cost_low_gbp, cheap.lifetime_cost_high_gbp)} over the 8 years" in README
+    assert f"({rng(cheap.cost_low_gbp, cheap.cost_high_gbp)} of parts)" in README
+    bal = grid.loc["ribbon 0.05 g/s, 3.5 mm gap, no filler"]
+    assert f"balanced pick at 0.05 g/s ({rng(bal.lifetime_cost_low_gbp, bal.lifetime_cost_high_gbp)})" in README
+    r02 = grid.loc["ribbon 0.02 g/s, 3.5 mm gap, no filler"]
+    assert bool(r02.fragile) and r02.lifetime_cost_gbp < cheap.lifetime_cost_gbp  # "cheaper again but fails that check"
+    air = srch.loc[srch.design.str.startswith("air") & srch.pareto.astype(bool)].iloc[0]
+    gair = grid.loc["air 0.3 g/s, no filler"]
+    assert air.design == "air 0.245 g/s, 3.6 mm gap, no filler"
+    assert f"about {round(air.running_kWh, -1):,.0f} kWh over 8 years, against {round(gair.running_kWh, -1):,.0f} kWh" in README
+    assert f"{rng(air.lifetime_cost_low_gbp, air.lifetime_cost_high_gbp)} with the parts instead of " in README
+    assert rng(gair.lifetime_cost_low_gbp, gair.lifetime_cost_high_gbp) in README
+    assert air.mass_overhead_pct == pytest.approx(gair.mass_overhead_pct)  # "the same mass"
+    assert f"({air.volume_overhead_pct:.0f} % added volume against {gair.volume_overhead_pct:.0f} %)" in README
+
+    t = pd.DataFrame(
+        json.loads((EX / "cold" / "module_30t_wltc3_m10c_results.json").read_text(encoding="utf-8"))["designs"]
+    ).set_index("design")
+    bare, heated = t.loc["sealed (no cooling), no filler"], t.loc["sealed (no cooling), 3 kW heater, no filler"]
+    assert f"{bare.regen_lost_kWh:.1f} kWh of it for the pack without a heater" in README
+    assert f"spends {heated.heating_kWh:.2f} kWh warming the cells and cuts that to {heated.regen_lost_kWh:.2f} kWh" in README
+    assert f"wins back {bare.regen_lost_kWh - heated.regen_lost_kWh:.2f} kWh" in README
+
+
 def test_wltc_claims():
     d = pd.DataFrame(_results("wltc3_35c")["designs"])
     cooled = d[d.cooling_kind != "natural"]

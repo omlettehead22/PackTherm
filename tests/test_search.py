@@ -1,6 +1,7 @@
 """Design search (v0.6.14): pymoo's NSGA-II over the design space as ranges."""
 
 import json
+from pathlib import Path
 
 import numpy as np
 import pytest
@@ -153,3 +154,14 @@ def test_file_stem_keeps_the_sign_of_the_ambient():
     base = {"packtherm_study": 1, "cell": "M50", "duty": {"type": "wltc"}}
     cold, warm = (file_stem(validate({**base, "ambient_C": a})) for a in (-5, 5))
     assert cold.endswith("_m5c") and warm.endswith("_5c")
+
+
+def test_a_search_with_other_objectives_gets_its_own_file_names():
+    """v0.11.2: the cost search must not overwrite the mass and energy search's files."""
+    from packtherm.study import file_stem, load_study
+
+    ex = Path(__file__).resolve().parents[1] / "docs" / "examples"
+    plain = file_stem(load_study(ex / "m50_roadtrip_35c_search.yaml").spec)
+    cost = file_stem(load_study(ex / "m50_roadtrip_35c_cost_search.yaml").spec)
+    assert plain == "module_m50_roadtrip_130kmh_35c_search"
+    assert cost == "module_m50_roadtrip_130kmh_35c_search_mass_cost"

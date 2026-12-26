@@ -227,3 +227,33 @@ def test_discharging_below_the_datasheet_limit_fails():
     warmed = evaluate_module_design(st, st.designs()[0], inlet=False)
     assert warmed["T_low_discharging_C"] > CELL.T_min_discharge_C and "cold" not in warmed["fail_reason"]
     assert warmed["heater_grid_Wh"] > 0
+
+
+def test_cold_braking_is_refused_and_counted():
+    """v0.11.2: below 0 degC the charge map refuses braking current; the friction brakes take it, and the
+    results say how much. A heater that warms the cells wins some of it back."""
+    st = StudySpec(
+        validate(
+            _doc(
+                duty={"type": "wltc", "cycles": 1},
+                space={"topologies": ["none"], "heaters_kW": [0, 3]},
+                options={"edge_cells": False},
+            )
+        )
+    ).build()
+    bare, heated = (evaluate_module_design(st, d, inlet=False) for d in st.designs())
+    assert bare["regen_lost_Wh"] > 0 and bare["charge_held_min"] > 0
+    assert heated["regen_lost_Wh"] < bare["regen_lost_Wh"]
+    assert bare["regen_lost_kWh"] == pytest.approx(bare["regen_lost_Wh"] * N / 1e3)
+    # A warm study refuses nothing
+    warm = StudySpec(
+        validate(
+            _doc(
+                ambient=25.0,
+                duty={"type": "wltc", "cycles": 1},
+                space={"topologies": ["none"]},
+                options={"edge_cells": False},
+            )
+        )
+    ).build()
+    assert evaluate_module_design(warm, warm.designs()[0], inlet=False)["regen_lost_Wh"] == 0.0

@@ -3,7 +3,9 @@
 //   2. run a small study (opened from a share link) and save its results file,
 //      which e2e/compare.py checks against `packtherm run`;
 //   3. time the hot road-trip example (39 designs, fast mode) and record how
-//      much was downloaded, for the step summary.
+//      much was downloaded, for the step summary;
+//   4. (v0.11.2) open both cold presets, then run a small cold study with both kinds of heater and a
+//      pre-warm, and save its results file, which compare.py checks too.
 // Usage: node e2e/browser-engine.mjs <site dir> <out dir>   (site dir from build_pages.py)
 import { spawn } from "node:child_process";
 import { cpSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
@@ -27,6 +29,14 @@ const STUDY = {
   design_space: { topologies: ["air", "ribbon"], fillers: ["none", "RT31"], air_flows_g_s: [0.3], coolant_flows_g_s: [0.03], chiller_C: [] },
 };
 const enc = Buffer.from(JSON.stringify(STUDY)).toString("base64url");
+// v0.11.2: a cold morning in four designs: film heaters (sealed) and a coolant heater (bottom plate), each
+// with and without 3 kW, after 5 minutes' warming on the plug.
+const COLD = {
+  packtherm_study: 1, cell: "30T", mode: "fast", ambient_C: -10,
+  duty: { type: "roadtrip", soc_start: 0.15, soc_arrive: 0.1, prewarm_min: 5, rest_h: 1 },
+  design_space: { topologies: ["none", "bottom"], fillers: ["none"], coolant_flows_g_s: [0.05], chiller_C: [], heaters_kW: [0, 3] },
+};
+const encCold = Buffer.from(JSON.stringify(COLD)).toString("base64url");
 
 const log = [];
 const say = (s) => { console.log(s); log.push(s); };
@@ -75,6 +85,24 @@ try {
     say(`Worker ${i + 1}: ${s.files} files; ${(s.network_bytes / 1e6).toFixed(1)} MB over the network, ${(s.cached_bytes / 1e6).toFixed(1)} MB from the browser's cache${s.unknown_files ? `, ${s.unknown_files} without timing details` : ""}; largest downloads: ${s.largest_downloads.join(", ")} (via ${s.initiators.join(", ")})`),
   );
   await page.screenshot({ path: join(outDir, "results.png"), fullPage: true });
+
+  // v0.11.2: the cold presets open, and a small cold study runs
+  await page.getByRole("button", { name: "New study" }).click(); // from the road trip's results to the form
+  for (const [label, n] of [["Cold morning: heater or not?", 69], ["Cold commute: does a heater pay?", 46]]) {
+    await page.getByRole("button", { name: label }).click(); // the presets sit on the form itself
+    await page.getByText(new RegExp(`${n} designs in fast mode`)).waitFor({ timeout: 120_000 });
+    say(`Preset "${label}" opens: ${n} designs`);
+  }
+  await page.goto(`${URL0}#/study/${encCold}`);
+  await page.getByText(/4 designs in fast mode/).waitFor({ timeout: 600_000 });
+  await page.getByText(/Engine ready/).waitFor({ timeout: 600_000 });
+  t = Date.now();
+  await run.click();
+  await page.getByRole("heading", { name: "Every design" }).waitFor({ timeout: 900_000 });
+  say(`Small cold study (4 designs, fast): ${((Date.now() - t) / 1000).toFixed(1)} s`);
+  const dlCold = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Results (JSON)" }).click();
+  await (await dlCold).saveAs(join(outDir, "browser_cold_results.json"));
   if (errors.length) throw new Error(`errors in the page:\n${errors.join("\n")}`);
 } finally {
   writeFileSync(join(outDir, "summary.md"), ["### In-browser engine", "", ...log.map((l) => `- ${l}`), ""].join("\n"));

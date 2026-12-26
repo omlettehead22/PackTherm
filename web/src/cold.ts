@@ -32,3 +32,11 @@ export const warmAfterText = (d: Design) => {
   const m = num(d.warm_min);
   return m === null ? "never" : `${m.toFixed(0)} min`;
 };
+
+/** "22 min, 2.41 kWh" of braking the charge map refused (v0.11.2), or null if none was. */
+export function brakingRefusedText(d: Design): string | null {
+  const kWh = num(d.regen_lost_kWh);
+  if (kWh === null || kWh <= 0) return null;
+  const m = num(d.charge_held_min) ?? 0;
+  return `${m.toFixed(0)} min, ${kWh.toFixed(2)} kWh`;
+}
