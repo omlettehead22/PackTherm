@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.14.0
+
+The path the air takes, and a correction to the air test in 0.12.0.
+
+- **Corrected: air is not modelled 9–13 K too cold.** 0.12.0 said that the one air-cooled module that could be reproduced (six 32700 cells in 2.5 m/s of air) ran that much hotter than the model. The mistake was in the check, not the model: it gave every cell unlimited fresh air. PackTherm's studies let the air warm as it takes the cells' heat, and with that the hottest cell comes to 48–52 °C if the air crosses one row, 50–55 °C for two and 52–57 °C for three, against 54–56 °C measured. The model itself was right, so no study's temperatures change; one input range does need setting again (below).
+  - It is a rough agreement, not a confirmation: the paper doesn't say how many rows the air crossed, and its cells differed by 1.4 K where the model has 7–9 K.
+- **New: air that goes round the cells.** `air_bypass_pct` (0 to 90 %, 0 by default) is the share of the fan's air that misses the gaps between the cells. It costs fan power and cools nothing. On the hot road trip, the air pick at the same fan flow peaks 1.2 K hotter with 30 % going round, and still passes.
+  - At a fixed fan flow the fan uses less, because less air is pushed through the gaps. For the same cooling, going round costs more.
+- **No separate value for the first row of cells.** Published correlations put the first row's heat transfer at 27 W/m²K at the air pick's flow and the rest higher; the model uses 30 throughout, which is about right for the first and cautious for the rest.
+- **Known: the uncertainty study's lower range for air (× 0.5) came from that check,** so it probably makes air look less certain than it is. 0.14.3 will set it again and rerun the study.
+
 ## 0.13.1
 
 The site recovers from a stalled load, and shows how sure the picks are.
@@ -37,7 +48,7 @@ The cooling hardware, checked against published tests. Until now only single cel
   - **Picks:** the same in every example but one.
   - **The exception, "PCM or more flow?" (cold plates only):** 0.05 g/s with air used to be every pick. It now fails at worst-case resistance by 0.5 K, so the picks are 0.1 g/s with air (lightest) and 0.05 g/s with RT42-EG (balanced and lowest energy). The page's old answer, "more flow wins", is corrected.
   - **One verdict** on the 39-design road trip: 0.02 g/s, 15 °C chiller and RT31-EG is no longer ready again in time (24 → 23 pass).
-- **Found, not explained: air may be modelled too kindly.** The one air-cooled module that could be reproduced (six 32700 cells in 2.5 m/s of air) ran 54–56 °C where the model gives 43–46 °C. The model's heat transfer is at the low end of standard correlations, and the paper doesn't say how the air was led past the cells, so nothing was changed. Treat air designs as the best case.
+- **Found, not explained: air may be modelled too kindly.** *(Wrong: corrected in 0.14.0.)* The one air-cooled module that could be reproduced (six 32700 cells in 2.5 m/s of air) ran 54–56 °C where the model gives 43–46 °C. The model's heat transfer is at the low end of standard correlations, and the paper doesn't say how the air was led past the cells, so nothing was changed. Treat air designs as the best case.
 - **Still unchecked:** the side ribbon, the cold plate's channels, the coolant warming along a module, and pressure drops.
 - **Fixed: the least flow kept no heater.** For a heated pick cooled by a flow, the search for its least flow ran the design without its heater (since v0.11.1). No example's pick was affected.
 - **New:** `validation/check_modules.py` and its results, with tests that hold the base-cooling match. `BottomPlate.R_end` takes your own value; left at `None` it depends on the cell's shape.

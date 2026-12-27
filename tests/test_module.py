@@ -470,3 +470,17 @@ def test_coolant_rise_is_measured_from_the_inlet():
     # most of it, and the inlet's 10 K step at hand-back confuses it further.
     assert 5.0 < rise < 10.0
     assert abs(float(r.T_coolant.max() - r.T_coolant[1]) - rise) > 1.0
+
+
+def test_air_that_goes_round_the_cells():
+    """v0.14.0: bypass air costs fan power and carries no heat."""
+    all_through, some = AirFlow(), AirFlow(bypass=0.3)
+    assert some.mdot == pytest.approx(0.7 * all_through.mdot) and some.mdot_fan == all_through.mdot_fan
+    assert some.h == AirFlow(flow_g_s_per_cell=0.7 * 0.3).h
+    # The same cooling needs more fan flow and more fan power.
+    same = AirFlow.with_h(all_through.h, bypass=0.3)
+    assert same.h == pytest.approx(all_through.h) and same.mdot == pytest.approx(all_through.mdot)
+    assert same.pump_power_W_per_cell == pytest.approx(all_through.pump_power_W_per_cell / 0.7)
+    for bad in (-0.1, 1.0):
+        with pytest.raises(ValueError, match="bypass"):
+            AirFlow(bypass=bad)

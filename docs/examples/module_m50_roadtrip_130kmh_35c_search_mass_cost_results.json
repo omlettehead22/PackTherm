@@ -61,6 +61,7 @@
   "options": {
    "edge_cells": true,
    "wall_U": 5.0,
+   "air_bypass_pct": 0.0,
    "r_margin": 0.2,
    "chiller_cop": null,
    "chiller_runs": "event",
@@ -437,7 +438,8 @@
    "h_ref_W_m2K": 30.0,
    "dp_ref_Pa": 200.0,
    "fan_efficiency": 0.3,
-   "gap_ref_mm": 2.0
+   "gap_ref_mm": 2.0,
+   "bypass": 0.0
   },
   "chiller": {
    "cop": null,

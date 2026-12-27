@@ -204,6 +204,7 @@ Every combination is simulated (ribbons and fin plates widen to their minimum ga
 |---|---|---|
 | `edge_cells` | true | Also simulate cells on the module wall |
 | `wall_U` | 5 | Module wall heat-transfer coefficient, W/m²K |
+| `air_bypass_pct` | 0 | Share of the fan's air that goes round the cells instead of between them, 0 to 90 %. It costs fan power and cools nothing. 0 is a well-ducted pack, the best case (from v0.14.0) |
 | `r_margin` | 0.2 | Worst-case resistance margin above the datasheet maximum, for the re-check of the picks |
 | `chiller_cop` | null | Fixed chiller COP; null: from ambient (Carnot fraction) |
 | `chiller_runs` | `event` | `event` (then the radiator takes over) or `always` |
@@ -298,7 +299,7 @@ It answers two questions that the picks alone don't:
 | `cell_conductivity` | × 0.7 to 1.3 | The cell's radial and axial thermal conductivity |
 | `entropic_heat` | × 0.5 to 1.5 | The reversible heat, dU/dT |
 | `tim_conductivity` | × 0.5 to 1.5 | The interface material's conductivity (cold plate and ribbon) |
-| `air_heat_transfer` | × 0.5 to 1.3 | The air's h. The low end covers the upper estimate from the one air-cooled module test found, which ran hotter than the model ([VALIDATION.md](VALIDATION.md#cooling-hardware-against-published-tests-v0120)) |
+| `air_heat_transfer` | × 0.5 to 1.3 | The air's h. The low end was set by an air test that v0.14.0 found had been compared wrongly, so it is probably too low; v0.14.3 will set the range again |
 | `coolant_heat_transfer` | × 0.7 to 1.3 | The coolant's h |
 | `flow` | × 0.8 to 1.2 | The air or coolant flow |
 | `roll_end` | × 0.7 to 1.5 | The resistance between the roll's end and a cold plate |

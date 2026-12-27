@@ -266,6 +266,8 @@ SPACE_ITEMS = {  # per-item type and check for the lists
 OPTION_KEYS = {
     "edge_cells": (bool, True, None),
     "wall_U": (NUM, 5.0, _nonneg),
+    # v0.14.0: share of the fan's air that goes round the cells (packtherm.module.AirFlow.bypass)
+    "air_bypass_pct": (NUM, 0.0, _rule(min=0, max=90)(lambda x: None if 0 <= x <= 90 else "must be from 0 to 90")),
     "r_margin": (NUM, 0.2, _nonneg),
     "chiller_cop": (OPT_NUM, None, _optional(_pos)),
     "chiller_runs": (str, "event", _choice("event", "always")),
@@ -735,7 +737,7 @@ class StudySpec:
         from .cells import get_cell
         from .design import Requirements
         from .hardware import PackHardware
-        from .module import Chiller, Wall
+        from .module import AirFlow, Chiller, Wall
         from .module_design import ModuleStudy
 
         s = self.spec
@@ -777,6 +779,7 @@ class StudySpec:
             life_park_C=o["life_park_C"],
             edge_cells=o["edge_cells"],
             wall=Wall(U=o["wall_U"]),
+            air=AirFlow(bypass=o["air_bypass_pct"] / 100.0),
             pack=PackHardware(
                 pack_kWh=s["duty"]["pack_kWh"],
                 liquid_loop_kg=o["liquid_loop_kg"],
@@ -1185,6 +1188,7 @@ def _assumptions(st) -> dict:
             "dp_ref_Pa": a.dp_ref_Pa,
             "fan_efficiency": a.fan_efficiency,
             "gap_ref_mm": a.gap_ref_mm,
+            "bypass": a.bypass,
         },
         "chiller": {k: v for k, v in vars(st.chiller).items()},
         "wall_U_W_m2K": st.wall.U,
@@ -1235,6 +1239,7 @@ design_space:
 options:
   edge_cells: true              # also simulate cells on the module wall
   wall_U: 5                     # module wall, W/m2K
+  air_bypass_pct: 0             # air that goes round the cells, % of the fan's flow; 0 = well ducted
   r_margin: 0.2                 # worst-case resistance margin above the datasheet maximum
   chiller_cop: null             # null = from ambient (Carnot fraction)
   chiller_runs: event           # event (then radiator) or always

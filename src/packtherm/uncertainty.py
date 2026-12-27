@@ -38,7 +38,8 @@ INPUTS: dict[str, tuple[str, str, tuple[float, float], str]] = {
     "cell_conductivity": ("Cell thermal conductivity", "x", (0.7, 1.3), "scale"),
     "entropic_heat": ("Reversible heat (dU/dT)", "x", (0.5, 1.5), "scale"),
     "tim_conductivity": ("Interface (TIM) conductivity", "x", (0.5, 1.5), "scale"),
-    # The low end is where the one air-cooled module test found sits (docs/VALIDATION.md, v0.12.0).
+    # The low end came from an air test that had been compared wrongly (docs/VALIDATION.md, corrected in v0.14.0):
+    # probably too low. Kept until the uncertainty study is rerun.
     "air_heat_transfer": ("Air heat transfer", "x", (0.5, 1.3), "scale"),
     "coolant_heat_transfer": ("Coolant heat transfer", "x", (0.7, 1.3), "scale"),
     "flow": ("Air or coolant flow", "x", (0.8, 1.2), "scale"),

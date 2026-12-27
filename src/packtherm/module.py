@@ -288,6 +288,9 @@ class AirFlow:
     track_rise: bool = True
     gap_ref_mm: float = 2.0  # gap at which h_ref and dp_ref apply
     gap_mm: float | None = None  # the gap the air flows through; None = gap_ref_mm
+    # v0.14.0: share of the fan's air that goes round the cells instead of between them. It costs fan power and
+    # cools nothing. 0 is a well-ducted pack, the best case; no measured value was found.
+    bypass: float = 0.0
     name: str = "air"
 
     def __post_init__(self) -> None:
@@ -295,6 +298,8 @@ class AirFlow:
             raise ValueError("Air flow must be positive.")
         if self.gap_mm is not None and self.gap_mm <= 0:
             raise ValueError("Air gap must be positive.")
+        if not 0 <= self.bypass < 1:
+            raise ValueError("The share of air that bypasses the cells must be from 0 to below 1.")
 
     @property
     def _gap_ratio(self) -> float:
@@ -306,7 +311,7 @@ class AirFlow:
     @property
     def _speed_ratio(self) -> float:
         """Air speed between the cans relative to the reference (flow / gap)."""
-        return self.flow_g_s_per_cell / self.flow_ref_g_s * self._gap_ratio
+        return (1.0 - self.bypass) * self.flow_g_s_per_cell / self.flow_ref_g_s * self._gap_ratio
 
     @property
     def h(self) -> float:
@@ -314,12 +319,19 @@ class AirFlow:
 
     @property
     def mdot(self) -> float:
+        """Air passing between the cells [kg/s per cell]: what carries their heat."""
+        return (1.0 - self.bypass) * self.mdot_fan
+
+    @property
+    def mdot_fan(self) -> float:
+        """Air the fan moves [kg/s per cell], bypass included."""
         return self.flow_g_s_per_cell * 1e-3
 
     @property
     def pump_power_W_per_cell(self) -> float:
+        # The bypass is beside the cells, so all the air sees the cells' pressure drop.
         dp = self.dp_ref_Pa * self._speed_ratio**self.DP_EXP
-        return self.mdot / self.rho * dp / self.fan_efficiency
+        return self.mdot_fan / self.rho * dp / self.fan_efficiency
 
     def rise_K(self, Q_W_per_cell: float) -> float:
         return Q_W_per_cell / (self.mdot * self.cp) if self.track_rise else 0.0
@@ -328,7 +340,8 @@ class AirFlow:
     def with_h(cls, h: float, **kw) -> AirFlow:
         """The air flow that gives convective coefficient ``h``."""
         ref = cls(**kw)
-        return cls(flow_g_s_per_cell=ref.flow_ref_g_s * (h / ref.h_ref) ** (1.0 / cls.H_EXP) / ref._gap_ratio, **kw)
+        through = ref.flow_ref_g_s * (h / ref.h_ref) ** (1.0 / cls.H_EXP) / ref._gap_ratio
+        return cls(flow_g_s_per_cell=through / (1.0 - ref.bypass), **kw)
 
 
 @dataclass(frozen=True)
@@ -719,9 +732,9 @@ def air_fan_W_per_cell(cell: Cell, air: AirFlow, T_C: float = 25.0) -> float:
     """Fan power for a flat cell's gap (v0.7.1): the duct's pressure drop plus the pack's ducting
     (``dp_ref_Pa`` at the reference pack flow, growing as flow^1.8 as for cans), times the volume flow,
     over the fan's efficiency."""
-    ducting = air.dp_ref_Pa * (air.flow_g_s_per_cell / (air.flow_ref_g_s * pack_flow_scale(cell))) ** air.DP_EXP
+    ducting = air.dp_ref_Pa * (air.mdot * 1e3 / (air.flow_ref_g_s * pack_flow_scale(cell))) ** air.DP_EXP
     dp = flat_air_flow(cell, air, T_C).dp_Pa + ducting
-    return air.mdot / air.rho * dp / air.fan_efficiency
+    return air.mdot_fan / air.rho * dp / air.fan_efficiency
 
 
 def coolant_holdup_kg(cell: Cell, module: Module) -> float:
