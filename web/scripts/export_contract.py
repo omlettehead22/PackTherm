@@ -11,6 +11,8 @@ src/generated/library.json  the cell library (GET /cells), so the public site's
                             form shows before the in-browser engine has loaded
 src/generated/pcm.json      the phase-change materials (packtherm.materials), shown
                             in the setup's PCM section
+src/generated/uncertainty.json how often the road trip example's picks hold (v0.13.1), from the
+                            committed results of docs/examples/m50_roadtrip_35c_uncertainty.yaml
 src/generated/profiles.json every library cell's profile (packtherm.profile, v0.9.0),
                             loaded when the cell's profile is opened
 
@@ -61,6 +63,41 @@ def _unversioned(p: dict) -> dict:
     return {k: v for k, v in p.items() if k != "packtherm"}
 
 
+def _uncertainty() -> dict:
+    """The finished uncertainty example, cut down to what the site shows (v0.13.1)."""
+    name = "module_m50_roadtrip_130kmh_35c_uncertainty_results.json"
+    doc = json.loads((ROOT / "docs" / "examples" / name).read_text(encoding="utf-8"))
+    ranking = {r["design"]: r for r in doc["ranking"]}
+    n = doc["study"]["uncertainty"]["samples"]
+    picks = []
+    for key, design in doc["picks"].items():
+        r = ranking[design]
+        best = max(doc["ranking"], key=lambda x: x[f"wins_{key}_pct"])
+        picks.append(
+            {
+                "pick": key,
+                "design": design,
+                "pass_pct": round(r["pass_pct"], 1),
+                "wins_pct": round(r[f"wins_{key}_pct"], 1),
+                "competes": r["contender"],
+                "main_fail": r["main_fail"],
+                "cost_gbp": [round(r[f"lifetime_cost_gbp_{q}"]) for q in ("p5", "p50", "p95")],
+                "best": best["design"],
+                "best_wins_pct": round(best[f"wins_{key}_pct"], 1),
+            }
+        )
+    keys = ("cell", "ambient_C", "duty", "requirements", "design_space", "options")
+    return {
+        "version": doc["packtherm_version"],
+        "samples": n,
+        "designs": len(ranking),
+        "min_pass_pct": doc["study"]["uncertainty"]["min_pass_pct"],
+        "study": {k: doc["study"][k] for k in keys},
+        "inputs": doc["inputs"],
+        "picks": picks,
+    }
+
+
 def contract() -> dict[str, str]:
     """File name -> its text."""
     import yaml
@@ -93,6 +130,7 @@ def contract() -> dict[str, str]:
         "cells.json": dump(cells),
         "library.json": dump(library_summary()),
         "pcm.json": dump(pcm_summary()),
+        "uncertainty.json": dump(_uncertainty()),
         "profiles.json": json.dumps(
             {k: _unversioned(cell_profile(c, k)) for k, c in LIBRARY.items()}, separators=(",", ":"), ensure_ascii=False
         )

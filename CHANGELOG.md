@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.13.1
+
+The site recovers from a stalled load, and shows how sure the picks are.
+
+- **Fixed: the engine could load for ever.** If a download stopped part-way, the site waited for it without end and said nothing (it happened in CI on the v0.12.0 merge). Now:
+  - a download with nothing arriving for 20 seconds is cut and tried again, up to three times; a slow one that keeps moving is left alone;
+  - a worker that goes silent while loading (90 seconds) is replaced once, from the files already kept;
+  - if that fails too, the header says so and offers **Try again**, without reloading the page or losing the form, and the study is checked again once the engine is up;
+  - a browser whose storage hangs no longer blocks the load, and an engine that stopped by itself is replaced at the next check or run.
+- **New: the header counts the megabytes received** while the engine loads.
+- **New on the site: how sure are the picks?** The hot road trip's uncertainty result from v0.13.0: how often each pick passes, how often it is still the pick, what it costs, and what that means. It is on the start page, and under the picks when that example is run. It is a finished result, not a live run, which takes close to an hour on two cores; for your own study, use the command line.
+- **Checked in a real browser in CI:** a first visit where two downloads never answer has to recover by itself.
+
 ## 0.13.0
 
 How sure the picks are. A study judges every design at one set of inputs, though many of those are uncertain. A study file can now ask how often its picks survive when they all move.

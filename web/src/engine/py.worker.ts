@@ -2,6 +2,7 @@
 // A Web Worker running PackTherm under Pyodide (Python compiled to WebAssembly).
 // It answers {id, fn, args} messages by calling packtherm.browser.<fn>(...args).
 import { PYODIDE_URL, PYODIDE_VERSION } from "./config";
+import { steadyFetch, within } from "./steady";
 
 type Msg = { id: number; fn: string; args: unknown[] };
 
@@ -15,23 +16,35 @@ let mod: any = null;
 const CACHE = `packtherm-pyodide-${PYODIDE_VERSION}`;
 const KEEP = /\.(whl|zip|wasm|tar|json)$/;
 
+// v0.13.1: tell the page that something is still arriving, so it can tell a slow load from a stuck one.
+let received = 0;
+let told = 0;
+function onBytes(n: number) {
+  received += n;
+  const now = performance.now();
+  if (now - told < 250) return;
+  told = now;
+  self.postMessage({ beat: true, bytes: received });
+}
+
+const CACHE_MS = 5_000; // a browser's storage can hang; the engine then downloads as usual
+
 function cacheEngineFiles() {
-  if (typeof caches === "undefined") return; // not a secure context: plain downloads
   const plainFetch = self.fetch.bind(self);
   self.fetch = async (input: RequestInfo | URL, init?: RequestInit) => {
     const url = typeof input === "string" ? input : input instanceof URL ? input.href : input.url;
     if (!url.startsWith(PYODIDE_URL) || !KEEP.test(new URL(url).pathname)) return plainFetch(input, init);
-    try {
-      const cache = await caches.open(CACHE);
-      const hit = await cache.match(url);
-      if (hit) return hit;
-      const res = await plainFetch(input, init);
-      if (res.ok) await cache.put(url, res.clone());
-      return res;
-    } catch {
-      return plainFetch(input, init); // storage full or refused: download as usual
-    }
+    const download = () => steadyFetch(input, init, { onBytes, fetcher: plainFetch });
+    if (typeof caches === "undefined") return download(); // not a secure context
+    const cache = await within(CACHE_MS, caches.open(CACHE).catch(() => null), null);
+    const hit = cache && (await within(CACHE_MS, cache.match(url).catch(() => undefined), undefined));
+    if (hit) return hit;
+    const res = await download();
+    // Storage full, refused or hung: the file is used all the same.
+    if (cache && res.ok) await within(CACHE_MS, cache.put(url, res.clone()).catch(() => {}), undefined);
+    return res;
   };
+  if (typeof caches === "undefined") return;
   // Files from older Pyodide versions are no longer needed.
   void caches
     .keys()
@@ -46,7 +59,7 @@ async function init(wheelUrls: string[]): Promise<string> {
   await py.loadPackage(["numpy", "scipy", "pandas", "pyyaml"]);
   // PackTherm's wheel, then pure-Python dependencies served beside it (ht and fluids since v0.6.12).
   for (const url of wheelUrls) {
-    const res = await fetch(url);
+    const res = await steadyFetch(url, {}, { onBytes });
     if (!res.ok) throw new Error(`could not load the PackTherm package (${res.status})`);
     py.unpackArchive(await res.arrayBuffer(), "wheel");
   }

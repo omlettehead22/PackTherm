@@ -1227,3 +1227,39 @@ input[type="radio"] {
   white-space: nowrap;
   color: var(--text-secondary);
 }
+
+/* -- how sure the picks are (v0.13.1) */
+.how-sure td {
+  vertical-align: top;
+}
+.how-sure th {
+  vertical-align: top;
+}
+.how-sure__design {
+  display: block;
+  font-size: 0.82rem;
+  font-weight: 400;
+  color: var(--text-secondary);
+}
+.designs .how-sure__verdict {
+  white-space: normal;
+  min-width: 16rem;
+}
+.share-bar {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-variant-numeric: tabular-nums;
+}
+.share-bar__track {
+  width: 4.5rem;
+  height: 0.5rem;
+  border-radius: 999px;
+  background: var(--grid);
+  overflow: hidden;
+}
+.share-bar__fill {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+}

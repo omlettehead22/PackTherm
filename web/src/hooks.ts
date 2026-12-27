@@ -1,5 +1,6 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { ApiError } from "./api";
+import { browserEngine } from "./engine/browser";
 
 export type Check<T> =
   | { state: "idle" }
@@ -15,6 +16,17 @@ export function useServerCheck<I, T>(input: I | null, ask: (i: I) => Promise<T>,
   const [check, setCheck] = useState<Check<T>>({ state: "idle" });
   const key = input === null ? null : JSON.stringify(input);
   const latest = useRef(0);
+  const [again, setAgain] = useState(0);
+  // v0.13.1: a check that failed because the engine couldn't load is asked again once it has.
+  const phase = useSyncExternalStore(
+    (fn) => browserEngine.subscribe(fn),
+    () => browserEngine.getState().phase,
+  );
+  const unanswered = useRef(false);
+  unanswered.current = check.state === "error" && check.error.status === 0;
+  useEffect(() => {
+    if (phase === "ready" && unanswered.current) setAgain((n) => n + 1); // once per load, never in a loop
+  }, [phase]);
   const askRef = useRef(ask);
   askRef.current = ask;
   useEffect(() => {
@@ -34,6 +46,6 @@ export function useServerCheck<I, T>(input: I | null, ask: (i: I) => Promise<T>,
         });
     }, delayMs);
     return () => clearTimeout(timer);
-  }, [key, delayMs]);
+  }, [key, delayMs, again]);
   return check;
 }
