@@ -41,10 +41,15 @@ def test_least_flow_keeps_the_heater():
     assert design_of_row({**row, "gap_mm": 3.5}).heater_kW == 0.0
 
 
-def test_air_h_sits_at_or_below_published_correlations():
-    for r in STORED["air_h"].values():
-        assert r["model"] < r["staggered_bank"]
-        assert r["model"] == pytest.approx(r["one_cylinder"], rel=0.25)
+def test_air_model_against_the_flow_simulation():
+    """v0.14.1: at the cans' own spacing the model's h is at or a little below the simulated one, never far off."""
+    path = ROOT / "validation"
+    now = runpy.run_path(str(path / "check_air_flow.py"))["main"]()
+    stored = json.loads((path / "air_flow_checks.json").read_text(encoding="utf-8"))
+    for name, c in now["cases"].items():
+        assert c == pytest.approx(stored["cases"][name], rel=1e-6)
+        assert 0.7 < c["h_model"] / c["h_mean"] < 1.1, name
+        assert 0.55 < c["dp_model_Pa"] / c["dp_Pa"] < 1.15, name
 
 
 def test_docs_quote_the_checks():

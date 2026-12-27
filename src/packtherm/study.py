@@ -228,6 +228,14 @@ def _flat_cell_space(cell, sp: dict) -> tuple[dict, tuple[str, ...]]:
 STORAGE_FLOW_FLOOR = 0.1  # of the defaults: the least a gentle storage duty scales them to (v0.8.1)
 
 
+def _storage_scale(duty) -> tuple[float, float]:
+    """A storage duty's RMS current [C] and what it scales the default flows by (``_storage_space``)."""
+    steps = duty.steps
+    total = sum(d for d, _ in steps)
+    rms = (sum(d * c * c for d, c in steps) / total) ** 0.5 if total > 0 else 1.0
+    return rms, max(min(rms, 1.0), STORAGE_FLOW_FLOOR)
+
+
 def _storage_space(duty, sp: dict, defaults: dict) -> tuple[dict, tuple[str, ...]]:
     """A storage duty's default flows (v0.8.1): scaled by its RMS current against the 1C the defaults
     were chosen for (with EV duties in mind), down to STORAGE_FLOW_FLOOR of them.
@@ -236,10 +244,7 @@ def _storage_space(duty, sp: dict, defaults: dict) -> tuple[dict, tuple[str, ...
     (a slower flow also leaves the coolant more time to warm): scaling by the current itself keeps
     the grid around the least flow a 0.1-0.5C duty needs. Flows given in the study are used as given.
     """
-    steps = duty.steps
-    total = sum(d for d, _ in steps)
-    rms = (sum(d * c * c for d, c in steps) / total) ** 0.5 if total > 0 else 1.0
-    scale = max(min(rms, 1.0), STORAGE_FLOW_FLOOR)
+    rms, scale = _storage_scale(duty)
     if scale >= 1.0:
         return sp, ()
     sp, notes = dict(sp), []
@@ -266,6 +271,9 @@ SPACE_ITEMS = {  # per-item type and check for the lists
 OPTION_KEYS = {
     "edge_cells": (bool, True, None),
     "wall_U": (NUM, 5.0, _nonneg),
+    # v0.14.1: the air's path (packtherm.module.AirFlow)
+    "air_rows": (int, 4, _rule(min=1, max=20)(lambda x: None if 1 <= x <= 20 else "must be from 1 to 20")),
+    "air_duct_speed_m_s": (NUM, 10.0, _pos),
     # v0.14.0: share of the fan's air that goes round the cells (packtherm.module.AirFlow.bypass)
     "air_bypass_pct": (NUM, 0.0, _rule(min=0, max=90)(lambda x: None if 0 <= x <= 90 else "must be from 0 to 90")),
     "r_margin": (NUM, 0.2, _nonneg),
@@ -745,12 +753,15 @@ class StudySpec:
         r, sp, o = s["requirements"], s["design_space"], s["options"]
         flat_sp, remarks = _flat_cell_space(cell, sp)
         duty = _duty(s, cell)
+        air = AirFlow(rows=o["air_rows"], duct_speed_m_s=o["air_duct_speed_m_s"], bypass=o["air_bypass_pct"] / 100.0)
         if s["duty"]["type"] in ("peak_shaving", "daily"):  # v0.8.1
             defaults = {
                 k: flat_sp[k] if sp[k] == SPACE_KEYS[k][1] else None for k in ("air_flows_g_s", "coolant_flows_g_s")
             }
             flat_sp, more = _storage_space(duty, flat_sp, defaults)
             remarks += more
+            # v0.14.1: a gentle duty's air ducts are sized for its flows, not an EV's.
+            air = replace(air, flow_ref_g_s=air.flow_ref_g_s * _storage_scale(duty)[1])
         sp = flat_sp
         req = Requirements(
             T_max_C=r["T_max_C"],
@@ -779,7 +790,7 @@ class StudySpec:
             life_park_C=o["life_park_C"],
             edge_cells=o["edge_cells"],
             wall=Wall(U=o["wall_U"]),
-            air=AirFlow(bypass=o["air_bypass_pct"] / 100.0),
+            air=air,
             pack=PackHardware(
                 pack_kWh=s["duty"]["pack_kWh"],
                 liquid_loop_kg=o["liquid_loop_kg"],
@@ -1184,10 +1195,11 @@ def _assumptions(st) -> dict:
         },
         "air": {
             "flow_ref_g_s_per_cell": a.flow_ref_g_s,
-            "h_ref_W_m2K": a.h_ref,
-            "dp_ref_Pa": a.dp_ref_Pa,
+            "rows": a.rows,
+            "duct_speed_m_s": a.duct_speed_m_s,
+            "duct_loss_heads": a.duct_loss_heads,
+            "plenum_cells": a.plenum_cells,
             "fan_efficiency": a.fan_efficiency,
-            "gap_ref_mm": a.gap_ref_mm,
             "bypass": a.bypass,
         },
         "chiller": {k: v for k, v in vars(st.chiller).items()},
@@ -1239,6 +1251,8 @@ design_space:
 options:
   edge_cells: true              # also simulate cells on the module wall
   wall_U: 5                     # module wall, W/m2K
+  air_rows: 4                   # rows of cans each stream of air crosses: more cools better, costs fan power
+  air_duct_speed_m_s: 10        # in the air ducts: slower saves fan power, takes space
   air_bypass_pct: 0             # air that goes round the cells, % of the fan's flow; 0 = well ducted
   r_margin: 0.2                 # worst-case resistance margin above the datasheet maximum
   chiller_cop: null             # null = from ambient (Carnot fraction)

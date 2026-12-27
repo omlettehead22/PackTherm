@@ -67,14 +67,42 @@ def test_composite_pcm():
 
 
 def test_air_flow_sets_h_and_fan_power():
+    lay = Layout("hex", 2.0)
     a, b = AirFlow(), AirFlow(flow_g_s_per_cell=0.6)
-    assert a.h == pytest.approx(30.0)
-    # Cross-flow over the bank of cans: h ~ v^0.6, dp ~ v^1.8, fan power ~ flow^2.8.
-    assert b.h == pytest.approx(30.0 * 2**0.6)
-    assert b.pump_power_W_per_cell == pytest.approx(2**2.8 * a.pump_power_W_per_cell)
-    assert AirFlow.with_h(45.0).h == pytest.approx(45.0)
+    (ha, pa), (hb, pb) = a.through_cells(LG_M50, lay), b.through_cells(LG_M50, lay)
+    # Zukauskas's bank of cylinders: h ~ v^0.6; the pressure drop between v^1.7 and v^2; the ducts' v^2.
+    assert hb == pytest.approx(ha * 2**0.6)
+    assert 2**1.7 < pb / pa < 2**2
+    assert b.duct_dp_Pa(LG_M50) == pytest.approx(4 * a.duct_dp_Pa(LG_M50))
+    assert a.duct_dp_Pa(LG_M50) == pytest.approx(1.5 * 0.5 * 1.18 * 10.0**2)
+    fan = 0.3e-3 / 1.18 * (pa + a.duct_dp_Pa(LG_M50)) / 0.3
+    assert a.pump_power_W_per_cell(LG_M50, lay) == pytest.approx(fan)
     with pytest.raises(ValueError):
         AirFlow(flow_g_s_per_cell=0.0)
+
+
+def test_air_h_and_pressure_drop_are_for_the_same_path():
+    """v0.14.1: up to v0.14.0 h fitted air that crosses one row of cans and the pressure drop six."""
+    lay = Layout("hex", 2.0)
+    one, four, six = (AirFlow(rows=n).through_cells(LG_M50, lay) for n in (1, 4, 6))
+    assert one[0] == pytest.approx(30.0, rel=0.15) and one[1] < 2.0
+    assert six[1] == pytest.approx(200.0, rel=0.05) and six[0] > 3.5 * 30.0
+    assert one[0] < four[0] < six[0] and one[1] < four[1] < six[1]
+    assert AirFlow(rows=4).speed_m_s(LG_M50, lay) == pytest.approx(4 * AirFlow(rows=1).speed_m_s(LG_M50, lay))
+    # The air warms by the same amount: each stream carries its rows' share.
+    assert AirFlow(rows=1).rise_K(1.0) == AirFlow(rows=6).rise_K(1.0)
+    for bad in (0, 2.5):
+        with pytest.raises(ValueError, match="rows"):
+            AirFlow(rows=bad)
+
+
+def test_slower_ducts_take_more_space_and_less_power():
+    lay = Layout("hex", 2.0)
+    fast, slow = AirFlow(), AirFlow(duct_speed_m_s=5.0)
+    assert slow.duct_volume_m3(LG_M50, lay) == pytest.approx(2 * fast.duct_volume_m3(LG_M50, lay))
+    assert slow.pump_power_W_per_cell(LG_M50, lay) < fast.pump_power_W_per_cell(LG_M50, lay)
+    # A tapered supply and return along ten cells: 0.3 g/s each at 10 m/s, one pitch long per cell.
+    assert fast.duct_volume_m3(LG_M50, lay) == pytest.approx(10 * lay.pitch(LG_M50) * 0.3e-3 / 1.18 / 10.0)
 
 
 def test_ribbon_needs_room():
@@ -176,8 +204,9 @@ def test_air_flow_module_equals_bare_cell_model():
     """No filler + forced air is exactly the v0.3 bare-cell model."""
     m = Module(filler=None, cooling=AirFlow(track_rise=False))
     a = simulate_module(LG_M50, m, constant_current(LG_M50, 1.5), 900, 25.0)
+    h = m.cooling.h_contact(LG_M50, m.layout, 25.0)
     b, _ = simulate_cell(
-        LG_M50, constant_current(LG_M50, 1.5), 900, 30.0, 298.15, pcm_thickness=0, case_thickness=0, base=None
+        LG_M50, constant_current(LG_M50, 1.5), 900, h, 298.15, pcm_thickness=0, case_thickness=0, base=None
     )
     assert np.allclose(a.res.T_max, b.T_max)
 
@@ -446,10 +475,9 @@ def test_air_gap_sets_h_and_fan_power():
     """Fixed mass flow through a narrower gap: faster air between the cans, v ~ 1/gap."""
     ref = Module(Layout("hex", 2.0), None, AirFlow())
     narrow = Module(Layout("hex", 1.0), None, AirFlow())
-    assert ref.cooling.h == pytest.approx(30.0)
-    assert narrow.cooling.gap_mm == 1.0
-    assert narrow.cooling.h == pytest.approx(2**0.6 * ref.cooling.h)
-    assert narrow.cooling.pump_power_W_per_cell == pytest.approx(2**1.8 * ref.cooling.pump_power_W_per_cell)
+    h, dp = zip(*(m.cooling.through_cells(LG_M50, m.layout) for m in (ref, narrow)))
+    assert h[1] == pytest.approx(2**0.6 * h[0])
+    assert dp[1] > 3.0 * dp[0]
     prof = constant_current(LG_M50, 1.5)
     T = [simulate_module(LG_M50, m, prof, 1200, 25.0).T_peak_C for m in (narrow, ref)]
     assert T[0] < T[1]
@@ -474,13 +502,15 @@ def test_coolant_rise_is_measured_from_the_inlet():
 
 def test_air_that_goes_round_the_cells():
     """v0.14.0: bypass air costs fan power and carries no heat."""
+    lay = Layout("hex", 2.0)
     all_through, some = AirFlow(), AirFlow(bypass=0.3)
     assert some.mdot == pytest.approx(0.7 * all_through.mdot) and some.mdot_fan == all_through.mdot_fan
-    assert some.h == AirFlow(flow_g_s_per_cell=0.7 * 0.3).h
+    through = lambda a: a.through_cells(LG_M50, lay)
+    assert through(some) == pytest.approx(through(AirFlow(flow_g_s_per_cell=0.7 * 0.3)))
     # The same cooling needs more fan flow and more fan power.
-    same = AirFlow.with_h(all_through.h, bypass=0.3)
-    assert same.h == pytest.approx(all_through.h) and same.mdot == pytest.approx(all_through.mdot)
-    assert same.pump_power_W_per_cell == pytest.approx(all_through.pump_power_W_per_cell / 0.7)
+    same = AirFlow(flow_g_s_per_cell=0.3 / 0.7, bypass=0.3)
+    assert through(same) == pytest.approx(through(all_through))
+    assert same.pump_power_W_per_cell(LG_M50, lay) > all_through.pump_power_W_per_cell(LG_M50, lay) / 0.7
     for bad in (-0.1, 1.0):
         with pytest.raises(ValueError, match="bypass"):
             AirFlow(bypass=bad)

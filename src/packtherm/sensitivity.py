@@ -103,7 +103,7 @@ def perturbed(study: ModuleStudy, design: ModuleDesign, x: dict[str, float]) -> 
     if "heat_transfer" in x:
         f = x["heat_transfer"]
         st = replace(
-            st, coolant=replace(st.coolant, h_scale=st.coolant.h_scale * f), air=replace(st.air, h_ref=st.air.h_ref * f)
+            st, coolant=replace(st.coolant, h_scale=st.coolant.h_scale * f), air=replace(st.air, h_scale=st.air.h_scale * f)
         )
     d = design
     if "flow" in x and d.flow_g_s > 0:

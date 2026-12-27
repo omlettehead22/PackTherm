@@ -48,7 +48,7 @@ def test_each_input_moves_what_it_names():
     assert st.cell.cp == pytest.approx(1.1 * LG_M50.cp) and st.cell.k_radial == pytest.approx(0.7 * LG_M50.k_radial)
     assert st.cell.dUdT(0.5) == pytest.approx(1.5 * LG_M50.dUdT(0.5))
     assert st.tim.k == pytest.approx(0.5 * s.tim.k)
-    assert st.air.h_ref == pytest.approx(1.3 * s.air.h_ref)
+    assert st.air.h_scale == pytest.approx(1.3 * s.air.h_scale)
     assert dd.flow_g_s == pytest.approx(0.04) and dd.inlet_C == 18.0 and dd.filler == "RT31"
     # Coolant h scales through the new multiplier; the default changes nothing.
     base = BottomPlate(coolant=s.coolant).h_contact(LG_M50, Layout(), 25.0)

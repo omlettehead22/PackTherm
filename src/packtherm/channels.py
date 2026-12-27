@@ -142,6 +142,35 @@ def channel_flow(p: Passage, mdot_kg_s: float, fluid: Fluid) -> ChannelFlow:
     return ChannelFlow(Re, Pr, Nu, h, f, dp, v, regime)
 
 
+@lru_cache(maxsize=4096)
+def tube_bank(
+    diameter_m: float, pitch_m: float, square: bool, rows: int, speed_m_s: float, fluid: Fluid
+) -> tuple[float, float]:
+    """Mean h [W/(m^2 K)] and pressure drop [Pa] of a fluid crossing ``rows`` rows of cylinders (v0.14.1).
+
+    ``speed_m_s`` is in the gap between two neighbours, the narrowest place. Hexagonal packing is a staggered
+    bank, square an in-line one. Nu: Zukauskas (1972), as tabulated in Incropera, with his correction for few
+    rows; pressure drop: Zukauskas' charts, from ht. (Nu's coefficients are written out here because ht 1.2.0
+    has Re^0.05 for Re^0.5 on in-line banks below Re 1,000.) Cans in a pack are closer (pitch / diameter about
+    1.1) than the 1.25 and up that these were measured on: validation/check_air_flow.py sets them against a
+    flow simulation at the cans' own spacing.
+    """
+    import ht
+
+    Re = fluid.rho * speed_m_s * diameter_m / fluid.mu
+    long = pitch_m if square else pitch_m * math.sqrt(3) / 2
+    if square:
+        c, m = (0.90, 0.4) if Re < 100 else (0.52, 0.5) if Re < 1000 else (0.27, 0.63)
+    elif Re < 1000:
+        c, m = (1.04, 0.4) if Re < 500 else (0.71, 0.5)
+    else:
+        c, m = 0.35 * (pitch_m / long) ** 0.2, 0.6
+    few = ht.Zukauskas_tube_row_correction(rows, staggered=not square, Re=Re)
+    h = few * c * Re**m * fluid.Pr**0.36 * fluid.k / diameter_m
+    dp = ht.dP_Zukauskas(Re=Re, n=rows, ST=pitch_m, SL=long, D=diameter_m, rho=fluid.rho, Vmax=speed_m_s)
+    return h, dp
+
+
 def fin_efficiency(h: float, thickness_m: float, length_m: float, k: float = K_ALUMINIUM) -> float:
     """Straight fin with an adiabatic tip: tanh(mL)/(mL)."""
     if length_m <= 0:

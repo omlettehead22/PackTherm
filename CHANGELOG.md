@@ -1,5 +1,27 @@
 # Changelog
 
+## 0.14.1
+
+Air cooling put right. **It changes results: air designs now need about half the flow and far less fan energy, and on the hot road trip air is the cheapest pick to own instead of the dearest.**
+
+- **Fixed: air's cooling and its fan pressure belonged to two different packs.** The model used 30 W/m²K, which is what air does when each stream crosses one row of cells, and 200 Pa, which is what about six rows take. Both now come from the same path, by published correlations for banks of cylinders.
+- **New settings for the path the air takes:**
+  - `air_rows` (1 to 20, 4 by default): how many rows of cells each stream crosses. More rows make the air faster, so it cools better and takes more fan power.
+  - `air_duct_speed_m_s` (10 by default): how fast the air moves in the ducts beside the cells. Slower saves fan power and takes more space.
+- **The ducts' space now counts** in the volume an air design adds: for the M50, 56 % added volume against 32 % before. The ribbon's is 50 %.
+- **What it changes on the 35 °C road trip:**
+  - **Lightest pick:** air at 0.15 g/s per cell and 0.19 % of the energy moved (was 0.3 g/s and 1.91 %), £53–226 over 8 years against £87–336 for the balanced ribbon. The other two picks are the same.
+  - **Cheapest to own, by a search:** air at 0.113 g/s through 3.6 mm gaps, £31–114. It was a ribbon.
+  - **How sure:** that air pick passes 97 % of 60 draws of the uncertain inputs and is the cheapest to own in 83 % of them. The balanced ribbon still passes them all.
+- **On the 1.5C continuous discharge,** which no design passed before, air at 0.6 g/s now does, with its fans taking 4.7 % of the energy.
+- **Flat cells:** the cooling is the same; the ducts lose less pressure, so the CALB's air pick uses 0.26 % of the energy instead of 0.43 %.
+- **Does it depend on the path assumed?** The size of the fan bill does; the conclusion doesn't. From 1 to 6 rows and ducts from 5 to 15 m/s, a passing air design uses 0.04–0.27 % of the energy.
+- **Checked against a flow simulation** of air through the cans at their own 2 mm spacing, closer than the correlations were measured on. The model's heat transfer is 5–25 % below the simulated, on the cautious side; its pressure drop past the cells is 3–40 % below. It is finer physics, not a measurement. [AIR.md](docs/AIR.md) has the method, tables and limits.
+- **Uncertainty study:** the air's heat transfer is now drawn from × 0.75 to 1.35 (was 0.5 to 1.3, on the air test that 0.14.0 found had been compared wrongly).
+- **Not modelled:** air sharing itself unevenly between the streams. It is likely when the cells take much less pressure than the ducts, so be wary of one or two rows.
+- **Python API:** `AirFlow.h` is now `h_contact(cell, layout)`, and `pump_power_W_per_cell` takes the cell and layout, as for the liquid designs. `h_ref`, `dp_ref_Pa`, `gap_ref_mm`, `gap_mm` and `with_h` are gone; `h_scale` scales the heat transfer.
+- **Regenerated:** every example with air-cooled designs.
+
 ## 0.14.0
 
 The path the air takes, and a correction to the air test in 0.12.0.

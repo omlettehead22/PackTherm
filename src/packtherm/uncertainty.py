@@ -38,9 +38,9 @@ INPUTS: dict[str, tuple[str, str, tuple[float, float], str]] = {
     "cell_conductivity": ("Cell thermal conductivity", "x", (0.7, 1.3), "scale"),
     "entropic_heat": ("Reversible heat (dU/dT)", "x", (0.5, 1.5), "scale"),
     "tim_conductivity": ("Interface (TIM) conductivity", "x", (0.5, 1.5), "scale"),
-    # The low end came from an air test that had been compared wrongly (docs/VALIDATION.md, corrected in v0.14.0):
-    # probably too low. Kept until the uncertainty study is rerun.
-    "air_heat_transfer": ("Air heat transfer", "x", (0.5, 1.3), "scale"),
+    # v0.14.1: tube-bank correlations are good to about 25 %; a flow simulation at the cans' spacing gives up to
+    # 34 % more (docs/VALIDATION.md). Was 0.5 to 1.3, on an air test that had been compared wrongly.
+    "air_heat_transfer": ("Air heat transfer", "x", (0.75, 1.35), "scale"),
     "coolant_heat_transfer": ("Coolant heat transfer", "x", (0.7, 1.3), "scale"),
     "flow": ("Air or coolant flow", "x", (0.8, 1.2), "scale"),
     "roll_end": ("Roll-end resistance (cold plate)", "x", (0.7, 1.5), "scale"),
@@ -101,8 +101,8 @@ def drawn_study(study: ModuleStudy, design, x: dict[str, float]) -> tuple:
         study,
         air=replace(
             air,
-            h_ref=air.h_ref * x.get("air_heat_transfer", 1.0),
-            dp_ref_Pa=air.dp_ref_Pa * x.get("fan_power", 1.0),
+            h_scale=air.h_scale * x.get("air_heat_transfer", 1.0),
+            fan_efficiency=air.fan_efficiency / x.get("fan_power", 1.0),
         ),
         coolant=replace(
             liquid,

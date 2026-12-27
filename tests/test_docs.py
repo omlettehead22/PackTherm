@@ -85,15 +85,15 @@ def test_road_trip_costs():
 
     light, low, bal = picks["lightest"], picks["lowest_energy"], picks["balanced"]
     assert f"cost {rng(light, 'cost')} for the pack" in README
-    assert f"about {round(light['running_kWh'], -3):,.0f} kWh over {light['running_years']:g} years" in README
+    assert f"about {round(light['running_kWh'], -1):,.0f} kWh over {light['running_years']:g} years" in README
     assert f"{rng(light, 'lifetime_cost')} with the parts" in README
     assert f"costs {rng(bal, 'cost')} in parts and {rng(bal, 'lifetime_cost')} over the 8 years" in README
     assert f"takes its parts to {rng(low, 'cost')}" in README
-    # "the least of the three" in parts (lightest) and over the years (balanced)
-    assert light["cost_gbp"] == min(p["cost_gbp"] for p in picks.values())
-    assert bal["lifetime_cost_gbp"] == min(p["lifetime_cost_gbp"] for p in picks.values())
-    # "the dearest to own"
-    assert light["lifetime_cost_gbp"] == max(p["lifetime_cost_gbp"] for p in picks.values())
+    # "now also the cheapest to own", "and takes the most space"
+    assert light["lifetime_cost_gbp"] == min(p["lifetime_cost_gbp"] for p in picks.values())
+    assert light["volume_overhead_pct"] == max(p["volume_overhead_pct"] for p in picks.values())
+    assert f"adds {light['volume_overhead_pct']:.0f} % to the cells' volume" in README
+    assert f"against the ribbon's {bal['volume_overhead_pct']:.0f} %" in README
 
 
 def test_cold_morning_claims():
@@ -139,24 +139,17 @@ def test_cheapest_to_own_and_cold_commute_claims():
     grid = pd.DataFrame(_results("roadtrip_130kmh_35c")["designs"]).set_index("design")
     ok = srch[srch.feasible & ~srch.fragile.astype(bool)]
     cheap = ok.loc[ok.lifetime_cost_gbp.idxmin()]
-    assert cheap.design.startswith("ribbon 0.0298 g/s")
+    assert cheap.design == "air 0.113 g/s, 3.6 mm gap, no filler"
     assert f"{rng(cheap.lifetime_cost_low_gbp, cheap.lifetime_cost_high_gbp)} over the 8 years" in README
     assert f"({rng(cheap.cost_low_gbp, cheap.cost_high_gbp)} of parts)" in README
-    bal = grid.loc["ribbon 0.05 g/s, 3.5 mm gap, no filler"]
-    assert f"balanced pick at 0.05 g/s ({rng(bal.lifetime_cost_low_gbp, bal.lifetime_cost_high_gbp)})" in README
-    r02 = grid.loc["ribbon 0.02 g/s, 3.5 mm gap, no filler"]
-    assert bool(r02.fragile) and r02.lifetime_cost_gbp < cheap.lifetime_cost_gbp  # "cheaper again but fails that check"
-    air = srch.loc[srch.design.str.startswith("air") & srch.pareto.astype(bool)].iloc[0]
-    gair = grid.loc["air 0.3 g/s, no filler"]
-    assert air.design == "air 0.245 g/s, 3.6 mm gap, no filler"
+    air, bal = grid.loc["air 0.15 g/s, no filler"], grid.loc["ribbon 0.05 g/s, 3.5 mm gap, no filler"]
+    assert f"against {rng(air.lifetime_cost_low_gbp, air.lifetime_cost_high_gbp)} for the grid's air pick" in README
+    assert f"{rng(bal.lifetime_cost_low_gbp, bal.lifetime_cost_high_gbp)} for its balanced ribbon" in README
+    assert f"({cheap.T_peak_worst_C:.1f} °C against 45)" in README
     assert (
-        f"about {round(air.running_kWh, -1):,.0f} kWh over 8 years, against {round(gair.running_kWh, -1):,.0f} kWh"
+        f"{cheap.volume_overhead_pct:.0f} % added volume with its ducts, against {air.volume_overhead_pct:.0f} %"
         in README
     )
-    assert f"{rng(air.lifetime_cost_low_gbp, air.lifetime_cost_high_gbp)} with the parts instead of " in README
-    assert rng(gair.lifetime_cost_low_gbp, gair.lifetime_cost_high_gbp) in README
-    assert air.mass_overhead_pct == pytest.approx(gair.mass_overhead_pct)  # "the same mass"
-    assert f"({air.volume_overhead_pct:.0f} % added volume against {gair.volume_overhead_pct:.0f} %)" in README
 
     t = pd.DataFrame(
         json.loads((EX / "cold" / "module_30t_wltc3_m10c_results.json").read_text(encoding="utf-8"))["designs"]
@@ -330,3 +323,22 @@ def test_readme_inside_the_picks():
     assert f"{min(above):.1f}–{max(above):.1f} K above their motorway peak" in readme
     assert round(spread["lightest"], 1) == 0.4
     assert {round(spread["lowest_energy"], 1), round(spread["balanced"], 1)} == {0.6, 0.8}
+
+
+def test_air_page_matches_the_checks():
+    """v0.14.1: docs/AIR.md's tables, from validation/air_flow_checks.json and air_path_sweep.csv."""
+    page = (ROOT / "docs" / "AIR.md").read_text(encoding="utf-8")
+    now = json.loads((ROOT / "validation" / "air_flow_checks.json").read_text(encoding="utf-8"))
+    for n in ("1", "2", "4", "6"):
+        r = now["rows"][n]
+        cells = f"{r['speed_m_s']:.1f} m/s | {r['h']:.0f} W/m²K | {r['dp_cells_Pa']:.0f} Pa | {r['dp_ducts_Pa']:.0f} Pa"
+        assert cells in page and f"{r['fan_mW_per_cell']:.0f} mW" in page, n
+    for name in ("m50_ref", "m50_low", "m50_gap36", "lfp32700", "wide_check"):
+        c = now["cases"][name]
+        assert (
+            f"{c['h_mean']:.0f} → {c['h_model']:.0f} W/m²K | {c['dp_Pa']:.1f} → {c['dp_model_Pa']:.1f} Pa" in page
+        ), name
+    sweep = pd.read_csv(ROOT / "validation" / "air_path_sweep.csv")
+    picked = sweep[sweep.picked]
+    assert len(picked) == 7
+    assert f"{picked.aux_energy_pct.min():.2f}–{picked.aux_energy_pct.max():.2f} % of the energy" in page

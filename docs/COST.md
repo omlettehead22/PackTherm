@@ -67,13 +67,13 @@ options:
 
 The site shows the parts and lifetime ranges on the pick cards and in the table, and the trade-off chart can put the parts cost across instead of the mass added. A search can minimise `cost` (the middle of the lifetime range). The three picks are unchanged: lightest, lowest energy and balanced.
 
-## Found: the cheapest pack to own (v0.11.2)
+## Found: the cheapest pack to own (v0.11.2, rerun in v0.14.1)
 
-The hot road trip, searched for the least lifetime cost against the least mass ([example](examples/m50_roadtrip_35c_cost_search.yaml); 171 designs simulated):
+The hot road trip, searched for the least lifetime cost against the least mass ([example](examples/m50_roadtrip_35c_cost_search.yaml); 163 designs simulated):
 
-- **Cheapest found: a side ribbon at 0.03 g/s,** £80–300 over 8 years with £63–217 of parts. Below the grid's balanced pick (0.05 g/s, £87–336) and still passing at worst-case resistance. The grid's 0.02 g/s ribbon is cheaper again (£78–291) but fails that check.
-- **Air gets cheap by opening the gap.** At 3.6 mm and 0.245 g/s the fans use about 1,060 kWh over 8 years, against 5,010 kWh for the grid's air pick (2 mm, 0.3 g/s): £89–405 instead of £346–1,699, for the same mass and more space (51 % added volume against 32 %).
-- **The ranges overlap.** The ribbon is cheaper by the middle of each range, but either range covers most of the other, so at your own prices either can win. Put your quotes in `options.prices` before you choose on cost.
+- **Cheapest found: air at 0.113 g/s through 3.6 mm gaps,** £31–114 over 8 years with £20–60 of parts, about 160 kWh for its fans. The grid's air pick (2 mm, 0.15 g/s) comes to £53–226 and its balanced ribbon to £87–336.
+- **The price is space:** 77 % added volume with its ducts, against 56 % for the grid's air pick and 50 % for the ribbon. The model puts no price on space.
+- **Changed in v0.14.1.** Before, a ribbon at 0.03 g/s was the cheapest, because air's fan bill was too high ([AIR.md](AIR.md)). The air system's price (£20–60) is an assumption, and the ranges overlap, so at your own prices either can win. Put your quotes in `options.prices` before you choose on cost.
 
 A search with `objectives: [mass, cost]` writes its files under its own name (`..._search_mass_cost_...`) from v0.11.2, so it doesn't overwrite a mass-and-energy search of the same study.
 

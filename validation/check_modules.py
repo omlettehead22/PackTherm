@@ -28,7 +28,7 @@ import numpy as np
 from packtherm.cells import LG_M50, params_for_cell
 from packtherm.model import Sink, simulate
 from packtherm.model2d import Axial, simulate_2d
-from packtherm.module import AirFlow, BottomPlate, _coolant_temperature
+from packtherm.module import AirFlow, BottomPlate, Layout, _coolant_temperature
 
 KELVIN = 273.15
 OLD_R_END = 5e-4  # m^2 K/W, the assumption up to v0.11.3
@@ -143,13 +143,15 @@ def air() -> dict:
     """
     volume = math.pi * AIR["diameter"] ** 2 / 4 * AIR["height"]
     cell = can(AIR["diameter"], AIR["height"], mass=AIR["mass"], cp=1100.0, k_radial=0.35)
-    gap_area = AIR["gap_mm"] * 1e-3 * AIR["height"]
+    lay = Layout("hex", AIR["gap_mm"])
     ref = AirFlow()
-    stream = AIR["speed_m_s"] * gap_area * ref.rho * 1e3  # g/s through one gap
-    h = AirFlow(flow_g_s_per_cell=stream, flow_ref_g_s=ref.flow_ref_g_s * AIR["height"] / 0.070).h
+    stream = AIR["speed_m_s"] * AIR["gap_mm"] * 1e-3 * AIR["height"] * ref.rho * 1e3  # g/s through one gap
+    # The stream is shared by the rows it crosses, so each cell's share is stream / rows.
+    paths = {n: AirFlow(flow_g_s_per_cell=stream / n, rows=n) for n in (1, 2, 3)}
+    h = {n: a.h_contact(cell, lay, AIR["ambient_C"]) for n, a in paths.items()}
     stated = AIR["heat_W_m3"] * volume
     out = {
-        "h_model": h,
+        "h_model": {f"{n}_rows": v for n, v in h.items()},
         "stream_g_s": stream,
         "stated_heat_W": stated,
         "measured_C": [AIR["cooled_min_C"], AIR["cooled_max_C"]],
@@ -157,34 +159,15 @@ def air() -> dict:
     for h_still in (5.0, 12.0):
         a, b = (in_air(cell, W, h_still) for W in (4.0, 8.0))
         W = 4.0 + 4.0 * (AIR["uncooled_C"] - a) / (b - a)
-        # The stream is shared by the rows it crosses, so each cell's share is stream / rows.
-        hottest = {f"{n}_rows": in_air(cell, W, h, AirFlow(flow_g_s_per_cell=stream / n), "outlet") for n in (1, 2, 3)}
-        out[f"still_h_{h_still:g}"] = {"heat_W": W, "fresh_air_C": in_air(cell, W, h), "hottest_C": hottest}
+        hottest = {f"{n}_rows": in_air(cell, W, h[n], paths[n], "outlet") for n in paths}
+        out[f"still_h_{h_still:g}"] = {"heat_W": W, "fresh_air_C": in_air(cell, W, h[2]), "hottest_C": hottest}
     return out
-
-
-def correlations(diameter: float, speed: float, pitch: float) -> dict:
-    """Published h for the same air: one cylinder alone (Churchill-Bernstein) and a staggered bank (Zukauskas)."""
-    k, nu, Pr = 0.0263, 1.6e-5, 0.707
-    Re = speed * diameter / nu
-    one = 0.3 + 0.62 * Re**0.5 * Pr ** (1 / 3) / (1 + (0.4 / Pr) ** (2 / 3)) ** 0.25 * (
-        1 + (Re / 282_000) ** (5 / 8)
-    ) ** (4 / 5)
-    long = pitch * math.sqrt(3) / 2  # row to row, hexagonal
-    bank = 0.35 * (pitch / long) ** 0.2 * Re**0.6 * Pr**0.36
-    return {"Re": Re, "one_cylinder": one * k / diameter, "staggered_bank": bank * k / diameter}
 
 
 def main() -> dict:
     now = BottomPlate.R_END_CAN
     out = {"R_end": now, "base": base(now), "base_v0.11.3": base(OLD_R_END)}
     out |= {"plate": plate(now), "plate_v0.11.3": plate(OLD_R_END), "air": air()}
-    ref = AirFlow()
-    speed = ref.flow_ref_g_s * 1e-3 / ref.rho / (ref.gap_ref_mm * 1e-3 * 0.070)
-    out["air_h"] = {
-        "M50 at 0.3 g/s, 2 mm": {"model": ref.h, **correlations(0.021, speed, 0.023)},
-        "32700 at 2.5 m/s, 2 mm": {"model": out["air"]["h_model"], **correlations(0.032, 2.5, 0.034)},
-    }
     return out
 
 

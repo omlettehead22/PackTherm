@@ -1,5 +1,5 @@
 {
- "version": "0.13.0",
+ "version": "0.14.0",
  "samples": 60,
  "designs": 23,
  "min_pass_pct": 90.0,
@@ -71,6 +71,8 @@
   "options": {
    "edge_cells": true,
    "wall_U": 5.0,
+   "air_rows": 4,
+   "air_duct_speed_m_s": 10.0,
    "air_bypass_pct": 0.0,
    "r_margin": 0.2,
    "chiller_cop": null,
@@ -134,8 +136,8 @@
    "name": "air_heat_transfer",
    "label": "Air heat transfer",
    "unit": "x",
-   "low": 0.5,
-   "high": 1.3
+   "low": 0.75,
+   "high": 1.35
   },
   {
    "name": "coolant_heat_transfer",
@@ -190,18 +192,18 @@
  "picks": [
   {
    "pick": "lightest",
-   "design": "air 0.3 g/s, no filler",
-   "pass_pct": 90.0,
-   "wins_pct": 90.0,
+   "design": "air 0.15 g/s, no filler",
+   "pass_pct": 96.7,
+   "wins_pct": 96.7,
    "competes": true,
    "main_fail": "hot",
    "cost_gbp": [
-    358,
-    905,
-    2480
+    61,
+    134,
+    287
    ],
-   "best": "air 0.3 g/s, no filler",
-   "best_wins_pct": 90.0
+   "best": "air 0.15 g/s, no filler",
+   "best_wins_pct": 96.7
   },
   {
    "pick": "lowest_energy",
@@ -216,13 +218,13 @@
     475
    ],
    "best": "ribbon 0.05 g/s, 3.5 mm gap, no filler",
-   "best_wins_pct": 100.0
+   "best_wins_pct": 63.3
   },
   {
    "pick": "balanced",
    "design": "ribbon 0.05 g/s, 3.5 mm gap, no filler",
    "pass_pct": 100.0,
-   "wins_pct": 96.7,
+   "wins_pct": 60.0,
    "competes": true,
    "main_fail": "",
    "cost_gbp": [
@@ -231,22 +233,22 @@
     294
    ],
    "best": "ribbon 0.05 g/s, 3.5 mm gap, no filler",
-   "best_wins_pct": 96.7
+   "best_wins_pct": 60.0
   },
   {
    "pick": "cheapest",
-   "design": "ribbon 0.05 g/s, 3.5 mm gap, no filler",
-   "pass_pct": 100.0,
-   "wins_pct": 100.0,
+   "design": "air 0.15 g/s, no filler",
+   "pass_pct": 96.7,
+   "wins_pct": 83.3,
    "competes": true,
-   "main_fail": "",
+   "main_fail": "hot",
    "cost_gbp": [
-    150,
-    229,
-    294
+    61,
+    134,
+    287
    ],
-   "best": "ribbon 0.05 g/s, 3.5 mm gap, no filler",
-   "best_wins_pct": 100.0
+   "best": "air 0.15 g/s, no filler",
+   "best_wins_pct": 83.3
   }
  ]
 }
