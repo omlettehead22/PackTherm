@@ -171,6 +171,7 @@ class ModuleStudy:
     heater_max_C: float = 40.0
     mode: str = "normal"  # numerical resolution: "normal" or "fast" (RESOLUTIONS)
     dt: float | None = None  # thermal step [s]; None = the mode's
+    roll_end_scale: float = 1.0  # v0.13.0: multiplies a cold plate's roll-end resistance (packtherm.uncertainty)
     fins: FinPlates = field(default_factory=FinPlates)  # v0.7.1: its fin_mm and k_fin (coolant, plate set per design)
     remarks: tuple[str, ...] = ()  # v0.7.1: notes the study file's reading adds to the results
 
@@ -274,6 +275,8 @@ class ModuleStudy:
             coolant = replace(self.coolant, flow_g_s_per_cell=d.flow_g_s, inlet_C=d.inlet_C, chiller_until_s=until)
             if d.topology == "bottom":
                 cooling = BottomPlate(coolant=coolant, tim=self.tim, plate=self.plate)
+                if self.roll_end_scale != 1.0:
+                    cooling = replace(cooling, R_end=self.roll_end_scale * cooling.end_resistance(self.cell))
             elif d.topology == "fins":
                 cooling = replace(self.fins, coolant=coolant, tim=self.tim, plate=self.plate)
             else:

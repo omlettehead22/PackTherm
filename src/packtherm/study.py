@@ -317,6 +317,20 @@ SENSITIVITY_KEYS = {
     "factors": (list, None, None),  # null: every input that applies to the design
     "ranges": (dict, {}, None),
 }
+# v0.13.0: an optional section. With it the study's designs are run under many draws of its uncertain
+# inputs, to see how often each pick still wins (packtherm.uncertainty). Command line only, like search.
+UNCERTAINTY_KEYS = {
+    "samples": (int, 60, _rule(min=10)(lambda x: None if x >= 10 else "must be at least 10")),
+    "seed": (int, 1, _rule(min=0)(lambda x: None if x >= 0 else "must be 0 or more")),
+    "mode": (str, "fast", _choice("normal", "fast")),
+    "min_pass_pct": (
+        (int, float),
+        90.0,
+        _rule(min=0, max=100)(lambda x: None if 0 <= x <= 100 else "must be between 0 and 100"),
+    ),
+    "inputs": (list, None, None),  # null: every input
+    "ranges": (dict, {}, None),
+}
 SENSITIVITY_DESIGN_KEYS = ("topology", "flow_g_s", "chiller_C", "filler", "gap_mm", "heater_kW")
 
 
@@ -384,7 +398,7 @@ def validate(doc: Any, base_dir: str | Path | None = None) -> dict:
     errors: list[str] = []
     if not isinstance(doc, dict):
         raise StudyError("A study must be a mapping of keys to values (YAML or a JSON object).")
-    top = {k: v for k, v in doc.items() if k not in SECTIONS and k not in ("search", "sensitivity")}
+    top = {k: v for k, v in doc.items() if k not in SECTIONS and k not in ("search", "sensitivity", "uncertainty")}
     spec = _check_section(top, TOP_KEYS, "", errors)
     for k in ("packtherm_study", "cell"):
         if k not in doc:
@@ -459,6 +473,15 @@ def validate(doc: Any, base_dir: str | Path | None = None) -> dict:
             errors.append("sensitivity: must be a mapping")
             sec = {}
         spec["sensitivity"] = _check_sensitivity(_check_section(sec, SENSITIVITY_KEYS, "sensitivity.", errors), errors)
+    if "uncertainty" in doc:
+        for other in ("search", "sensitivity"):
+            if other in doc:
+                errors.append(f"uncertainty: a study can have {other} or uncertainty, not both")
+        sec = doc["uncertainty"] if doc["uncertainty"] is not None else {}
+        if not isinstance(sec, dict):
+            errors.append("uncertainty: must be a mapping")
+            sec = {}
+        spec["uncertainty"] = _check_uncertainty(_check_section(sec, UNCERTAINTY_KEYS, "uncertainty.", errors), errors)
 
     duty, raw_duty = spec["duty"], doc.get("duty") or {}
     if isinstance(raw_duty, dict):
@@ -697,6 +720,7 @@ def file_stem(spec: dict) -> str:
     if "search" in spec and objs != ["mass", "energy"]:  # v0.11.2: another search's files don't overwrite these
         stem += "_" + "_".join(objs)
     stem += "_sensitivity" if "sensitivity" in spec else ""
+    stem += "_uncertainty" if "uncertainty" in spec else ""
     return re.sub(r"_+", "_", re.sub(r"[^a-z0-9_.]+", "_", stem.lower()))
 
 
@@ -775,6 +799,18 @@ class StudySpec:
     def is_sensitivity(self) -> bool:
         return "sensitivity" in self.spec
 
+    @property
+    def is_uncertainty(self) -> bool:
+        return "uncertainty" in self.spec
+
+    def uncertainty_settings(self):
+        from .uncertainty import UncertaintySettings
+
+        se = dict(self.spec["uncertainty"])
+        se["inputs"] = tuple(se["inputs"]) if se["inputs"] else None
+        se["ranges"] = {k: tuple(v) for k, v in (se["ranges"] or {}).items()}
+        return UncertaintySettings(**se)
+
     def sensitivity_settings(self):
         from .sensitivity import SensitivitySettings
 
@@ -815,6 +851,10 @@ class StudySpec:
             from .sensitivity import run_sensitivity
 
             result = run_sensitivity(study, self.sensitivity_settings(), workers=workers, progress=progress)
+        elif self.is_uncertainty:
+            from .uncertainty import run_uncertainty
+
+            result = run_uncertainty(study, self.uncertainty_settings(), workers=workers, progress=progress)
         elif self.is_search:
             from .search import run_module_search
 
@@ -841,6 +881,8 @@ class StudyRun:
         res, st = self.result, self.study
         if hasattr(res, "ranking"):
             return self._sensitivity_json()
+        if hasattr(res, "uncertainty"):
+            return self._uncertainty_json()
         t = res.table
         picks = []
         traces = getattr(res, "traces", None) or {}
@@ -884,6 +926,43 @@ class StudyRun:
             "assumptions": _assumptions(st),
             **({"search": _search_block(res.search)} if getattr(res, "search", None) is not None else {}),
             "designs": [_row(r) for _, r in t.iterrows()],
+        }
+
+    def _uncertainty_json(self) -> dict:
+        from . import __version__
+        from .uncertainty import INPUTS, PICKS, RESULTS
+
+        res, st = self.result, self.study
+        return {
+            "packtherm_results": FORMAT_VERSION,
+            "packtherm_version": __version__,
+            "created": self.created,
+            "elapsed_s": round(self.elapsed_s, 2),
+            "study": self.spec.spec,
+            "summary": {
+                "cell": st.cell.name,
+                "cell_model": st.cell.model_label,
+                "duty": st.duty.name,
+                "mode": res.settings.mode,
+                "designs": len(res.designs),
+                "contenders": int(res.designs.contender.sum()),
+                "simulations": len(res.samples),
+                "text": res.summary(),
+            },
+            "inputs": [
+                {"name": n, "label": INPUTS[n][0], "unit": INPUTS[n][1], "low": lo, "high": hi}
+                for n, (lo, hi) in zip(res.inputs, res.bounds)
+            ],
+            "outputs": dict(RESULTS),
+            "pick_names": dict(PICKS),
+            "picks": dict(res.grid_picks),
+            "ranking": [_row(r) for _, r in res.designs.iterrows()],
+            "notes": [
+                "The ranges are judgements, so a share is of the draws, not a real pack's chance of passing.",
+                f"Only designs passing in at least {res.settings.min_pass_pct:g} % of the draws compete for the picks.",
+            ]
+            + [f"WARNING: {w}" for w in self.spec.cell_warnings()],
+            "assumptions": _assumptions(st),
         }
 
     def _sensitivity_json(self) -> dict:
@@ -960,6 +1039,22 @@ class StudyRun:
             self.result.samples.to_csv(paths["samples"], index=False)
             plot(self.result, paths["chart"])
             return paths
+        if hasattr(self.result, "uncertainty"):  # v0.13.0
+            from .uncertainty import plot as plot_wins
+
+            paths = {
+                "json": out / f"{stem}_results.json",
+                "csv": out / f"{stem}_designs.csv",
+                "samples": out / f"{stem}_samples.csv",
+                "draws": out / f"{stem}_draws.csv",
+                "chart": out / f"{stem}_picks.png",
+            }
+            paths["json"].write_text(results_json(self.to_json()), encoding="utf-8")
+            self.result.designs.to_csv(paths["csv"], index=False, float_format="%.6g")
+            self.result.samples.to_csv(paths["samples"], index=False, float_format="%.6g")
+            self.result.draws.to_csv(paths["draws"], index=False, float_format="%.6g")
+            plot_wins(self.result, paths["chart"])
+            return paths
         paths = {
             "json": out / f"{stem}_results.json",
             "csv": out / f"{stem}_designs.csv",
@@ -1029,6 +1124,27 @@ def _check_sensitivity(sec: dict, errors: list[str]) -> dict:
             errors.append(f"sensitivity.ranges.{n}: one of {', '.join(FACTORS)}")
         elif not (isinstance(r, list) and len(r) == 2 and all(_type_ok(v, (int, float)) for v in r) and r[0] < r[1]):
             errors.append(f"sensitivity.ranges.{n}: [low, high] with low below high, got {r!r}")
+    return sec
+
+
+def _check_uncertainty(sec: dict, errors: list[str]) -> dict:
+    from .uncertainty import INPUTS
+
+    if isinstance(sec.get("inputs"), list):
+        if not sec["inputs"]:
+            errors.append("uncertainty.inputs: must not be empty (null: every input)")
+        for i, n in enumerate(sec["inputs"]):
+            if n not in INPUTS:
+                errors.append(f"uncertainty.inputs[{i}]: one of {', '.join(INPUTS)}, got {n!r}")
+    for n, r in (sec.get("ranges") or {}).items():
+        if n not in INPUTS:
+            errors.append(f"uncertainty.ranges.{n}: one of {', '.join(INPUTS)}")
+        elif not (isinstance(r, list) and len(r) == 2 and all(_type_ok(v, (int, float)) for v in r) and r[0] < r[1]):
+            errors.append(f"uncertainty.ranges.{n}: [low, high] with low below high, got {r!r}")
+        elif INPUTS[n][3] == "scale" and not r[0] > 0:
+            errors.append(f"uncertainty.ranges.{n}: a multiplier, so above 0, got {r!r}")
+        elif INPUTS[n][3] == "share" and not (0 <= r[0] and r[1] <= 1):
+            errors.append(f"uncertainty.ranges.{n}: a share, so between 0 and 1, got {r!r}")
     return sec
 
 

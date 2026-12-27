@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.13.0
+
+How sure the picks are. A study judges every design at one set of inputs, though many of those are uncertain. A study file can now ask how often its picks survive when they all move.
+
+- **New: an `uncertainty` section in study files.** It runs the grid study, then every design that passes it under many draws (60 by default) of 14 uncertain inputs moving together. Every design meets the same draws. For each design it reports the share of draws in which it passes, the spread of its peak, energy and cost, and how often it would be the lightest, lowest-energy, balanced or cheapest pick. A design has to pass in 90 % of the draws (`min_pass_pct`) to compete.
+  - **Inputs:** ambient, cell resistance, heat capacity, conductivity and reversible heat, the interface, air and coolant heat transfer, flow, the roll-end resistance, fan and pump power, electricity and every part's price. Each range can be changed ([STUDY_FILES.md](docs/STUDY_FILES.md#uncertainty)).
+  - **Air heat transfer goes down to half,** because the one air-cooled module test found in v0.12.0 ran hotter than the model.
+  - **Command line only,** like search and sensitivity; no extra packages.
+- **New example: how sure the road trip's picks are** (`docs/examples/m50_roadtrip_35c_uncertainty.yaml`, 1,380 simulations, 55 minutes on 2 cores).
+  - **Balanced (ribbon, 0.05 g/s):** passes every draw, keeps its pick in 97 % and is the cheapest to own in all.
+  - **Lowest energy (ribbon, 0.02 g/s, RT42):** fails 23 % of the draws, mostly because the PCM doesn't freeze again in time. The study's own worst-case check, which moves only the resistance and checks the peak and recovery at one ambient, had passed it.
+  - **Lightest (air, 0.3 g/s):** passes exactly 90 %, so it is on the cut-off. It costs more to own than the balanced ribbon in every draw.
+  - **The cut-off matters:** at 95 % instead of 90 %, air at 0.3 g/s no longer competes and the balanced pick becomes air at 0.6 g/s in 57 % of the draws. The ribbon stays the cheapest to own in all of them.
+- **The shares are of the draws, not the chance a real pack passes.** The ranges are judgements, not measured spreads.
+
 ## 0.12.0
 
 The cooling hardware, checked against published tests. Until now only single cells had been checked. One assumption was wrong and is corrected, one disagreement is unexplained, and the rest still has no test to check it against.

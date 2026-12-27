@@ -558,6 +558,12 @@ def _run(args) -> None:
         se = spec.spec["sensitivity"]
         what = f"the grid's {se['design']} pick" if isinstance(se["design"], str) else "the named design"
         print(f"{args.study}{label}: which inputs matter most for {what}, {se['mode']} mode...")
+    elif spec.is_uncertainty:
+        se = spec.spec["uncertainty"]
+        print(
+            f"{args.study}{label}: the grid study first, then every design that passes it under {se['samples']} "
+            f"draws of the uncertain inputs, {se['mode']} mode..."
+        )
     elif spec.is_search:
         se = spec.spec["search"]
         print(
