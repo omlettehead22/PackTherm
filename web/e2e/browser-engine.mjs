@@ -5,7 +5,8 @@
 //   3. time the hot road-trip example (39 designs, fast mode) and record how
 //      much was downloaded, for the step summary;
 //   4. (v0.11.2) open both cold presets, then run a small cold study with both kinds of heater and a
-//      pre-warm, and save its results file, which compare.py checks too.
+//      pre-warm, and save its results file, which compare.py checks too;
+//   5. (v0.13.1) load the site afresh with two downloads that never answer, and see it recover by itself.
 // Usage: node e2e/browser-engine.mjs <site dir> <out dir>   (site dir from build_pages.py)
 import { spawn } from "node:child_process";
 import { cpSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
@@ -75,6 +76,7 @@ try {
   await run.click();
   await page.getByRole("heading", { name: "Every design" }).waitFor({ timeout: 1_800_000 });
   const secs = (Date.now() - t) / 1000;
+  await page.getByRole("heading", { name: "How sure are these picks?" }).waitFor({ timeout: 5_000 }); // v0.13.1
   const workers = await page.evaluate(() => Math.max(1, Math.min(4, (navigator.hardwareConcurrency || 2) - 1)));
   say(`Hot road trip (39 designs, fast, ${workers} workers on ${await page.evaluate(() => navigator.hardwareConcurrency)} cores): ${secs.toFixed(0)} s`);
   // Counted per request, so a file every worker loads counts once per worker, whether or not
@@ -104,6 +106,28 @@ try {
   await page.getByRole("button", { name: "Results (JSON)" }).click();
   await (await dlCold).saveAs(join(outDir, "browser_cold_results.json"));
   if (errors.length) throw new Error(`errors in the page:\n${errors.join("\n")}`);
+
+  // v0.13.1: a first visit (nothing cached) where Pyodide's own script, then SciPy, never answer the first
+  // time. The page has to replace the stuck worker, then cut and repeat the silent download.
+  const fresh = await browser.newContext();
+  const held = [];
+  await fresh.route(/cdn\.jsdelivr\.net/, (r) => {
+    const file = r.request().url().split("/").pop() ?? "";
+    const kind = file === "pyodide.mjs" ? file : /^scipy.*whl/.test(file) ? "scipy" : null;
+    if (kind && !held.includes(kind)) {
+      held.push(kind); // never answered
+      return;
+    }
+    return r.continue();
+  });
+  const page2 = await fresh.newPage();
+  t = Date.now();
+  await page2.goto(URL0);
+  await page2.getByText(/That stalled. Loading the engine again/).waitFor({ timeout: 150_000 });
+  await page2.getByText(/Engine ready/).waitFor({ timeout: 300_000 });
+  if (held.length !== 2) throw new Error(`expected two stalled downloads, held: ${held.join(", ") || "none"}`);
+  say(`Recovered by itself from two stalled downloads (${held.join(", ")}): ready after ${((Date.now() - t) / 1000).toFixed(0)} s`);
+  await fresh.close();
 } finally {
   writeFileSync(join(outDir, "summary.md"), ["### In-browser engine", "", ...log.map((l) => `- ${l}`), ""].join("\n"));
   await browser.close();

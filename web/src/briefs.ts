@@ -105,6 +105,14 @@ export const BRIEFS = {
       "If a PCM never melts, its melting point is too high for this duty. If it melts right through, it ran out before the peak ended: more of it (a wider gap) or a higher melting point would hold out longer. Air cooling flows through the gaps, so it has no PCM twin.",
     ],
   },
+  how_sure: {
+    line: "A pick made at one set of inputs may not hold at another. This shows which ones do.",
+    more: [
+      "The study's own run uses one value for every input. Here, every design that passed was run again under many random draws of the inputs PackTherm is least sure of, all moving together, and every design met the same draws. \"Passes\" is the share of draws in which a design met every limit. \"Still the pick\" is the share in which it would have been chosen again, among the designs that pass often enough to rely on.",
+      "The ranges are judgements, not measured spreads, so these are shares of the draws, not the chance that a real pack passes. The answers also depend on how often a design must pass to compete.",
+      "This is a finished result, not a live run: it takes close to an hour on two cores. To do it for your own study, add an uncertainty section to its study file and use the command line (docs, STUDY_FILES.md).",
+    ],
+  },
   notes: {
     line: "Warnings and assumptions to read before you use a result.",
     more: [

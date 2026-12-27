@@ -11,6 +11,7 @@ import { studyLink } from "../share";
 import type { Design, Pick, Results as ResultsDoc } from "../types";
 import { designsCsv, download, downloadBlob } from "./download";
 import { PcmResults } from "./PcmResults";
+import { HowSure, isRoadTripExample } from "./HowSure";
 import { SectionBrief } from "./SectionBrief";
 
 /** Where the results came from, which decides how they are downloaded and shared. */
@@ -95,6 +96,12 @@ export function Results({ source, results, onEdit, onNew }: Props) {
             limitC={s.T_limit_C}
             ambientC={typeof results.study.ambient_C === "number" ? results.study.ambient_C : 25}
           />
+          {isRoadTripExample(results.study) && (
+            <section className="card" aria-labelledby="how-sure-h">
+              <h2 id="how-sure-h">How sure are these picks?</h2>
+              <HowSure />
+            </section>
+          )}
         </>
       ) : (
         <section className="notice notice--critical" role="status">

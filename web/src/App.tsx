@@ -1,6 +1,7 @@
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { api, ApiError } from "./api";
 import { BrowserRun } from "./components/BrowserRun";
+import { HowSure } from "./components/HowSure";
 import { Intro } from "./components/Intro";
 import { Results } from "./components/Results";
 import { Setup } from "./components/Setup";
@@ -125,6 +126,14 @@ export function App() {
           </div>
         )}
         {ENGINE === "browser" && r.page === "setup" && <Intro />}
+        {r.page === "setup" && (
+          <details className="card">
+            <summary>
+              <strong>How sure are the picks?</strong> The hot road trip, run 60 times with its uncertain inputs moved about
+            </summary>
+            <HowSure />
+          </details>
+        )}
         {!error && (!loaded || !form) && <p className="status">Loading…</p>}
         {loaded && form && (r.page === "setup" || r.page === "shared") && (
           <Setup
@@ -192,7 +201,7 @@ function Gone({ what, onNew }: { what: string; onNew: () => void }) {
   );
 }
 
-function EngineBadge() {
+export function EngineBadge() {
   const s = useSyncExternalStore(
     (fn) => browserEngine.subscribe(fn),
     () => browserEngine.getState(),
@@ -201,12 +210,28 @@ function EngineBadge() {
     s.phase === "ready"
       ? `Engine ready: PackTherm ${s.version} in your browser`
       : s.phase === "failed"
-        ? "The engine could not load: reload the page to try again"
-        : "Loading the engine…";
+        ? "The engine could not load."
+        : `${s.phase === "loading" && s.again ? "That stalled. Loading the engine again" : "Loading the engine"}${
+            s.phase === "loading" && s.bytes ? `: ${(s.bytes / 1e6).toFixed(0)} MB` : "…"
+          }`;
   return (
-    <p className={"engine engine--" + s.phase} role="status" title={s.phase === "failed" ? s.message : undefined}>
+    // The count of megabytes changes several times a second: shown, but not read out.
+    <p
+      className={"engine engine--" + s.phase}
+      role="status"
+      aria-live={s.phase === "loading" ? "off" : "polite"}
+      title={s.phase === "failed" ? s.message : undefined}
+    >
       <span aria-hidden="true">{s.phase === "ready" ? "● " : s.phase === "failed" ? "✕ " : "○ "}</span>
       {text}
+      {s.phase === "failed" && (
+        <>
+          {" "}
+          <button type="button" className="link" onClick={() => void browserEngine.start().catch(() => {})}>
+            Try again
+          </button>
+        </>
+      )}
     </p>
   );
 }

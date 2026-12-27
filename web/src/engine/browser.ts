@@ -4,10 +4,12 @@
 import { ApiError } from "../api";
 import type { CellCheck, CellProfile, Results, Study, StudyCheck } from "../types";
 import { WHEEL_MANIFEST } from "./config";
+import { steadyFetch } from "./steady";
 
 export type EngineState =
   | { phase: "idle" }
-  | { phase: "loading" }
+  /** `bytes`: received so far; `again`: a second attempt, after the first failed or stalled (v0.13.1). */
+  | { phase: "loading"; bytes?: number; again?: boolean }
   | { phase: "ready"; version: string }
   | { phase: "failed"; message: string };
 
@@ -15,40 +17,65 @@ export type RunProgress =
   | { stage: "loading"; workers: number }
   | { stage: "designs" | "re-check"; done: number; total: number; etaS?: number; workers?: number };
 
+/** A worker that says nothing for this long while loading is stuck. Python's own start-up is silent too, and
+ * slow on a phone, so the second attempt waits twice as long. */
+export const STUCK_MS = 90_000;
+const ATTEMPTS = 2;
+
+type Reply = { id: number; ok: boolean; value?: string; error?: string } | { beat: true; bytes: number };
+
 class PyWorker {
   private worker: Worker;
   private next = 1;
   private pending = new Map<number, { resolve: (v: string) => void; reject: (e: Error) => void }>();
+  private watch: ReturnType<typeof setTimeout> | undefined;
+  /** It stopped by itself (out of memory, say): it would never answer again. */
+  dead = false;
   readonly ready: Promise<string>;
 
-  constructor(wheelUrls: string[]) {
+  constructor(wheelUrls: string[], stuckMs = STUCK_MS, onBytes?: (bytes: number) => void) {
     this.worker = new Worker(new URL("./py.worker.ts", import.meta.url), { type: "module" });
-    this.worker.onmessage = (e: MessageEvent<{ id: number; ok: boolean; value?: string; error?: string }>) => {
+    this.worker.onmessage = (e: MessageEvent<Reply>) => {
+      if ("beat" in e.data) {
+        heard();
+        onBytes?.(e.data.bytes);
+        return;
+      }
       const p = this.pending.get(e.data.id);
       if (!p) return;
       this.pending.delete(e.data.id);
       if (e.data.ok) p.resolve(e.data.value ?? "");
       else p.reject(new Error(e.data.error ?? "the engine failed"));
     };
-    this.worker.onerror = (e) => {
-      for (const p of this.pending.values()) p.reject(new Error(e.message || "the engine stopped"));
-      this.pending.clear();
+    this.worker.onerror = (e) => this.stop(new Error(e.message || "the engine stopped"));
+    // While it loads, a worker silent for too long is stopped rather than waited for.
+    const heard = () => {
+      clearTimeout(this.watch);
+      this.watch = setTimeout(() => this.stop(new Error("the engine stopped loading")), stuckMs);
     };
-    this.ready = this.call("init", wheelUrls);
+    heard();
+    this.ready = this.call("init", wheelUrls).finally(() => clearTimeout(this.watch));
+    this.ready.catch(() => {}); // whoever waits for it hears; nobody waiting is not an error
+  }
+
+  private stop(why: Error | DOMException) {
+    this.dead = true;
+    this.worker.terminate();
+    for (const p of this.pending.values()) p.reject(why);
+    this.pending.clear();
   }
 
   call(fn: string, args: unknown[]): Promise<string> {
     const id = this.next++;
     return new Promise((resolve, reject) => {
+      if (this.dead) return reject(new Error("the engine stopped"));
       this.pending.set(id, { resolve, reject });
       this.worker.postMessage({ id, fn, args });
     });
   }
 
   terminate() {
-    this.worker.terminate();
-    for (const p of this.pending.values()) p.reject(new DOMException("Cancelled", "AbortError"));
-    this.pending.clear();
+    this.stop(new DOMException("Cancelled", "AbortError"));
   }
 }
 
@@ -68,6 +95,7 @@ export function poolSize(cores = navigator.hardwareConcurrency || 2): number {
 export class BrowserEngine {
   readonly kind = "browser" as const;
   private main: PyWorker | null = null;
+  private booting: { worker?: PyWorker; stopped: boolean; done: Promise<PyWorker> } | null = null;
   private extra: PyWorker[] = [];
   private wheel: Promise<string[]> | null = null;
   private state: EngineState = { phase: "idle" };
@@ -87,7 +115,7 @@ export class BrowserEngine {
 
   /** PackTherm's wheel, then the pure-Python wheels it needs beyond Pyodide's own packages (v0.6.12). */
   private wheelUrl(): Promise<string[]> {
-    this.wheel ??= fetch(WHEEL_MANIFEST)
+    this.wheel ??= steadyFetch(WHEEL_MANIFEST)
       .then((r) => {
         if (!r.ok) throw new Error(`no engine package here (${r.status})`);
         return r.json() as Promise<{ wheel: string; deps?: string[] }>;
@@ -113,27 +141,45 @@ export class BrowserEngine {
     }
   }
 
-  private async startWorker(): Promise<PyWorker> {
-    if (!this.main) {
-      this.set({ phase: "loading" });
-      const url = await this.wheelUrl().catch((e: Error) => {
-        this.set({ phase: "failed", message: e.message });
-        throw e;
+  private startWorker(): Promise<PyWorker> {
+    if (this.main && !this.main.dead) return Promise.resolve(this.main);
+    this.main = null;
+    if (!this.booting) {
+      const b = { stopped: false } as NonNullable<BrowserEngine["booting"]>;
+      this.booting = b;
+      b.done = this.boot(b).finally(() => {
+        if (this.booting === b) this.booting = null;
       });
-      const w = new PyWorker(url);
-      this.main = w;
-      // Only this worker's outcome counts: a cancelled one was replaced or stopped on purpose.
-      w.ready.then(
-        (version) => this.main === w && this.set({ phase: "ready", version }),
-        (e: Error) => {
-          if (this.main !== w) return;
-          this.main = null;
-          this.set({ phase: "failed", message: e.message });
-        },
-      );
     }
-    await this.main.ready;
-    return this.main;
+    return this.booting.done;
+  }
+
+  /** Load the first worker. One that fails or gets stuck is replaced once, from the files already kept (v0.13.1). */
+  private async boot(b: NonNullable<BrowserEngine["booting"]>): Promise<PyWorker> {
+    const cancelled = () => new DOMException("Cancelled", "AbortError");
+    for (let attempt = 1; ; attempt++) {
+      const again = attempt > 1;
+      this.set({ phase: "loading", again });
+      try {
+        const url = await this.wheelUrl();
+        if (b.stopped) throw cancelled();
+        b.worker = new PyWorker(url, STUCK_MS * attempt, (bytes) => {
+          if (!b.stopped) this.set({ phase: "loading", bytes, again });
+        });
+        const version = await b.worker.ready;
+        if (b.stopped) throw cancelled();
+        this.main = b.worker;
+        this.set({ phase: "ready", version });
+        return this.main;
+      } catch (e) {
+        b.worker?.terminate();
+        if (b.stopped) throw cancelled(); // stopped on purpose: the state is no longer this load's
+        if (attempt >= ATTEMPTS) {
+          this.set({ phase: "failed", message: e instanceof Error ? e.message : String(e) });
+          throw e;
+        }
+      }
+    }
   }
 
   async checkCell(cell: unknown): Promise<CellCheck> {
@@ -169,6 +215,7 @@ export class BrowserEngine {
       if (signal.aborted) throw new DOMException("Cancelled", "AbortError");
       const main = await this.start();
       const url = await this.wheelUrl();
+      this.extra = this.extra.filter((w) => !w.dead);
       while (this.extra.length < size - 1) this.extra.push(new PyWorker(url));
       // A worker that fails to load is left out rather than failing the run.
       const loaded = await Promise.allSettled(this.extra.map((w) => w.ready));
@@ -238,6 +285,11 @@ export class BrowserEngine {
 
   /** Cancel: stop every worker. The next check or run starts fresh ones (from the browser's cache). */
   private stopAll() {
+    if (this.booting) {
+      this.booting.stopped = true;
+      this.booting.worker?.terminate();
+      this.booting = null;
+    }
     this.main?.terminate();
     for (const w of this.extra) w.terminate();
     this.main = null;
@@ -247,6 +299,6 @@ export class BrowserEngine {
 }
 
 export const LOAD_FAILED =
-  "The simulation engine could not load. Check your internet connection, then reload the page. (It needs a recent Chrome, Edge, Firefox or Safari.)";
+  "The simulation engine could not load. Check your internet connection, then choose Try again at the top of the page. (It needs a recent Chrome, Edge, Firefox or Safari.)";
 
 export const browserEngine = new BrowserEngine();
