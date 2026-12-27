@@ -28,7 +28,7 @@ import numpy as np
 from packtherm.cells import LG_M50, params_for_cell
 from packtherm.model import Sink, simulate
 from packtherm.model2d import Axial, simulate_2d
-from packtherm.module import AirFlow, BottomPlate
+from packtherm.module import AirFlow, BottomPlate, _coolant_temperature
 
 KELVIN = 273.15
 OLD_R_END = 5e-4  # m^2 K/W, the assumption up to v0.11.3
@@ -117,7 +117,9 @@ def plate(R_end: float) -> dict:
     return out
 
 
-def in_air(cell, heat_W: float, h: float) -> float:
+def in_air(cell, heat_W: float, h: float, air: AirFlow | None = None, position: str = "outlet") -> float:
+    """The cell's surface after the test [degC]. With ``air``, the air warms as it takes the cells' heat, as in
+    a study: "inlet" is a cell in fresh air, "outlet" one behind the rows the air has already crossed."""
     P = params_for_cell(cell, pcm_thickness=0.0, case_thickness=0.0, dr_target=2e-4)
     T0 = AIR["ambient_C"] + KELVIN
     P = P.with_(T_initial=T0, solver=replace(P.solver, dt=5.0, store_every=100_000))
@@ -127,26 +129,37 @@ def in_air(cell, heat_W: float, h: float) -> float:
         g[-1] = cell.surface_area / (grid.dr / (2 * cell.k_radial) + 1 / h)
         return g
 
-    res = simulate(P, duration=AIR["duration_s"], load=Steady(heat_W), h=0.0, T_env=T0, sinks=[Sink(G, T0, "air")])
+    T_air = T0 if air is None else _coolant_temperature(T0, air, position)
+    res = simulate(P, duration=AIR["duration_s"], load=Steady(heat_W), h=0.0, T_env=T0, sinks=[Sink(G, T_air, "air")])
     return float(res.T_surface[-1] - KELVIN)
 
 
 def air() -> dict:
-    """The uncooled cell sets the heat (still air, h 5-12 W/(m2 K)); the model then cools it."""
+    """The uncooled cell sets the heat (still air, h 5-12 W/(m2 K)); the model then cools it.
+
+    v0.14.0: up to v0.13.1 this gave every cell unlimited fresh air (``fresh_air_C`` here), which PackTherm's
+    studies never do, and so found the module 9-13 K hotter than the model. At 2.5 m/s a 2 mm gap carries 0.42 g/s
+    of air, which warms by over 10 K on one cell's heat. How many rows the air crossed isn't stated.
+    """
     volume = math.pi * AIR["diameter"] ** 2 / 4 * AIR["height"]
     cell = can(AIR["diameter"], AIR["height"], mass=AIR["mass"], cp=1100.0, k_radial=0.35)
     gap_area = AIR["gap_mm"] * 1e-3 * AIR["height"]
     ref = AirFlow()
-    flow = AIR["speed_m_s"] * gap_area * ref.rho * 1e3
-    h = AirFlow(flow_g_s_per_cell=flow, flow_ref_g_s=ref.flow_ref_g_s * AIR["height"] / 0.070).h
+    stream = AIR["speed_m_s"] * gap_area * ref.rho * 1e3  # g/s through one gap
+    h = AirFlow(flow_g_s_per_cell=stream, flow_ref_g_s=ref.flow_ref_g_s * AIR["height"] / 0.070).h
     stated = AIR["heat_W_m3"] * volume
-    out = {"h_model": h, "stated_heat_W": stated, "measured_C": [AIR["cooled_min_C"], AIR["cooled_max_C"]]}
+    out = {
+        "h_model": h,
+        "stream_g_s": stream,
+        "stated_heat_W": stated,
+        "measured_C": [AIR["cooled_min_C"], AIR["cooled_max_C"]],
+    }
     for h_still in (5.0, 12.0):
         a, b = (in_air(cell, W, h_still) for W in (4.0, 8.0))
         W = 4.0 + 4.0 * (AIR["uncooled_C"] - a) / (b - a)
-        out[f"still_h_{h_still:g}"] = {"heat_W": W, "cooled_C": in_air(cell, W, h)}
-    a, b = in_air(cell, stated, 5.0), in_air(cell, stated, h)
-    out["stated_heat"] = {"uncooled_C": a, "cooled_C": b}
+        # The stream is shared by the rows it crosses, so each cell's share is stream / rows.
+        hottest = {f"{n}_rows": in_air(cell, W, h, AirFlow(flow_g_s_per_cell=stream / n), "outlet") for n in (1, 2, 3)}
+        out[f"still_h_{h_still:g}"] = {"heat_W": W, "fresh_air_C": in_air(cell, W, h), "hottest_C": hottest}
     return out
 
 

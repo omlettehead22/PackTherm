@@ -114,6 +114,11 @@ export const LABELS: Record<string, Label> = {
   // -- options
   "options.edge_cells": { label: "Simulate the cells on the module wall too" },
   "options.wall_U": { label: "Module wall heat transfer", unit: "W/m²K" },
+  "options.air_bypass_pct": {
+    label: "Air that goes round the cells",
+    unit: "% of the fan's flow",
+    help: "Air designs only. It costs fan power and cools nothing; 0 is a well-ducted pack, the best case.",
+  },
   "options.r_margin": {
     label: "Worst-case resistance margin",
     unit: "fraction",

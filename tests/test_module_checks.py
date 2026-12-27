@@ -53,5 +53,17 @@ def test_docs_quote_the_checks():
         now, old = STORED["base"][name], STORED["base_v0.11.3"][name]
         assert f"{now['model_W_K']:.3f} W/K ({now['error_pct']:+.0f} %)".replace("-", "−") in page
         assert f"{old['model_W_K']:.3f} ({old['error_pct']:+.0f} %) before v0.12.0" in page
-    air = [STORED["air"][k]["cooled_C"] for k in ("still_h_5", "still_h_12")]
-    assert f"{min(air):.0f}–{max(air):.0f} °C" in page
+    air = [STORED["air"][k] for k in ("still_h_5", "still_h_12")]
+    for rows in ("1_rows", "2_rows", "3_rows"):
+        assert "–".join(f"{a['hottest_C'][rows]:.0f}" for a in air) + " °C" in page
+    assert "–".join(f"{a['fresh_air_C']:.0f}" for a in air) + " °C with unlimited fresh air" in page
+
+
+def test_the_air_test_is_compared_with_air_that_warms():
+    """v0.14.0: v0.12.0 gave every cell fresh air and found the module 9-13 K hotter than the model."""
+    now, low, high = CHECKS["air"](), *STORED["air"]["measured_C"]
+    a, b = now["still_h_5"], now["still_h_12"]
+    assert b["fresh_air_C"] < low - 5.0
+    assert a["hottest_C"]["2_rows"] < high and b["hottest_C"]["2_rows"] > low
+    for k in ("still_h_5", "still_h_12"):
+        assert now[k]["hottest_C"] == pytest.approx(STORED["air"][k]["hottest_C"], rel=1e-3)

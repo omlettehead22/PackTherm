@@ -465,6 +465,14 @@
    "default": 5.0,
    "min": 0
   },
+  "air_bypass_pct": {
+   "type": [
+    "number"
+   ],
+   "default": 0.0,
+   "min": 0,
+   "max": 90
+  },
   "r_margin": {
    "type": [
     "number"
