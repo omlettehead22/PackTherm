@@ -40,7 +40,7 @@ At −10 °C, a few minutes' drive and a rapid charge to 80 % (the example above
 - Without a heater, all 23 designs fail: the cells stay below 0 °C and 70 % of the charge is left undone.
 - With 3 kW, all 23 pass. The picks are a sealed module with film heaters: 1.02 kWh of warming (0.69 kWh while charging), warm after 20 min, the charger holding back for 6 min while the cells warm. It adds 0.8 % to the cells' mass and £30–180 to the pack.
 - At 6 kW the designs without PCM wait under a minute; with PCM, up to 4 min. PCM's heat capacity is more to warm: at 3 kW it waits 9–13 min against 6–7 without.
-- A coolant heater warms a bottom plate's cells from the base: at 6 kW their in-cell spread is 4.1–4.3 K, near the 5 K limit, against 1.4–1.7 K for a side ribbon.
+- A coolant heater warms a bottom plate's cells from the base: at 6 kW their in-cell spread is 4.1–4.4 K, near the 5 K limit, against 1.4–1.7 K for a side ribbon.
 
 ## Found: a cold commute on the Samsung 30T (v0.11.2, braking counted from v0.11.3)
 

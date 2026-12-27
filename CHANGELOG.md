@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.12.0
+
+The cooling hardware, checked against published tests. Until now only single cells had been checked. One assumption was wrong and is corrected, one disagreement is unexplained, and the rest still has no test to check it against.
+
+- **Fixed: cold plates cooled cans too well.** The resistance between the end of the roll and the can's base was assumed (5e-4 m²K/W). Marzook et al. (J. Energy Storage 2022) measured the heat two cells pass through their base, and the model passed 32 % too much for the LG M50T and 23 % too much for the Samsung 30Q. It is now **1.0e-3 m²K/W** for cans, within 4 % of both. Flat cells keep the old assumption: no test of one was found.
+- **What it changes:** cold plate designs without a chiller run up to 0.5 K hotter on the 35 °C road trip, and up to 0.9 K on the 30 °C climb. Air, ribbon and sealed designs don't change.
+  - **Picks:** the same in every example but one.
+  - **The exception, "PCM or more flow?" (cold plates only):** 0.05 g/s with air used to be every pick. It now fails at worst-case resistance by 0.5 K, so the picks are 0.1 g/s with air (lightest) and 0.05 g/s with RT42-EG (balanced and lowest energy). The page's old answer, "more flow wins", is corrected.
+  - **One verdict** on the 39-design road trip: 0.02 g/s, 15 °C chiller and RT31-EG is no longer ready again in time (24 → 23 pass).
+- **Found, not explained: air may be modelled too kindly.** The one air-cooled module that could be reproduced (six 32700 cells in 2.5 m/s of air) ran 54–56 °C where the model gives 43–46 °C. The model's heat transfer is at the low end of standard correlations, and the paper doesn't say how the air was led past the cells, so nothing was changed. Treat air designs as the best case.
+- **Still unchecked:** the side ribbon, the cold plate's channels, the coolant warming along a module, and pressure drops.
+- **Fixed: the least flow kept no heater.** For a heated pick cooled by a flow, the search for its least flow ran the design without its heater (since v0.11.1). No example's pick was affected.
+- **New:** `validation/check_modules.py` and its results, with tests that hold the base-cooling match. `BottomPlate.R_end` takes your own value; left at `None` it depends on the cell's shape.
+- **Fast mode, one close call:** the cold plate at 0.05 g/s with a 15 °C chiller and RT31-EG now sits 0.07–0.10 K over the 5 K in-cell limit in normal mode and just passes in fast mode, on two of the example studies. The picks are the same in both ([FAST_MODE.md](docs/FAST_MODE.md)).
+- **Regenerated:** every example with cans, the cooling comparison tables and the temperature-field figure.
+
 ## 0.11.3
 
 Braking energy, counted. The WLTC duty always sent braking back to the battery (70 % from the wheels, up to 80 kW), but the results didn't say what it was worth, and the picks didn't credit a design that kept the cells able to take it.

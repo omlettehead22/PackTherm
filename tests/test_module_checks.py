@@ -1,0 +1,57 @@
+"""The module model against published cooling tests (validation/check_modules.py, v0.12.0)."""
+
+import json
+import runpy
+from dataclasses import replace
+from pathlib import Path
+
+import pytest
+
+from packtherm.cells import CELLS, LG_M50
+from packtherm.module import BottomPlate
+from packtherm.module_design import design_of_row
+
+ROOT = Path(__file__).resolve().parents[1]
+CHECKS = runpy.run_path(str(ROOT / "validation" / "check_modules.py"))
+STORED = json.loads((ROOT / "validation" / "module_checks.json").read_text(encoding="utf-8"))
+
+
+def test_base_cooling_matches_the_measured_cells():
+    """Heat through the base per kelvin, base to cap: within 5 % of both measured cells."""
+    now = CHECKS["base"](BottomPlate.R_END_CAN)
+    for name, r in now.items():
+        assert abs(r["error_pct"]) < 5.0, name
+        assert r["model_W_K"] == pytest.approx(STORED["base"][name]["model_W_K"], rel=1e-3)
+    # The assumption up to v0.11.3 let through a quarter to a third too much.
+    assert all(r["error_pct"] > 20.0 for r in CHECKS["base"](CHECKS["OLD_R_END"]).values())
+
+
+def test_end_resistance_cans_flat_cells_and_your_own():
+    flat = next(c for c in CELLS.values() if c.is_flat)
+    assert BottomPlate().end_resistance(LG_M50) == BottomPlate.R_END_CAN
+    assert BottomPlate().end_resistance(flat) == BottomPlate.R_END_FLAT
+    assert replace(BottomPlate(), R_end=2e-3).end_resistance(LG_M50) == 2e-3
+
+
+def test_least_flow_keeps_the_heater():
+    """v0.12.0: a heated pick's least flow used to be looked for without its heater."""
+    row = {"topology": "ribbon", "flow_g_s_per_cell": 0.05, "chilled": False, "inlet_C": -10.0, "filler": "none"}
+    d = design_of_row({**row, "gap_mm": 3.5, "heater_kW": 3.0}, 0.02)
+    assert d.heater_kW == 3.0 and d.flow_g_s == 0.02
+    assert design_of_row({**row, "gap_mm": 3.5}).heater_kW == 0.0
+
+
+def test_air_h_sits_at_or_below_published_correlations():
+    for r in STORED["air_h"].values():
+        assert r["model"] < r["staggered_bank"]
+        assert r["model"] == pytest.approx(r["one_cylinder"], rel=0.25)
+
+
+def test_docs_quote_the_checks():
+    page = (ROOT / "docs" / "VALIDATION.md").read_text(encoding="utf-8")
+    for name in ("LG M50T", "Samsung 30Q"):
+        now, old = STORED["base"][name], STORED["base_v0.11.3"][name]
+        assert f"{now['model_W_K']:.3f} W/K ({now['error_pct']:+.0f} %)".replace("-", "−") in page
+        assert f"{old['model_W_K']:.3f} ({old['error_pct']:+.0f} %) before v0.12.0" in page
+    air = [STORED["air"][k]["cooled_C"] for k in ("still_h_5", "still_h_12")]
+    assert f"{min(air):.0f}–{max(air):.0f} °C" in page
