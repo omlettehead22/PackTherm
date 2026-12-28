@@ -14,7 +14,7 @@ Air cooling put right. **It changes results: air designs now need about half the
   - **Cheapest to own, by a search:** air at 0.113 g/s through 3.6 mm gaps, £31–114. It was a ribbon.
   - **How sure:** that air pick passes 97 % of 60 draws of the uncertain inputs and is the cheapest to own in 83 % of them. The balanced ribbon still passes them all.
 - **On the 1.5C continuous discharge,** which no design passed before, air at 0.6 g/s now does, with its fans taking 4.7 % of the energy.
-- **Flat cells:** the cooling is the same; the ducts lose less pressure, so the CALB's air pick uses 0.26 % of the energy instead of 0.43 %.
+- **Flat cells:** the cooling is the same; the ducts lose less pressure, so the CALB's air pick uses 0.26 % of the energy instead of 0.43 %. The 280 Ah storage example's ducts are now sized for its gentle flows, not an EV's, so they take little space (6.7 % added volume in all) and its fan more, 0.14 % against 0.08 %. The picks are the same.
 - **Does it depend on the path assumed?** The size of the fan bill does; the conclusion doesn't. From 1 to 6 rows and ducts from 5 to 15 m/s, a passing air design uses 0.04–0.27 % of the energy.
 - **Checked against a flow simulation** of air through the cans at their own 2 mm spacing, closer than the correlations were measured on. The model's heat transfer is 5–25 % below the simulated, on the cautious side; its pressure drop past the cells is 3–40 % below. It is finer physics, not a measurement. [AIR.md](docs/AIR.md) has the method, tables and limits.
 - **Uncertainty study:** the air's heat transfer is now drawn from × 0.75 to 1.35 (was 0.5 to 1.3, on the air test that 0.14.0 found had been compared wrongly).

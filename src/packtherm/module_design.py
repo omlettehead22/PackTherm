@@ -789,11 +789,14 @@ class ModuleStudyResult(StudyResult):
             )
         if (t.cooling_kind == "air").any():  # v0.14.1
             air = self.study.air
-            rows = "" if cell.is_flat else f"each stream of air crosses {air.rows} rows of cells (options.air_rows) and "
+            ducts = f"the ducts are sized for {air.duct_speed_m_s:g} m/s (options.air_duct_speed_m_s)"
             out.append(
-                f"NOTE: air designs assume that {rows}the ducts are sized for {air.duct_speed_m_s:g} m/s "
-                "(options.air_duct_speed_m_s). Both set how well air cools, what its fan uses and the space it takes: "
-                "set them to your pack's."
+                f"NOTE: air designs assume that {ducts}, which sets what the fan uses and the space the air takes: "
+                "set it to your pack's."
+                if cell.is_flat
+                else f"NOTE: air designs assume that each stream of air crosses {air.rows} rows of cells "
+                f"(options.air_rows) and {ducts}. Both set how well air cools, what its fan uses and the space it "
+                "takes: set them to your pack's."
             )
         st = self.study
         if st.is_cold:  # v0.11.1
