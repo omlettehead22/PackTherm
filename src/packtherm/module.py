@@ -402,6 +402,10 @@ class BottomPlate:
     plate: PlateGeometry = field(default_factory=PlateGeometry)
     name: str = "bottom plate"
 
+    @property
+    def R_joint(self) -> float:
+        return self.tim.R
+
     # Cans (v0.12.0): set by measured base cooling. Marzook et al. 2022 (J. Energy Storage) pass 0.139 W/K through
     # the base of an LG M50T and 0.115 W/K through a Samsung 30Q's, which need 1.10e-3 and 0.92e-3 with the roll's
     # k_axial. A steady test can't split the two, so this also holds any error in k_axial. It was 5e-4, assumed.
@@ -457,6 +461,14 @@ class SideRibbon:
     contact_fraction: float = 0.25
     tube: RibbonGeometry = field(default_factory=RibbonGeometry)
     name: str = "side ribbon"
+    # v0.14.2: resistance the bond line doesn't count, on the bonded strip [m^2 K/W]: the cell's wrap, voids, a tube
+    # that doesn't follow the can. 0 is a full, clean bond, the best case. A measured
+    # module had about 50e-4 to 120e-4 (joint and coolant film together; validation/check_ribbon.py), against 6e-4 here.
+    R_contact: float = 0.0
+
+    @property
+    def R_joint(self) -> float:
+        return self.tim.R + self.R_contact
 
     def passage(self, cell: Cell, layout: Layout):
         """The ribbon's ports along the coolant path (v0.6.12)."""
@@ -1048,7 +1060,7 @@ def simulate_module(
             T_sink = _cold_loop_temperature(c, position, holdup, cold_state, T_amb)
         else:
             T_sink = _coolant_temperature(lambda t, c=c: c.inlet_K(t, T_amb), c, position, holdup)
-        R_path = cooling.tim.R + 1.0 / cooling.h_contact(cell, module.layout, c.property_T_C(T_amb))
+        R_path = cooling.R_joint + 1.0 / cooling.h_contact(cell, module.layout, c.property_T_C(T_amb))
         if isinstance(cooling, BottomPlate):
             k_fill = P.pcm.k_along or P.pcm.k
             R_roll = cooling.end_resistance(cell)
@@ -1096,7 +1108,7 @@ def simulate_module(
         # Full radius x height field (v0.4.8): replaces the quasi-steady axial estimate.
         from .model2d import Axial, simulate_2d
 
-        R_film = cooling.tim.R + 1.0 / cooling.h_contact(cell, module.layout, cooling.coolant.property_T_C(T_amb))
+        R_film = cooling.R_joint + 1.0 / cooling.h_contact(cell, module.layout, cooling.coolant.property_T_C(T_amb))
         axial = Axial(nz, cell.k_axial, cooling.end_resistance(cell) + R_film, R_film)
         wall = None
         if edge:
@@ -1124,7 +1136,7 @@ def simulate_module(
         from .model2d import Strip, simulate_rtheta
 
         strip = Strip(n_theta=n_theta, k_inplane_cell=cell.k_axial)
-        R_film = cooling.tim.R + 1.0 / cooling.h_contact(cell, module.layout, cooling.coolant.property_T_C(T_amb))
+        R_film = cooling.R_joint + 1.0 / cooling.h_contact(cell, module.layout, cooling.coolant.property_T_C(T_amb))
         wall = None
         if edge:
             wall = (module.wall.fraction * 2.0 * math.pi * module.layout.unit_radius(cell), module.wall.U)

@@ -465,6 +465,13 @@
    "default": 5.0,
    "min": 0
   },
+  "ribbon_contact_cm2K_W": {
+   "type": [
+    "number"
+   ],
+   "default": 0.0,
+   "min": 0
+  },
   "air_rows": {
    "type": [
     "integer"

@@ -57,6 +57,7 @@
   "options": {
    "edge_cells": true,
    "wall_U": 5.0,
+   "ribbon_contact_cm2K_W": 0.0,
    "air_rows": 4,
    "air_duct_speed_m_s": 10.0,
    "air_bypass_pct": 0.0,

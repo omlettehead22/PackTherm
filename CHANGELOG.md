@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.14.2
+
+The side ribbon, checked against a measured module for the first time.
+
+- **Found: the model's ribbon is a best case.** Twenty 21700 cells round a wavy aluminium tube (Khoharo et al. 2026, [Applied Thermal Engineering 290, 130185](https://doi.org/10.1016/j.applthermaleng.2026.130185)) ran 7–31 K above their coolant on their outer rows, where the model gives 2–10 K. The joint between the tube and the cells explains it: about ten times worse than the full bond the model assumes, at all three discharge rates.
+- **New setting: `ribbon_contact_cm2K_W`,** the extra resistance in the ribbon's joint. 0, the default, is a full bond, so no result changes. The measured module, built by hand, comes to about 40 to 110.
+- **What a poor joint does on the hot road trip:**
+  - Both ribbon picks still pass with 40 cm²K/W more, about seven times the model's joint and coolant film.
+  - At 80 both fail at worst-case cell resistance, and the ribbon needs twice the flow.
+- **How sure:** it is one module, and the paper doesn't give the cells' heat, so that is worked out from how fast the module warmed without cooling. With half as much heat again the joint would still be four to ten times worse than the model's. No measured production bond was found.
+- **Python API:** `SideRibbon.R_contact`, and `simulate_rtheta(..., both_sides=True)` for a can cooled on two opposite sides.
+
 ## 0.14.1
 
 Air cooling put right. **It changes results: air designs now need about half the flow and far less fan energy, and on the hot road trip air is the cheapest pick to own instead of the dearest.**

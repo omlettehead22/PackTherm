@@ -271,6 +271,8 @@ SPACE_ITEMS = {  # per-item type and check for the lists
 OPTION_KEYS = {
     "edge_cells": (bool, True, None),
     "wall_U": (NUM, 5.0, _nonneg),
+    # v0.14.2: the ribbon's joint beyond its bond line (packtherm.module.SideRibbon.R_contact), 1 cm2K/W = 1e-4 m2K/W
+    "ribbon_contact_cm2K_W": (NUM, 0.0, _nonneg),
     # v0.14.1: the air's path (packtherm.module.AirFlow)
     "air_rows": (int, 4, _rule(min=1, max=20)(lambda x: None if 1 <= x <= 20 else "must be from 1 to 20")),
     "air_duct_speed_m_s": (NUM, 10.0, _pos),
@@ -791,6 +793,7 @@ class StudySpec:
             edge_cells=o["edge_cells"],
             wall=Wall(U=o["wall_U"]),
             air=air,
+            ribbon_R_contact=o["ribbon_contact_cm2K_W"] * 1e-4,
             pack=PackHardware(
                 pack_kWh=s["duty"]["pack_kWh"],
                 liquid_loop_kg=o["liquid_loop_kg"],
@@ -1251,6 +1254,7 @@ design_space:
 options:
   edge_cells: true              # also simulate cells on the module wall
   wall_U: 5                     # module wall, W/m2K
+  ribbon_contact_cm2K_W: 0      # extra resistance in the ribbon's joint; 0 = a full bond, a hand-built module: 40-110
   air_rows: 4                   # rows of cans each stream of air crosses: more cools better, costs fan power
   air_duct_speed_m_s: 10        # in the air ducts: slower saves fan power, takes space
   air_bypass_pct: 0             # air that goes round the cells, % of the fan's flow; 0 = well ducted

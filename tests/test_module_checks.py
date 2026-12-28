@@ -72,3 +72,23 @@ def test_the_air_test_is_compared_with_air_that_warms():
     assert a["hottest_C"]["2_rows"] < high and b["hottest_C"]["2_rows"] > low
     for k in ("still_h_5", "still_h_12"):
         assert now[k]["hottest_C"] == pytest.approx(STORED["air"][k]["hottest_C"], rel=1e-3)
+
+
+def test_the_ribbon_against_the_measured_module():
+    """v0.14.2: the measured joint is several times the model's, at every rate, however the heat is taken."""
+    stored = json.loads((ROOT / "validation" / "ribbon_checks.json").read_text(encoding="utf-8"))
+    mod = runpy.run_path(str(ROOT / "validation" / "check_ribbon.py"))
+    page = (ROOT / "docs" / "VALIDATION.md").read_text(encoding="utf-8")
+    joints, hot = [], []
+    for t in stored["tests"].values():
+        for side in ("outer", "inner"):
+            assert max(t[side]["model_C"]) < t[side]["measured_range_C"][0]
+            joints += t[side]["implied_cm2K_W"]
+            hot += t[side]["implied_if_heat_x1.5_cm2K_W"]
+            lo, hi = (f"{x:.0f}" for x in t[side]["model_C"])
+            assert f"{t[side]['measured_C']:.1f} → {lo if lo == hi else f'{lo}–{hi}'} °C" in page
+    assert min(hot) > 4 * 5.9
+    assert f"{min(joints):.0f}–{max(joints):.0f} cm²K/W" in page and f"{min(hot):.0f}–{max(hot):.0f} cm²K/W" in page
+    assert [mod["heat"](mod["TESTS"]["2C discharge"], x) for x in mod["LOSS"]] == pytest.approx(
+        stored["tests"]["2C discharge"]["heat_W"]
+    )

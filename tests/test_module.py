@@ -514,3 +514,30 @@ def test_air_that_goes_round_the_cells():
     for bad in (-0.1, 1.0):
         with pytest.raises(ValueError, match="bypass"):
             AirFlow(bypass=bad)
+
+
+def test_a_poor_ribbon_joint_runs_hotter():
+    """v0.14.2: SideRibbon.R_contact adds to the bond line; 0 is the full bond."""
+    full, poor = SideRibbon(), SideRibbon(R_contact=40e-4)
+    assert full.R_joint == full.tim.R and poor.R_joint == pytest.approx(full.tim.R + 40e-4)
+    prof = constant_current(LG_M50, 1.5)
+    T = [simulate_module(LG_M50, Module(Layout("hex", 3.5), None, c), prof, 1200, 25.0).T_peak_C for c in (full, poor)]
+    assert T[1] > T[0] + 3.0
+
+
+def test_a_can_cooled_on_both_sides():
+    """v0.14.2: two opposite strips take the heat with half the rise through the joint, or nearly."""
+    from packtherm.cells import params_for_cell
+    from packtherm.model2d import Strip, simulate_rtheta
+
+    class Load:
+        def power(self, *_):
+            return 2.0
+
+    P = params_for_cell(LG_M50, pcm_thickness=0.0, case_thickness=0.0, dr_target=1e-3).with_(T_initial=300.0)
+    rise = [
+        simulate_rtheta(P, Strip(), 0.25, 1 / 60e-4, 0.05, 20_000.0, Load(), lambda *_: 300.0, 300.0, None, both)[1][-1]
+        - 300.0
+        for both in (False, True)
+    ]
+    assert 1.9 < rise[0] / rise[1] < 2.6

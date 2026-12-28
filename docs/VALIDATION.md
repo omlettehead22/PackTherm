@@ -4,7 +4,7 @@
 - **Thermal model:** with one calibrated parameter, it predicts the measured surface temperature of a commercial 18650 cell within **0.60 K median RMSE** over 48 blind tests (a 49th test is used for the calibration), from 25 °C down to −20 °C. That covers drive cycles, constant-current discharge and CC-CV charging.
 - **Fully predictive model** (current in, voltage and temperature out): **0.65 K median RMSE** for temperature over the same 48 blind tests, with 88 % within 1 K and every ambient's median at or below 0.77 K. Voltage error is **17–34 mV** from 25 °C to 0 °C and 53–70 mV at −10 and −20 °C (v0.4.10; it was 84–177 mV).
 - **LG M50** (the default design cell): no measured data is used. Its circuit is derived from a physics model, and its heat agrees with that model within −6 % to +13 % ([below](#lg-m50-checked-against-a-physics-model-not-measured)).
-- **Cooling hardware (v0.12.0):** cooling through a can's base is matched to two measured cells within 4 %. The one air-cooled module that could be reproduced agrees roughly (corrected in v0.14.0). The ribbon is unchecked ([below](#cooling-hardware-against-published-tests-v0120)).
+- **Cooling hardware (v0.12.0):** cooling through a can's base is matched to two measured cells within 4 %. The one air-cooled module that could be reproduced agrees roughly (corrected in v0.14.0). The one ribbon-cooled module with enough detail ran far hotter than the model, because its joint was about ten times worse than a full bond (v0.14.2; [below](#cooling-hardware-against-published-tests-v0120)).
 
 ## Data
 
@@ -146,36 +146,36 @@ Everything above is one cell in a chamber. `validation/check_modules.py` sets th
   - **The heat transfer itself** now depends on the rows the air crosses (v0.14.1): 27, 33 and 37 W/m²K for one, two and three rows at that speed.
 - **Checked with a flow simulation (v0.14.1).** At the cans' own spacing the model's heat transfer is 5–25 % below a detailed 2D simulation of the air, and up to v0.14.0 its cooling and its fan pressure belonged to two different air paths: [AIR.md](AIR.md).
 - **Air that goes round the cells** can now be set in a study (`air_bypass_pct`). No measured share was found, so it is 0 unless you set it: a well-ducted pack.
-- **Not checked at all:** the side ribbon, the cold plate's own channels, the coolant warming along a real module, and pressure drops. No open test gave geometry, flow and measured heat together.
+- **The side ribbon** has its own section [below](#the-side-ribbon-against-a-measured-module-v0142).
+- **Not checked at all:** the cold plate's own channels, the coolant warming along a real module, and pressure drops. No open test gave geometry, flow and measured heat together.
 
 Also looked at and not used, because the geometry, the flow or the heat was missing: 100 NCR18650B in forced air (Appl. Sci. 2020, 10, 3732), six Samsung 18650 cells with cooling tubes (Energies 2020, 13, 1477), eight NCR18650GA with a fan (Processes 2025, 13, 848) and a single 21700 on a cold plate (Energies 2021, 14, 1259).
 
-Results: [`validation/module_checks.json`](../validation/module_checks.json).
+## The side ribbon, against a measured module (v0.14.2)
 
-## Reproduce
+**The model's ribbon is a best case.** Khoharo et al. 2026 ([Applied Thermal Engineering 290, 130185](https://doi.org/10.1016/j.applthermaleng.2026.130185)) built twenty 21700 cells round a wavy multi-port aluminium tube, 50 mm high, with thermal paste, and ran water through it. `validation/check_ribbon.py` gives PackTherm the same tube, water flow and cells.
 
-```bash
-python validation/run_panasonic.py           # validation table + figures
-python validation/run_panasonic.py --recalibrate
-pytest tests/test_validation.py              # regression gates on these claims
-# from the raw dataset (not stored here):
-python validation/prepare_panasonic.py  /path/to/Panasonic-18650PF-Data
-python validation/identify_panasonic.py /path/to/Panasonic-18650PF-Data   # kinetics, then the cold laws
-# LG M50 (needs pip install pybamm):
-python validation/derive_m50_ecm.py
-python validation/check_m50_ecm.py           # writes validation/m50_vs_dfn.csv
-python docs/figures/make_m50_check.py
-# LG M50 measured (v0.6.9; preparing needs the Warwick files, mat-io for the core tests and about 6 GB):
-python validation/prepare_m50_core.py /path/to/100cycles_dataTable.mat
-python validation/prepare_m50_rpt.py  /path/to/ShortTerm_RPT_dataTable.mat
-python validation/prepare_m50_drive.py /path/to/LoadProfile_dataTable.mat   # needs h5py
-python validation/check_m50_drive.py --json validation/m50_drive_check.json
-python validation/tune_lumped_slow.py --json validation/lumped_slow.json     # v0.6.11, about 20 min
-python validation/fit_m50_scale.py --json validation/m50_pulse_scale.json
-python validation/check_m50_core.py --json validation/m50_core_check.json   # rounded when committed
-python docs/figures/make_m50_measured.py
-pytest tests/test_m50_measured.py
-# cooling hardware against published tests (v0.12.0):
-python validation/check_modules.py --json
-pytest tests/test_module_checks.py
-```
+| Discharge | Heat per cell | Coolant | Outer cells (tube on one side): measured → model | Inner cells (both sides): measured → model |
+|---|---|---|---|---|
+| 1C, 300 ml/min | 0.9–1.4 W | 33.7 °C | 40.9 → 35–36 °C | 37.4 → 34–35 °C |
+| 2C, 400 ml/min | 2.0–2.7 W | 33.1 °C | 52.9 → 37–38 °C | 43.5 → 34–35 °C |
+| 3C, 600 ml/min | 4.3–5.6 W | 33.7 °C | 65.1 → 42–44 °C | 50.0 → 37 °C |
+
+- **The joint explains it.** To match, the joint and the coolant's film together must be 47–118 cm²K/W on the bonded strip. The model has 6. All three rates agree on that range, and so do cells cooled on one side and on both. The paper's own result points the same way: more water hardly helped.
+- **It is about what 0.15 mm of air would do,** or a tube that touches much less of the can than the quarter the model assumes. The test can't tell these apart.
+- **The joint varied a lot from cell to cell,** from 30 to over 100 cm²K/W in one module. The worst joint decides the hottest cell.
+- **How sure.** The paper doesn't give the cells' heat. It is taken from how fast the same module warmed without the tube, plus an estimate of what it lost to the room. If the cells made half as much heat again, the joint would still be 24–58 cm²K/W. The coolant's own warming (about 1 K) is no bigger than a thermocouple's error, so it can't settle it.
+
+**What it means for a study.** This was one module, built by hand, and a production bond should be better, but no measured one was found. So the default stays a full bond, and `ribbon_contact_cm2K_W` sets a worse one. On the hot road trip:
+
+| Extra joint resistance | Balanced pick: 0.05 g/s | Lowest-energy pick: 0.02 g/s with RT42 | 0.02 g/s without PCM |
+|---|---|---|---|
+| 0 (the default) | 39.2 °C (40.6) | 40.3 °C (41.9) | 42.6 °C (45.1, too hot) |
+| 20 cm²K/W | 40.2 °C (41.9) | 40.6 °C (42.3) | 43.4 °C (46.1, too hot) |
+| 40 cm²K/W | 41.1 °C (43.1) | 40.8 °C (42.6) | 44.1 °C (47.1, too hot) |
+| 80 cm²K/W | 42.7 °C (45.3, too hot) | 41.2 °C (43.1, too slow to cool down) | 45.5 °C, fails |
+
+Peak temperatures; in brackets, at worst-case cell resistance.
+
+- **Both ribbon picks survive 40 cm²K/W more,** about seven times the model's joint and film. At 80, near the measured module's worst average, both fail at worst-case resistance, and the ribbon needs twice the flow (0.1 g/s).
+- **Harder duties suffer more:** the extra temperature is the heat times the resistance, and the road trip's heat is modest.

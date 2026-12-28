@@ -142,6 +142,7 @@ class ModuleStudy:
     air: AirFlow = field(default_factory=AirFlow)  # flow is swept
     tim: Interface = field(default_factory=Interface)
     contact_fraction: float = 0.25
+    ribbon_R_contact: float = 0.0  # m^2 K/W (SideRibbon.R_contact, v0.14.2)
     # Hottest-to-coolest cell peak difference; None = report only.
     cell_to_cell_max_K: float | None = None
     # Also simulate cells on the module wall (edge cells) at both ends of the
@@ -281,7 +282,11 @@ class ModuleStudy:
                 cooling = replace(self.fins, coolant=coolant, tim=self.tim, plate=self.plate)
             else:
                 cooling = SideRibbon(
-                    coolant=coolant, tim=self.tim, contact_fraction=self.contact_fraction, tube=self.ribbon
+                    coolant=coolant,
+                    tim=self.tim,
+                    contact_fraction=self.contact_fraction,
+                    tube=self.ribbon,
+                    R_contact=self.ribbon_R_contact,
                 )
         return Module(layout, d.filler, cooling, self.wall)
 
