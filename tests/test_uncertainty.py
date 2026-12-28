@@ -69,7 +69,7 @@ def test_nothing_drawn_changes_nothing_and_each_input_moves_what_it_names():
             "resistance": 1.0,
         },
     )
-    assert st.air.h_ref == pytest.approx(0.5 * s.air.h_ref)
+    assert st.air.h_scale == pytest.approx(0.5 * s.air.h_scale)
     assert st.coolant.h_scale == pytest.approx(0.8)
     lo = s.prices.electricity_kWh[0]
     assert st.prices.electricity_kWh == pytest.approx((lo, lo))
@@ -185,18 +185,15 @@ def test_readme_quotes_the_road_trip_example():
     assert f"{len(t)} passing designs were run again under {doc['study']['uncertainty']['samples']} draws" in readme
     assert f"{len(doc['inputs'])} uncertain inputs" in readme
     bal, low, light = (t.loc[picks[k]] for k in ("balanced", "lowest_energy", "lightest"))
-    assert bal.pass_pct == 100 and bal.wins_cheapest_pct == 100
-    assert f"the balanced pick in {bal.wins_balanced_pct:.0f} % of them" in readme
+    assert bal.pass_pct == 100
+    assert f"It stays the balanced pick in {bal.wins_balanced_pct:.0f} % of them" in readme
     assert f"RT42 fails {100 - low.pass_pct:.0f} % of the draws" in readme
-    assert light.pass_pct == 90 and "passes exactly 90 % of the draws" in readme
-    assert bal.wins_lowest_energy_pct == 100
-    every = pd.read_csv(f"{stem}samples.csv").fillna({"fail_reason": ""})
-    strict = summarise(every, list(t.index), UncertaintySettings(samples=60, min_pass_pct=95)).set_index("design")
-    assert strict.wins_balanced_pct.idxmax() == "air 0.6 g/s, no filler"
-    assert f"balanced pick in {strict.wins_balanced_pct.max():.0f} % of the draws" in readme
-    assert strict.wins_cheapest_pct[picks["balanced"]] == 100
-    s = every.pivot(index="draw", columns="design", values="lifetime_cost_gbp")
-    ratio = s[picks["lightest"]] / s[picks["balanced"]]
-    lo, mid, hi = ratio.quantile([0.05, 0.5, 0.95])
-    assert ratio.min() > 1
+    assert picks["cheapest"] == picks["lightest"]
+    assert (
+        f"passes {light.pass_pct:.0f} % of the draws and stays the cheapest to own in {light.wins_cheapest_pct:.0f} %"
+        in readme
+    )
+    assert t.wins_lowest_energy_pct.idxmax() == picks["balanced"]
+    s = pd.read_csv(f"{stem}samples.csv").pivot(index="draw", columns="design", values="lifetime_cost_gbp")
+    lo, mid, hi = (s[picks["balanced"]] / s[picks["lightest"]]).quantile([0.05, 0.5, 0.95])
     assert f"{mid:.1f} times as much in the middle draw, {lo:.1f} to {hi:.1f} times in nine draws out of ten" in readme

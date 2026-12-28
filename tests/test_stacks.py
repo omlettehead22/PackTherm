@@ -67,7 +67,7 @@ def test_fin_gap_is_plate_and_bonds_in_series_across_and_in_parallel_along():
 
 def test_air_in_a_long_flat_gap_reaches_the_parallel_plate_limit():
     """Slow air in a narrow gap, fully developed: Nu on Dh = 2 x gap near 8.2 (uniform flux, plates)."""
-    f = flat_air_flow(CALB, AirFlow(flow_g_s_per_cell=0.05, gap_mm=1.0))
+    f = flat_air_flow(CALB, Layout(gap_mm=1.0), AirFlow(flow_g_s_per_cell=0.05))
     assert f.regime == "laminar"
     assert 7.5 < f.Nu < 9.5
 

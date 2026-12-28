@@ -68,7 +68,7 @@ Flat cells stand face to face in a stack, a gap apart. A cell's share of the mod
 
 - **A cold plate under the stack** (`bottom`): the plate touches each cell's base, and the heat runs down the cell's height to it, along the layers. Solved in 2D (thickness × height). The plate, its channels and the coolant are as for cans, with the cell's footprint in place of a can's.
 - **Fin plates between the cells** (`fins`): an aluminium plate in each gap, bonded to the faces of the cells either side, standing on the cold plate. The gap is modelled as one layer of plate and bonds: across it in series (about 4 W/m·K), down it to the plate in parallel (about 100 W/m·K). ASSUMPTIONS: 1 mm plates of 6063 aluminium (200 W/m·K), bonded over the whole face; the gap widens to fit the plate and its bond lines (2 mm).
-- **Air through the gaps** (`air`): each gap is a flat duct, the cell's width wide and its height long. Its h and pressure drop come from the same correlations as the coolant channels (laminar, with the entry region, or Gnielinski), with dry air's properties. The fan also pays for the pack's ducting, as for cans.
+- **Air through the gaps** (`air`): each gap is a flat duct, the cell's width wide and its height long. Its h and pressure drop come from the same correlations as the coolant channels (laminar, with the entry region, or Gnielinski), with dry air's properties. The fan also pays for the pack's ducts, whose space counts too, as for cans ([AIR.md](AIR.md)).
 - **Something in the gaps:** a PCM (as for cans), or a **foam pad** (`FOAM`), the compression pad pouch modules use to take up the cells' swelling. ASSUMPTION: microcellular polyurethane, 0.3 g/cm³ and 0.05 W/m·K: it nearly cuts each cell off from its neighbours.
 
 A flat cell can't take a side ribbon (it is for cans), and a can can't take fins.
@@ -84,9 +84,9 @@ A flat cell can't take a side ribbon (it is for cans), and a can can't take fins
 | sealed (no cooling), no filler | 54.2 °C | 0.2 K | not within 3 h | 0.0 % | 0.00 % | no (hot, slow) |
 | sealed (no cooling), RT42 | 49.0 °C | 0.5 K | not within 3 h | 2.9 % | 0.00 % | no (hot, slow) |
 | sealed (no cooling), FOAM | 54.0 °C | 0.2 K | not within 3 h | 1.0 % | 0.00 % | no (hot, slow) |
-| air 1.6 g/s, no filler | 41.1 °C | 0.9 K | 28 min | 1.4 % | 0.43 % | yes |
-| air 3.2 g/s, no filler | 39.6 °C | 1.0 K | 16 min | 1.4 % | 2.43 % | yes |
-| air 6.5 g/s, no filler | 38.7 °C | 1.0 K | 10 min | 1.4 % | 17.38 % | yes |
+| air 1.6 g/s, no filler | 41.1 °C | 0.9 K | 28 min | 1.4 % | 0.26 % | yes |
+| air 3.2 g/s, no filler | 39.6 °C | 1.0 K | 16 min | 1.4 % | 1.38 % | yes |
+| air 6.5 g/s, no filler | 38.7 °C | 1.0 K | 10 min | 1.4 % | 10.85 % | yes |
 | bottom 0.22 g/s, no filler | 44.8 °C | 2.1 K | 73 min | 5.7 % | 0.05 % | yes, but not at worst-case resistance (47.0 °C) |
 | bottom 0.22 g/s, RT42 | 42.4 °C | 1.8 K | 98 min | 8.6 % | 0.05 % | yes |
 | bottom 0.22 g/s, FOAM | 44.7 °C | 2.1 K | 74 min | 6.7 % | 0.05 % | yes, but not at worst-case resistance (47.0 °C) |
@@ -105,7 +105,7 @@ A flat cell can't take a side ribbon (it is for cans), and a can can't take fins
 | fins 0.54 g/s, chiller 15 °C, no filler | 35.0 °C | 5.2 K | 0 min | 15.1 % | 1.42 % | no (uneven) |
 
 - **The picks:** lightest, air at 1.6 g/s per cell (41.1 °C, 1.4 % mass); lowest energy, the cold plate at 0.22 g/s with RT42 (42.4 °C); balanced, the plate at 0.54 g/s with nothing in the gaps (43.0 °C, 5.7 % mass). All three pass at worst-case resistance.
-- **Air does well on a flat cell.** Each gap is a duct the cell's full face wide, so air reaches about 80 W/m²K over both faces, and the heat crosses only 13 mm of cell: 0.9 K across it, against 2.5 K on a plate, where the heat has to run 106 mm down to the base. The fan is the catch: the third default flow (6.5 g/s) costs 17 % of the energy the cells move.
+- **Air does well on a flat cell.** Each gap is a duct the cell's full face wide, so air reaches about 80 W/m²K over both faces, and the heat crosses only 13 mm of cell: 0.9 K across it, against 2.5 K on a plate, where the heat has to run 106 mm down to the base. The fan is the catch: the third default flow (6.5 g/s) costs 11 % of the energy the cells move (17 % up to v0.14.0, whose ducts lost more pressure).
 - **Fin plates don't pay on this cell.** At 0.54 g/s they take 0.6 K off the plate's peak for 8 points more mass: a 26.7 mm cell already reaches its base well along its layers. They should matter more for thicker cells and for faster charges.
 - **The foam pad changes almost nothing** (within 0.1 K of empty gaps): a still 2 mm air gap insulates nearly as well. It is there to take up swelling, and the study shows it costs 1 point of mass and no heat.
 - **A chiller at 15 °C** pulls the hot-soaked pack down, but at 0.54 g/s it opens more than 5 K from the cell's top to its base, which fails the limit; at 0.22 g/s it passes. None is picked: they weigh more and use more energy than air.

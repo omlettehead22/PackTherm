@@ -61,6 +61,8 @@
   "options": {
    "edge_cells": true,
    "wall_U": 5.0,
+   "air_rows": 4,
+   "air_duct_speed_m_s": 10.0,
    "air_bypass_pct": 0.0,
    "r_margin": 0.2,
    "chiller_cop": null,
@@ -517,10 +519,11 @@
   },
   "air": {
    "flow_ref_g_s_per_cell": 0.3,
-   "h_ref_W_m2K": 30.0,
-   "dp_ref_Pa": 200.0,
+   "rows": 4,
+   "duct_speed_m_s": 10.0,
+   "duct_loss_heads": 1.5,
+   "plenum_cells": 10,
    "fan_efficiency": 0.3,
-   "gap_ref_mm": 2.0,
    "bypass": 0.0
   },
   "chiller": {

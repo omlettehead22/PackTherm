@@ -1,8 +1,8 @@
 {
  "packtherm_results": 1,
- "packtherm_version": "0.13.0",
- "created": "2026-12-26T20:46:17+00:00",
- "elapsed_s": 3264.99,
+ "packtherm_version": "0.14.0",
+ "created": "2026-12-27T23:15:33+00:00",
+ "elapsed_s": 2142.59,
  "study": {
   "packtherm_study": 1,
   "name": "M50 road trip, 35 degC, how sure the picks are",
@@ -61,6 +61,8 @@
   "options": {
    "edge_cells": true,
    "wall_U": 5.0,
+   "air_rows": 4,
+   "air_duct_speed_m_s": 10.0,
    "air_bypass_pct": 0.0,
    "r_margin": 0.2,
    "chiller_cop": null,
@@ -91,9 +93,9 @@
   "duty": "130 km/h 90%\u219210%, then 0.7C charge to 80% (96s35p)",
   "mode": "fast",
   "designs": 23,
-  "contenders": 13,
+  "contenders": 14,
   "simulations": 1380,
-  "text": "23 designs under 60 draws of 14 uncertain inputs (1380 simulations, fast mode). 13 pass in at least 90 % of the draws.\nLightest: air 0.3 g/s, no filler passes 90 % and wins 90 %\nLowest energy: ribbon 0.02 g/s, 3.5 mm gap, RT42 passes 77 % and wins 0 %; ribbon 0.05 g/s, 3.5 mm gap, no filler wins 100 %\nBalanced: ribbon 0.05 g/s, 3.5 mm gap, no filler passes 100 % and wins 97 %\nCheapest to own: ribbon 0.05 g/s, 3.5 mm gap, no filler passes 100 % and wins 100 %"
+  "text": "23 designs under 60 draws of 14 uncertain inputs (1380 simulations, fast mode). 14 pass in at least 90 % of the draws.\nLightest: air 0.15 g/s, no filler passes 97 % and wins 97 %\nLowest energy: ribbon 0.02 g/s, 3.5 mm gap, RT42 passes 77 % and wins 0 %; ribbon 0.05 g/s, 3.5 mm gap, no filler wins 63 %\nBalanced: ribbon 0.05 g/s, 3.5 mm gap, no filler passes 100 % and wins 60 %\nCheapest to own: air 0.15 g/s, no filler passes 97 % and wins 83 %"
  },
  "inputs": [
   {
@@ -142,8 +144,8 @@
    "name": "air_heat_transfer",
    "label": "Air heat transfer",
    "unit": "x",
-   "low": 0.5,
-   "high": 1.3
+   "low": 0.75,
+   "high": 1.35
   },
   {
    "name": "coolant_heat_transfer",
@@ -207,50 +209,50 @@
   "cheapest": "Cheapest to own"
  },
  "picks": {
-  "lightest": "air 0.3 g/s, no filler",
+  "lightest": "air 0.15 g/s, no filler",
   "lowest_energy": "ribbon 0.02 g/s, 3.5 mm gap, RT42",
   "balanced": "ribbon 0.05 g/s, 3.5 mm gap, no filler",
-  "cheapest": "ribbon 0.05 g/s, 3.5 mm gap, no filler"
+  "cheapest": "air 0.15 g/s, no filler"
  },
  "ranking": [
   {
    "design": "air 0.15 g/s, no filler",
-   "pass_pct": 43.333333333333336,
+   "pass_pct": 96.66666666666667,
    "main_fail": "hot",
    "mass_overhead_pct": 1.7794117647058822,
-   "T_peak_C_p5": 42.714864244711315,
-   "T_peak_C_p50": 45.46023169316143,
-   "T_peak_C_p95": 49.73336450071097,
-   "aux_energy_pct_p5": 0.13448336519573667,
-   "aux_energy_pct_p50": 0.27949940440605076,
-   "aux_energy_pct_p95": 0.6823054240299539,
-   "lifetime_cost_gbp_p5": 79.65158297107831,
-   "lifetime_cost_gbp_p50": 193.1375505494812,
-   "lifetime_cost_gbp_p95": 445.3190012538387,
-   "contender": false,
-   "wins_lightest_pct": 0.0,
-   "wins_lowest_energy_pct": 0.0,
-   "wins_balanced_pct": 0.0,
-   "wins_cheapest_pct": 0.0
+   "T_peak_C_p5": 39.28040077768312,
+   "T_peak_C_p50": 41.191393664408594,
+   "T_peak_C_p95": 44.21746237886727,
+   "aux_energy_pct_p5": 0.08293470610108482,
+   "aux_energy_pct_p50": 0.16755760546421672,
+   "aux_energy_pct_p95": 0.4184871105683116,
+   "lifetime_cost_gbp_p5": 61.49467504171158,
+   "lifetime_cost_gbp_p50": 133.79024824068807,
+   "lifetime_cost_gbp_p95": 287.0525676420546,
+   "contender": true,
+   "wins_lightest_pct": 96.66666666666667,
+   "wins_lowest_energy_pct": 36.666666666666664,
+   "wins_balanced_pct": 36.666666666666664,
+   "wins_cheapest_pct": 83.33333333333333
   },
   {
    "design": "air 0.3 g/s, no filler",
-   "pass_pct": 90.0,
-   "main_fail": "hot",
+   "pass_pct": 100.0,
+   "main_fail": "",
    "mass_overhead_pct": 1.7794117647058822,
-   "T_peak_C_p5": 39.49627333511711,
-   "T_peak_C_p50": 42.137254156178415,
-   "T_peak_C_p95": 46.11907763894527,
-   "aux_energy_pct_p5": 0.837052573212017,
-   "aux_energy_pct_p50": 1.7340597023689244,
-   "aux_energy_pct_p95": 4.281913096943629,
-   "lifetime_cost_gbp_p5": 357.8754835881348,
-   "lifetime_cost_gbp_p50": 904.6426429111236,
-   "lifetime_cost_gbp_p95": 2480.4930452362787,
+   "T_peak_C_p5": 36.7983458366623,
+   "T_peak_C_p50": 38.85493645372185,
+   "T_peak_C_p95": 41.669392538703036,
+   "aux_energy_pct_p5": 0.5817157783935504,
+   "aux_energy_pct_p50": 1.178268000759528,
+   "aux_energy_pct_p95": 2.966152939506198,
+   "lifetime_cost_gbp_p5": 266.1005209115295,
+   "lifetime_cost_gbp_p50": 632.9963303900915,
+   "lifetime_cost_gbp_p95": 1711.8042767072607,
    "contender": true,
-   "wins_lightest_pct": 90.0,
+   "wins_lightest_pct": 3.3333333333333335,
    "wins_lowest_energy_pct": 0.0,
-   "wins_balanced_pct": 0.0,
+   "wins_balanced_pct": 3.3333333333333335,
    "wins_cheapest_pct": 0.0
   },
   {
@@ -258,19 +260,19 @@
    "pass_pct": 100.0,
    "main_fail": "",
    "mass_overhead_pct": 1.7794117647058822,
-   "T_peak_C_p5": 37.583004923075585,
-   "T_peak_C_p50": 39.885515556867205,
-   "T_peak_C_p95": 43.43572875145715,
-   "aux_energy_pct_p5": 5.469351394085173,
-   "aux_energy_pct_p50": 11.246182626572232,
-   "aux_energy_pct_p95": 27.850515471021755,
-   "lifetime_cost_gbp_p5": 2223.211476008756,
-   "lifetime_cost_gbp_p50": 5646.42741340105,
-   "lifetime_cost_gbp_p95": 15823.089971021813,
+   "T_peak_C_p5": 35.27995039326259,
+   "T_peak_C_p50": 37.55302530381866,
+   "T_peak_C_p95": 40.29709342357383,
+   "aux_energy_pct_p5": 4.2919884414984475,
+   "aux_energy_pct_p50": 8.852975189078752,
+   "aux_energy_pct_p95": 22.259316708708255,
+   "lifetime_cost_gbp_p5": 1742.7790492743102,
+   "lifetime_cost_gbp_p50": 4428.768321567287,
+   "lifetime_cost_gbp_p95": 12439.18361619017,
    "contender": true,
-   "wins_lightest_pct": 10.0,
+   "wins_lightest_pct": 0.0,
    "wins_lowest_energy_pct": 0.0,
-   "wins_balanced_pct": 3.3333333333333335,
+   "wins_balanced_pct": 0.0,
    "wins_cheapest_pct": 0.0
   },
   {
@@ -569,9 +571,9 @@
    "lifetime_cost_gbp_p95": 293.51950683997586,
    "contender": true,
    "wins_lightest_pct": 0.0,
-   "wins_lowest_energy_pct": 100.0,
-   "wins_balanced_pct": 96.66666666666667,
-   "wins_cheapest_pct": 100.0
+   "wins_lowest_energy_pct": 63.333333333333336,
+   "wins_balanced_pct": 60.0,
+   "wins_cheapest_pct": 16.666666666666668
   },
   {
    "design": "ribbon 0.05 g/s, 3.5 mm gap, RT42",
@@ -697,10 +699,11 @@
   },
   "air": {
    "flow_ref_g_s_per_cell": 0.3,
-   "h_ref_W_m2K": 30.0,
-   "dp_ref_Pa": 200.0,
+   "rows": 4,
+   "duct_speed_m_s": 10.0,
+   "duct_loss_heads": 1.5,
+   "plenum_cells": 10,
    "fan_efficiency": 0.3,
-   "gap_ref_mm": 2.0,
    "bypass": 0.0
   },
   "chiller": {

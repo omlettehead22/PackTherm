@@ -550,7 +550,9 @@ def evaluate_module_design(
     )
     life_gbp = (cost["total"][0] + run_gbp[0], cost["total"][1] + run_gbp[1])
     pitch_area = module.layout.area_per_cell(cell)
-    vol_over_pct = 100.0 * (pitch_area / cell.base_area - 1.0)
+    # v0.14.1: the space of the air's supply and return beside the cells counts too.
+    ducts = module.cooling.duct_volume_m3(cell, module.layout) if isinstance(module.cooling, AirFlow) else 0.0
+    vol_over_pct = 100.0 * ((pitch_area + ducts / cell.height) / cell.base_area - 1.0)
 
     T_interior = r.T_peak_C
     dT = r.dT_cell_max
@@ -628,7 +630,7 @@ def evaluate_module_design(
         "chilled": d.chilled,
         "flow_g_s_per_cell": d.flow_g_s,
         "inlet_C": d.inlet_C if d.chilled else req.T_env_C,
-        "h_W_m2K": getattr(module.cooling, "h", np.nan)
+        "h_W_m2K": module.cooling.h_contact(cell, module.layout, req.T_env_C)
         if isinstance(module.cooling, AirFlow)
         else (
             module.cooling.h_contact(cell, module.layout, module.cooling.coolant.property_T_C(req.T_env_C + KELVIN))
@@ -784,6 +786,17 @@ class ModuleStudyResult(StudyResult):
             out.append(
                 f"NOTE: liquid pump power covers the whole loop ({liquid.pump_mW_per_cell.max():.1f} mW/cell at most) "
                 "and the radiator fan is charged at 3 % of the heat it rejects; chiller idle losses are not included."
+            )
+        if (t.cooling_kind == "air").any():  # v0.14.1
+            air = self.study.air
+            ducts = f"the ducts are sized for {air.duct_speed_m_s:g} m/s (options.air_duct_speed_m_s)"
+            out.append(
+                f"NOTE: air designs assume that {ducts}, which sets what the fan uses and the space the air takes: "
+                "set it to your pack's."
+                if cell.is_flat
+                else f"NOTE: air designs assume that each stream of air crosses {air.rows} rows of cells "
+                f"(options.air_rows) and {ducts}. Both set how well air cools, what its fan uses and the space it "
+                "takes: set them to your pack's."
             )
         st = self.study
         if st.is_cold:  # v0.11.1

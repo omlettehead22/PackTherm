@@ -11,7 +11,7 @@ duty:
   speed_kmh: 130
 design_space:
   topologies: [none, air, bottom, ribbon]
-  air_flows_g_s: [0.1, 0.6]
+  air_flows_g_s: [0.05, 0.6]
   coolant_flows_g_s: [0.01, 0.08]
   chiller_C: [10, 30]
   fillers: [none, RT31, RT42, RT31-EG]

@@ -257,37 +257,35 @@ class Interface:
 
 @dataclass(frozen=True)
 class AirFlow:
-    """Forced air through the gaps between cans.
+    """Forced air through the gaps between the cells.
 
-    Flow is the design variable: it sets h on the can, the air temperature
-    rise along the flow, and fan power ((flow/rho) dp / eta). ASSUMPTIONS:
-    h = 30 W/m^2K at 0.3 g/s of air per cell (about 1.8 m/s through a 2 mm x
-    70 mm gap per cell), 200 Pa pack pressure drop at that flow, fan
-    efficiency 0.3. ``track_rise=False`` ignores the air temperature rise
-    (every cell sees ambient air).
+    Flow is the design variable: it sets h on the cells, the air's temperature rise and the fan power
+    (volume flow x pressure drop / efficiency). ``track_rise=False`` ignores the rise (every cell sees ambient
+    air).
 
-    The air crosses the array of cans, so it is cross-flow over a bank of
-    cylinders: Re about 1,200-5,000 on the can diameter over the flows and gaps
-    swept. In that range h ~ v^0.6 (Zukauskas, staggered tube banks) and the
-    pressure drop ~ v^1.8 (friction factor ~ Re^-0.2), with v the air speed in
-    the gap between cans, v ~ flow / gap. The gap scaling is taken from
-    ``gap_ref_mm``; a ``Module`` sets ``gap_mm`` from its layout. Note the
-    cans are closer than the correlation's usual range (pitch / diameter
-    about 1.1 against 1.25 and up), so treat h_ref as the calibration.
-    (v0.4.12 used h ~ flow^0.8 / gap and dp ~ flow^2 / gap^3; up to v0.4.11
-    the gap had no effect.)
+    v0.14.1: each stream of air crosses ``rows`` rows of cans, so it carries that many cells' air and moves that
+    much faster. h (the mean over the rows) and the cells' pressure drop are both for that speed, from the
+    published correlations for banks of cylinders (Zukauskas; ``channels.tube_bank``). Up to v0.14.0 h was
+    30 W/m^2K at 0.3 g/s per cell, which fits one row, and the pressure drop 200 Pa, which fits six: two different
+    packs. A flat cell's air goes along its faces (``flat_air_flow``) and ``rows`` isn't used.
+
+    The ducts are apart from the cells. ASSUMPTIONS, all overridable: they are sized for ``duct_speed_m_s`` at the
+    reference flow (0.3 g/s per M50-sized cell); they lose ``duct_loss_heads`` velocity heads (entry, bends, exit),
+    88 Pa at that flow, growing as flow^2; and a tapered supply and return run along ``plenum_cells`` cells, which
+    is the space they take. A slower duct saves fan power and takes more space. Fan efficiency 0.3.
     """
 
     flow_g_s_per_cell: float = 0.3
-    h_ref: float = 30.0  # W/(m^2 K) at flow_ref_g_s
-    flow_ref_g_s: float = 0.3
+    flow_ref_g_s: float = 0.3  # the pack's ducts are sized for this
+    rows: int = 4  # rows of cans each stream crosses; at 4 the cells take about as much pressure as the ducts
+    h_scale: float = 1.0
     cp: float = 1005.0  # J/(kg K)
     rho: float = 1.18  # kg/m^3
-    dp_ref_Pa: float = 200.0
+    duct_speed_m_s: float = 10.0
+    duct_loss_heads: float = 1.5
+    plenum_cells: int = 10
     fan_efficiency: float = 0.3
     track_rise: bool = True
-    gap_ref_mm: float = 2.0  # gap at which h_ref and dp_ref apply
-    gap_mm: float | None = None  # the gap the air flows through; None = gap_ref_mm
     # v0.14.0: share of the fan's air that goes round the cells instead of between them. It costs fan power and
     # cools nothing. 0 is a well-ducted pack, the best case; no measured value was found.
     bypass: float = 0.0
@@ -296,26 +294,12 @@ class AirFlow:
     def __post_init__(self) -> None:
         if self.flow_g_s_per_cell <= 0:
             raise ValueError("Air flow must be positive.")
-        if self.gap_mm is not None and self.gap_mm <= 0:
-            raise ValueError("Air gap must be positive.")
+        if self.rows < 1 or self.rows != int(self.rows):
+            raise ValueError("The rows each air stream crosses must be a whole number, 1 or more.")
+        if self.duct_speed_m_s <= 0:
+            raise ValueError("The air's speed in the ducts must be positive.")
         if not 0 <= self.bypass < 1:
             raise ValueError("The share of air that bypasses the cells must be from 0 to below 1.")
-
-    @property
-    def _gap_ratio(self) -> float:
-        return self.gap_ref_mm / (self.gap_mm if self.gap_mm is not None else self.gap_ref_mm)
-
-    H_EXP: ClassVar[float] = 0.6  # Zukauskas, Re_D 1e3-2e5
-    DP_EXP: ClassVar[float] = 1.8
-
-    @property
-    def _speed_ratio(self) -> float:
-        """Air speed between the cans relative to the reference (flow / gap)."""
-        return (1.0 - self.bypass) * self.flow_g_s_per_cell / self.flow_ref_g_s * self._gap_ratio
-
-    @property
-    def h(self) -> float:
-        return self.h_ref * self._speed_ratio**self.H_EXP
 
     @property
     def mdot(self) -> float:
@@ -327,21 +311,40 @@ class AirFlow:
         """Air the fan moves [kg/s per cell], bypass included."""
         return self.flow_g_s_per_cell * 1e-3
 
-    @property
-    def pump_power_W_per_cell(self) -> float:
-        # The bypass is beside the cells, so all the air sees the cells' pressure drop.
-        dp = self.dp_ref_Pa * self._speed_ratio**self.DP_EXP
+    def speed_m_s(self, cell: Cell, layout: Layout) -> float:
+        """Air speed in the gap between two cans."""
+        return self.rows * self.mdot / (self.rho * layout.gap_mm * 1e-3 * cell.height)
+
+    def through_cells(self, cell: Cell, layout: Layout, T_C: float = 25.0) -> tuple[float, float]:
+        """h on the cells [W/(m^2 K)] and the pressure drop past them [Pa]."""
+        if cell.is_flat:
+            f = flat_air_flow(cell, layout, self, T_C)
+            return self.h_scale * f.h_wall, f.dp_Pa
+        from .channels import tube_bank
+
+        speed = self.speed_m_s(cell, layout)
+        h, dp = tube_bank(cell.diameter, layout.pitch(cell), layout.packing == "square", self.rows, speed, dry_air(T_C))
+        return self.h_scale * h, dp
+
+    def h_contact(self, cell: Cell, layout: Layout, T_C: float = 25.0) -> float:
+        return self.through_cells(cell, layout, T_C)[0]
+
+    def duct_dp_Pa(self, cell: Cell) -> float:
+        speed = self.duct_speed_m_s * self.flow_g_s_per_cell / (self.flow_ref_g_s * pack_flow_scale(cell))
+        return self.duct_loss_heads * 0.5 * self.rho * speed**2
+
+    def duct_volume_m3(self, cell: Cell, layout: Layout) -> float:
+        """The supply and return beside the cells, per cell. The fan and the ducts outside the modules aren't counted."""
+        flow = self.flow_ref_g_s * pack_flow_scale(cell) * 1e-3 / self.rho
+        return self.plenum_cells * layout.pitch(cell) * flow / self.duct_speed_m_s
+
+    def pump_power_W_per_cell(self, cell: Cell, layout: Layout, T_C: float = 25.0) -> float:
+        """Fan power. The bypass is beside the cells, so all the air sees the cells' pressure drop."""
+        dp = self.through_cells(cell, layout, T_C)[1] + self.duct_dp_Pa(cell)
         return self.mdot_fan / self.rho * dp / self.fan_efficiency
 
     def rise_K(self, Q_W_per_cell: float) -> float:
         return Q_W_per_cell / (self.mdot * self.cp) if self.track_rise else 0.0
-
-    @classmethod
-    def with_h(cls, h: float, **kw) -> AirFlow:
-        """The air flow that gives convective coefficient ``h``."""
-        ref = cls(**kw)
-        through = ref.flow_ref_g_s * (h / ref.h_ref) ** (1.0 / cls.H_EXP) / ref._gap_ratio
-        return cls(flow_g_s_per_cell=through / (1.0 - ref.bypass), **kw)
 
 
 @dataclass(frozen=True)
@@ -527,14 +530,13 @@ class FinPlates(BottomPlate):
         return inert_layer(rho=rho, cp=cp, k=k_across, k_along=k_along)
 
 
-def flat_air_flow(cell: Cell, air: AirFlow, T_C: float = 25.0):
+def flat_air_flow(cell: Cell, layout: Layout, air: AirFlow, T_C: float = 25.0):
     """Air through the gap between two flat cells (v0.7.1): a flat duct the cell's width wide and the
     gap deep, along the cell's height. Its h and pressure drop by the same correlations as the coolant
     channels (packtherm.channels), with dry air's properties; the flow is per cell (per gap)."""
     from .channels import Passage, channel_flow
 
-    gap = (air.gap_mm if air.gap_mm is not None else air.gap_ref_mm) * 1e-3
-    return channel_flow(Passage(cell.width, gap, 1.0, cell.height), air.mdot, dry_air(T_C))
+    return channel_flow(Passage(cell.width, layout.gap_mm * 1e-3, 1.0, cell.height), air.mdot, dry_air(T_C))
 
 
 def dry_air(T_C: float):
@@ -582,10 +584,8 @@ class Module:
                 f"Fin plates need at least {self.cooling.min_gap_mm:g} mm between cells "
                 f"(layout has {self.layout.gap_mm:g} mm)."
             )
-        if isinstance(self.cooling, AirFlow) and self.cooling.gap_mm != self.layout.gap_mm:
-            from dataclasses import replace as _replace
-
-            object.__setattr__(self, "cooling", _replace(self.cooling, gap_mm=self.layout.gap_mm))
+        if isinstance(self.cooling, AirFlow) and self.layout.gap_mm <= 0:
+            raise ValueError("Air gap must be positive.")
         if isinstance(self.cooling, AirFlow) and self.filler is not None:
             raise ValueError("Forced air needs open gaps between the cells: use no filler (filler=None).")
         if isinstance(self.cooling, SideRibbon) and self.layout.gap_mm < self.cooling.min_gap_mm:
@@ -597,7 +597,7 @@ class Module:
     def describe(self) -> str:
         cool = "uncooled" if self.cooling is None else self.cooling.name
         if isinstance(self.cooling, AirFlow):
-            cool += f" {self.cooling.flow_g_s_per_cell:g} g/s/cell (h={self.cooling.h:.0f})"
+            cool += f" {self.cooling.flow_g_s_per_cell:g} g/s/cell"
         elif self.cooling is not None:
             c = self.cooling.coolant
             cool += f" {c.flow_g_s_per_cell:g} g/s/cell"
@@ -710,9 +710,7 @@ class ModuleResult:
                 )
             return c.pump_power_W_per_cell(self.cell, self.module.layout, c.coolant.property_T_C(self.T_ambient))
         if isinstance(c, AirFlow):
-            if self.cell.is_flat:
-                return air_fan_W_per_cell(self.cell, c, self.T_ambient - KELVIN)
-            return c.pump_power_W_per_cell
+            return c.pump_power_W_per_cell(self.cell, self.module.layout, self.T_ambient - KELVIN)
         return 0.0
 
 
@@ -726,15 +724,6 @@ REF_CELL_WH = 5.0 * 3.63
 def pack_flow_scale(cell: Cell) -> float:
     """How many M50s of energy one cell holds: the factor on the per-cell reference flows (flat cells only)."""
     return cell.capacity_Ah * cell.V_nominal / REF_CELL_WH if cell.is_flat else 1.0
-
-
-def air_fan_W_per_cell(cell: Cell, air: AirFlow, T_C: float = 25.0) -> float:
-    """Fan power for a flat cell's gap (v0.7.1): the duct's pressure drop plus the pack's ducting
-    (``dp_ref_Pa`` at the reference pack flow, growing as flow^1.8 as for cans), times the volume flow,
-    over the fan's efficiency."""
-    ducting = air.dp_ref_Pa * (air.mdot * 1e3 / (air.flow_ref_g_s * pack_flow_scale(cell))) ** air.DP_EXP
-    dp = flat_air_flow(cell, air, T_C).dp_Pa + ducting
-    return air.mdot_fan / air.rho * dp / air.fan_efficiency
 
 
 def coolant_holdup_kg(cell: Cell, module: Module) -> float:
@@ -1036,7 +1025,7 @@ def simulate_module(
     if cold is not None and isinstance(cooling, AirFlow) and not cooling.track_rise:
         raise ValueError("a cold study needs air that tracks its rise (track_rise=True)")
     if isinstance(cooling, AirFlow):
-        h_air = flat_air_flow(cell, cooling, T_ambient_C).h_wall if cell.is_flat else cooling.h
+        h_air = cooling.h_contact(cell, module.layout, T_ambient_C)
         if cooling.track_rise:
             area = cell.surface_area
 

@@ -114,6 +114,15 @@ export const LABELS: Record<string, Label> = {
   // -- options
   "options.edge_cells": { label: "Simulate the cells on the module wall too" },
   "options.wall_U": { label: "Module wall heat transfer", unit: "W/m²K" },
+  "options.air_rows": {
+    label: "Rows of cells each stream of air crosses",
+    help: "Air designs with cans only. More rows make the air faster: it cools better and takes more fan power.",
+  },
+  "options.air_duct_speed_m_s": {
+    label: "Air speed in the ducts",
+    unit: "m/s",
+    help: "Air designs only, at 0.3 g/s per cell. Slower air saves fan power, but the ducts take more space.",
+  },
   "options.air_bypass_pct": {
     label: "Air that goes round the cells",
     unit: "% of the fan's flow",

@@ -465,6 +465,22 @@
    "default": 5.0,
    "min": 0
   },
+  "air_rows": {
+   "type": [
+    "integer"
+   ],
+   "default": 4,
+   "min": 1,
+   "max": 20
+  },
+  "air_duct_speed_m_s": {
+   "type": [
+    "number"
+   ],
+   "default": 10.0,
+   "min": 0,
+   "exclusive": true
+  },
   "air_bypass_pct": {
    "type": [
     "number"

@@ -107,10 +107,11 @@ def test_run_writes_strict_json_with_picks_and_assumptions(tmp_path, capsys):
     files = sorted(p.name for p in (tmp_path / "out").iterdir())
     assert files == [
         "module_m50_segments_25c_designs.csv",
+        "module_m50_segments_25c_picks.png",
         "module_m50_segments_25c_results.json",
         "module_m50_segments_25c_tradeoff.png",
     ]
-    doc = json.loads((tmp_path / "out" / files[1]).read_text())  # strict: NaN would not parse back as null
+    doc = json.loads((tmp_path / "out" / files[2]).read_text())  # strict: NaN would not parse back as null
     assert doc["packtherm_results"] == 1
     assert doc["summary"]["designs"] == len(doc["designs"]) == 2
     assert doc["study"]["mode"] == "fast" and doc["assumptions"]["resolution"]["name"] == "fast"

@@ -58,10 +58,10 @@ describe("the cost front", () => {
       expect(d.feasible).toBe(true);
       expect(d.fragile).not.toBe(true);
     }
-    // the cheapest robust air design and the balanced ribbon are on it
-    expect(front).toContain("air 0.3 g/s, no filler");
+    // the cheapest air design and the balanced ribbon are on it
+    expect(front).toContain("air 0.15 g/s, no filler");
     expect(front).toContain("ribbon 0.05 g/s, 3.5 mm gap, no filler");
-    expect(front).not.toContain("air 0.15 g/s, no filler");
+    expect(front).not.toContain("ribbon 0.02 g/s, 3.5 mm gap, no filler");
   });
 });
 
