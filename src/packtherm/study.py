@@ -1162,6 +1162,8 @@ def _check_uncertainty(sec: dict, errors: list[str]) -> dict:
             errors.append(f"uncertainty.ranges.{n}: a multiplier, so above 0, got {r!r}")
         elif INPUTS[n][3] == "share" and not (0 <= r[0] and r[1] <= 1):
             errors.append(f"uncertainty.ranges.{n}: a share, so between 0 and 1, got {r!r}")
+        elif n == "ribbon_joint" and r[0] < 0:
+            errors.append(f"uncertainty.ranges.{n}: added resistance, so 0 or more, got {r!r}")
     return sec
 
 

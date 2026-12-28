@@ -48,6 +48,9 @@ INPUTS: dict[str, tuple[str, str, tuple[float, float], str]] = {
     "pump_power": ("Pump power at a given flow", "x", (0.5, 2.0), "scale"),
     "electricity": ("Electricity price", "share", (0.0, 1.0), "share"),
     "part_prices": ("Prices of parts (each drawn on its own)", "share", (0.0, 1.0), "share"),
+    # v0.14.3: from the study's own joint (0: a full bond) to the average of the one measured module, about 70 with
+    # the bond line and coolant film taken off (docs/VALIDATION.md, v0.14.2). Drawn evenly between.
+    "ribbon_joint": ("Extra resistance in the ribbon's joint", "cm2K/W", (0.0, 70.0), "add"),
 }
 PRICE_INPUTS = ("electricity", "part_prices")
 PICKS = {
@@ -83,7 +86,10 @@ def draw(settings: UncertaintySettings) -> pd.DataFrame:
     """The draws, in each input's own units; part prices as one 0..1 column per price."""
     names = list(settings.inputs or INPUTS)
     parts = [f"price_{k}" for k in PRICE_KEYS if k != "electricity_kWh"] if "part_prices" in names else []
-    u = latin_hypercube(settings.samples, [n for n in names if n != "part_prices"] + parts, settings.seed)
+    # The joint last, so that adding it left the other inputs' draws as they were.
+    order = [n for n in names if n not in ("part_prices", "ribbon_joint")] + parts
+    order += [n for n in names if n == "ribbon_joint"]
+    u = latin_hypercube(settings.samples, order, settings.seed)
     for col in u:
         name = "part_prices" if col.startswith("price_") else col
         lo, hi = settings.ranges.get(name, INPUTS[name][2])
@@ -110,6 +116,7 @@ def drawn_study(study: ModuleStudy, design, x: dict[str, float]) -> tuple:
             pump_efficiency=liquid.pump_efficiency / x.get("pump_power", 1.0),
         ),
         roll_end_scale=study.roll_end_scale * x.get("roll_end", 1.0),
+        ribbon_R_contact=study.ribbon_R_contact + 1e-4 * x.get("ribbon_joint", 0.0),
     )
     prices = {}
     for k in PRICE_KEYS:

@@ -78,6 +78,13 @@ def test_nothing_drawn_changes_nothing_and_each_input_moves_what_it_names():
     assert dd.flow_g_s == pytest.approx(0.06) and R0 == pytest.approx(s.R0_worst)
     assert st.module(d).cooling.end_resistance(LG_M50) == pytest.approx(1.5 * BottomPlate.R_END_CAN)
     assert s.module(d).cooling.R_end is None
+    # v0.14.3: the ribbon's joint, on top of the study's own.
+    worse = drawn_study(study(ribbon_R_contact=1e-3), ModuleDesign("ribbon", 0.05), {"ribbon_joint": 40.0})[0]
+    assert worse.ribbon_R_contact == pytest.approx(50e-4)
+    with_joint, without = (
+        draw(UncertaintySettings(inputs=tuple(n for n in INPUTS if n not in drop))) for drop in ((), ("ribbon_joint",))
+    )
+    pd.testing.assert_frame_equal(with_joint.drop(columns="ribbon_joint"), without)
     # Twice the fan power at the same flow is twice the fan energy, and nothing else.
     air = ModuleDesign("air", 0.3)
     base = evaluate_module_design(s, air, inlet=False)
@@ -185,8 +192,11 @@ def test_readme_quotes_the_road_trip_example():
     assert f"{len(t)} passing designs were run again under {doc['study']['uncertainty']['samples']} draws" in readme
     assert f"{len(doc['inputs'])} uncertain inputs" in readme
     bal, low, light = (t.loc[picks[k]] for k in ("balanced", "lowest_energy", "lightest"))
-    assert bal.pass_pct == 100
-    assert f"It stays the balanced pick in {bal.wins_balanced_pct:.0f} % of them" in readme
+    assert f"the 0.05 g/s ribbon passes {bal.pass_pct:.0f} % of the draws" in readme
+    assert (
+        f"keeps the balanced pick in {bal.wins_balanced_pct:.0f} % of the draws "
+        f"and air takes it in {light.wins_balanced_pct:.0f} %" in readme
+    )
     assert f"RT42 fails {100 - low.pass_pct:.0f} % of the draws" in readme
     assert picks["cheapest"] == picks["lightest"]
     assert (

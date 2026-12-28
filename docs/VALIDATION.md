@@ -178,4 +178,5 @@ Also looked at and not used, because the geometry, the flow or the heat was miss
 Peak temperatures; in brackets, at worst-case cell resistance.
 
 - **Both ribbon picks survive 40 cm²K/W more,** about seven times the model's joint and film. At 80, near the measured module's worst average, both fail at worst-case resistance, and the ribbon needs twice the flow (0.1 g/s).
+- **In the uncertainty study (v0.14.3)** the joint is drawn from 0 to 70 cm²K/W, the measured module's average. The balanced ribbon then passes 95 % of the road trip's draws instead of all, and the RT42 one 63 % instead of 77 %.
 - **Harder duties suffer more:** the extra temperature is the heat times the resistance, and the road trip's heat is modest.
