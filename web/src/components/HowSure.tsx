@@ -48,7 +48,7 @@ function Share({ value }: { value: number }) {
 }
 
 const range = (i: (typeof data.inputs)[number]) =>
-  i.unit === "x" ? `× ${i.low} to ${i.high}` : i.unit === "K" ? `${i.low} to +${i.high} K` : "low to high";
+  i.unit === "x" ? `× ${i.low} to ${i.high}` : i.unit === "K" ? `${i.low} to +${i.high} K` : i.unit === "cm2K/W" ? `${i.low} to ${i.high} cm²K/W` : "low to high";
 
 export function HowSure() {
   return (

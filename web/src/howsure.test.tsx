@@ -18,9 +18,11 @@ describe("how sure the picks are (v0.13.1)", () => {
 
   it("calls a fragile pick fragile, one at the cut-off on the edge, and a solid one solid", () => {
     const words = Object.fromEntries(data.picks.map((p) => [p.pick, sureWords(p)]));
-    expect(words.lowest_energy).toMatch(/^Not dependable: it fails 23 % of the draws, mostly slow to recover/);
+    expect(words.lowest_energy).toMatch(/^Not dependable: it fails 37 % of the draws, mostly slow to recover/);
     expect(words.lightest).toMatch(/^Holds up/);
-    expect(words.balanced).toMatch(/^It is the pick more often than any other/);
+    expect(words.balanced).toMatch(/^It passes, but air 0.15 g\/s, no filler is the pick more often \(75 %/);
+    const often = { ...data.picks[0], wins_pct: 60 };
+    expect(sureWords(often)).toMatch(/^It is the pick more often than any other/);
     const edge = { ...data.picks[0], pass_pct: data.min_pass_pct };
     expect(sureWords(edge)).toMatch(/^On the edge/);
   });

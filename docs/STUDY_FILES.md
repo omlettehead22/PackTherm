@@ -310,6 +310,7 @@ It answers two questions that the picks alone don't:
 | `pump_power` | × 0.5 to 2 | Pump power at a given flow |
 | `electricity` | low to high | The price, across its low–high range |
 | `part_prices` | low to high | Every other price in [COST.md](COST.md), each across its own low–high range and independently |
+| `ribbon_joint` | 0 to 70 cm²K/W | Resistance added to the ribbon's joint: from the study's own (a full bond) to the average of the one measured module ([VALIDATION.md](VALIDATION.md#the-side-ribbon-against-a-measured-module-v0142), from v0.14.3). A production bond should be nearer the low end |
 
 `packtherm run` names the files `<stem>_uncertainty_…`: the results document, one row per design (`_designs.csv`, with the 5th, 50th and 95th percentiles of its peak, running energy and cost), every draw's inputs (`_draws.csv`) and results (`_samples.csv`), and a chart (`_picks.png`). In the results document `picks` names the grid's picks, and `ranking` holds the rows per design. `cheapest` is the cheapest design on the grid's trade-off front.
 

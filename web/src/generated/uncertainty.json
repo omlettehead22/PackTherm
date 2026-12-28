@@ -1,5 +1,5 @@
 {
- "version": "0.14.0",
+ "version": "0.14.3",
  "samples": 60,
  "designs": 23,
  "min_pass_pct": 90.0,
@@ -188,6 +188,13 @@
    "unit": "share",
    "low": 0.0,
    "high": 1.0
+  },
+  {
+   "name": "ribbon_joint",
+   "label": "Extra resistance in the ribbon's joint",
+   "unit": "cm2K/W",
+   "low": 0.0,
+   "high": 70.0
   }
  ],
  "picks": [
@@ -209,32 +216,32 @@
   {
    "pick": "lowest_energy",
    "design": "ribbon 0.02 g/s, 3.5 mm gap, RT42",
-   "pass_pct": 76.7,
+   "pass_pct": 63.3,
    "wins_pct": 0.0,
    "competes": false,
    "main_fail": "slow",
    "cost_gbp": [
     214,
     367,
-    475
+    474
    ],
    "best": "ribbon 0.05 g/s, 3.5 mm gap, no filler",
-   "best_wins_pct": 63.3
+   "best_wins_pct": 58.3
   },
   {
    "pick": "balanced",
    "design": "ribbon 0.05 g/s, 3.5 mm gap, no filler",
-   "pass_pct": 100.0,
-   "wins_pct": 60.0,
+   "pass_pct": 95.0,
+   "wins_pct": 21.7,
    "competes": true,
-   "main_fail": "",
+   "main_fail": "hot",
    "cost_gbp": [
-    150,
-    229,
-    294
+    152,
+    228,
+    295
    ],
-   "best": "ribbon 0.05 g/s, 3.5 mm gap, no filler",
-   "best_wins_pct": 60.0
+   "best": "air 0.15 g/s, no filler",
+   "best_wins_pct": 75.0
   },
   {
    "pick": "cheapest",

@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.14.3
+
+How sure the picks are, now that the ribbon's joint may be poor.
+
+- **New uncertain input: `ribbon_joint`.** An `uncertainty:` study now also draws extra resistance in the ribbon's joint, from the study's own (a full bond) to the average of the module 0.14.2 checked, 70 cm²K/W. The other inputs' draws are the same as before, so what changed is the joint alone.
+- **The hot road trip, rerun:**
+  - **Air at 0.15 g/s** (lightest and cheapest to own) passes 97 % of the draws, as before. It has no such joint.
+  - **The balanced ribbon** passes 95 %, where it passed them all.
+  - **The lowest-energy pick** (0.02 g/s with RT42) passes 63 %, down from 77 %. It didn't hold up before either.
+- **Read the balanced pick with care.** The ribbon keeps it in 22 % of the draws (was 60 %) and air takes it in 75 %. Often only those two are left to choose from; then neither is more balanced, and the cooler one is picked.
+- **Corrected:** 0.14.1 said that air takes the balanced pick because it is far lighter for nearly the same energy. In most of those draws it was both lighter and cheaper to run.
+- **The range is a judgement.** It rests on one module built by hand; a production bond should be nearer the good end, and the joint is drawn evenly across the range.
+
 ## 0.14.2
 
 The side ribbon, checked against a measured module for the first time.
