@@ -114,6 +114,11 @@ export const LABELS: Record<string, Label> = {
   // -- options
   "options.edge_cells": { label: "Simulate the cells on the module wall too" },
   "options.wall_U": { label: "Module wall heat transfer", unit: "W/m²K" },
+  "options.ribbon_contact_cm2K_W": {
+    label: "Extra resistance in the ribbon's joint",
+    unit: "cm²K/W",
+    help: "Ribbon designs only. 0 is a full bond, the best case. A hand-built module measured about 40 to 110.",
+  },
   "options.air_rows": {
     label: "Rows of cells each stream of air crosses",
     help: "Air designs with cans only. More rows make the air faster: it cools better and takes more fan power.",

@@ -204,6 +204,7 @@ Every combination is simulated (ribbons and fin plates widen to their minimum ga
 |---|---|---|
 | `edge_cells` | true | Also simulate cells on the module wall |
 | `wall_U` | 5 | Module wall heat-transfer coefficient, W/m²K |
+| `ribbon_contact_cm2K_W` | 0 | Ribbon designs: resistance in the joint between the ribbon and the cell beyond its filler (the cell's wrap, voids, a tube that doesn't follow the can), on the bonded strip. 0 is a full bond, the best case. The one measured module, built by hand, had about 40 to 110 ([VALIDATION.md](VALIDATION.md#the-side-ribbon-against-a-measured-module-v0142), from v0.14.2) |
 | `air_rows` | 4 | Air designs with cans: how many rows of cells each stream of air crosses, 1 to 20. More rows make the air faster, so it cools better and takes more fan power (from v0.14.1, [AIR.md](AIR.md)) |
 | `air_duct_speed_m_s` | 10 | Air speed in the ducts beside the cells, at 0.3 g/s per cell. Slower saves fan power and takes more space (from v0.14.1) |
 | `air_bypass_pct` | 0 | Share of the fan's air that goes round the cells instead of between them, 0 to 90 %. It costs fan power and cools nothing. 0 is a well-ducted pack, the best case (from v0.14.0) |

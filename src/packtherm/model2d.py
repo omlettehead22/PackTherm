@@ -289,6 +289,7 @@ def simulate_rtheta(
     coolant_T: Callable[[float, np.ndarray, np.ndarray], float],
     T_env: float,
     wall: tuple[float, float] | None = None,
+    both_sides: bool = False,
 ) -> tuple[SimulationResult, np.ndarray]:
     """Run the r-theta model (side ribbon on a strip of the can).
 
@@ -296,7 +297,8 @@ def simulate_rtheta(
     ribbon cools the can surface over theta < contact_fraction * pi with
     conductance per area G_contact_per_area over contact_height of the can.
     wall = (area per unit height [m], U): edge cells, spread evenly round the
-    outer boundary. Returns the result and the hottest can-surface temperature.
+    outer boundary. ``both_sides`` (v0.14.2): a second strip like the first on the
+    opposite side of the can, on the same coolant. Returns the result and the hottest can-surface temperature.
     """
     if P.geometry.shape != "cylinder":
         raise ValueError("The r-theta (side ribbon) model is for cylindrical cells only.")
@@ -319,6 +321,8 @@ def simulate_rtheta(
     r_can = g1.r[i_can] + g1.dr / 2
     edges = np.arange(nt_ + 1) * dth
     covered = np.clip(contact_fraction * np.pi - edges[:-1], 0.0, dth)  # angle of each slice in contact
+    if both_sides:
+        covered = np.minimum(covered + covered[::-1], dth)
     G_cool = np.zeros(n)
     G_half = 1.0 / (g1.dr / (2 * k_r1[i_can]) + 1.0 / G_contact_per_area)
     G_cool[np.arange(nt_) * nr + i_can] = G_half * r_can * covered * contact_height
