@@ -22,6 +22,14 @@ export const BRIEFS = {
       "Fast mode uses a coarser grid inside each cell and longer time steps, and runs about five times quicker. In our checks its peak temperatures came within about 0.1 K of normal mode, with the same picks. Explore in fast mode; quote numbers from normal mode.",
     ],
   },
+  tests: {
+    line: "Add the files from your cell's tests. PackTherm reads them, sorts them, and says what a fit to them would still need.",
+    more: [
+      "A fit needs a slow full discharge (C/10 or slower), which gives the capacity and the open-circuit voltage, and a pulse test or a lively drive cycle at each temperature, which show the resistance. A full discharge at a working rate shows the losses that build up over minutes.",
+      "Design studies need the cell tested at three temperatures or more, because its losses change several-fold from hot to cold.",
+      "It reads CSV and MATLAB (.mat, v7 or earlier) files, and finds the time, current, voltage and temperature columns by name. An Excel sheet has to be saved as CSV first.",
+    ],
+  },
   cell: {
     line: "Choose the battery cell the pack is built from: one from the library, or your own from its datasheet.",
     more: [

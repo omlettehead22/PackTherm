@@ -1263,3 +1263,83 @@ input[type="radio"] {
   height: 100%;
   background: var(--accent);
 }
+
+/* -- your cell's test files (v0.15.0) */
+.drop {
+  border: 2px dashed var(--axis);
+  border-radius: var(--radius);
+  padding: 1.25rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+}
+.drop--over {
+  border-color: var(--accent);
+  background: var(--page);
+}
+.drop p {
+  margin: 0;
+}
+.tests {
+  list-style: none;
+  margin: 1rem 0 0;
+  padding: 0;
+}
+.test {
+  border-top: 1px solid var(--grid);
+  padding: 0.9rem 0;
+}
+.test__head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 15rem 8.5rem auto;
+  gap: 0.75rem;
+  align-items: end;
+}
+.test__name {
+  font-weight: 600;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.test__head--plain {
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+}
+.test__head .field {
+  margin: 0;
+}
+.test__remove {
+  justify-self: end;
+}
+.test__facts {
+  margin: 0.4rem 0 0;
+  color: var(--text-secondary);
+  font-size: 0.88rem;
+}
+.test__problems {
+  margin: 0.4rem 0 0;
+  padding-left: 1.2rem;
+  font-size: 0.9rem;
+}
+.test__problems .stops {
+  color: var(--critical);
+}
+.test details {
+  margin-top: 0.4rem;
+}
+.test__plots {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 21rem), 1fr));
+  gap: 1rem;
+}
+@media (max-width: 46rem) {
+  .test__head:not(.test__head--plain) {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+  .test__head:not(.test__head--plain) .test__name {
+    grid-column: 1 / -1;
+  }
+  .test__head:not(.test__head--plain) .test__remove {
+    grid-column: 2;
+  }
+}

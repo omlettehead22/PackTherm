@@ -17,7 +17,7 @@ for part in rec.segments():
 
 ## What it reads
 
-- **CSV or TSV** (`.csv`, `.tsv`, `.txt`), with any delimiter. Excel files are not read yet; save the sheet as CSV.
+- **CSV or TSV** (`.csv`, `.tsv`, `.txt`), with any delimiter. Excel files are not read yet; save the sheet as CSV. From v0.15.0 the table may start below lines about the test, its numbers may use decimal commas, and the file may be UTF-16 or Windows-encoded.
 - **MATLAB `.mat`** files (version 7 or earlier): top-level vectors, or a structure of them. That covers the `meas` structure of the Kollmeyer datasets (Panasonic NCR18650PF, Samsung INR21700-30T, LG HG2).
 
 A test needs **time, current and voltage**. **Cell temperature**, **ambient (chamber) temperature** and the **tester's charge counter** are read if present. The counter keeps counting while logging pauses, so it fills in what the log leaves out (see Gaps below).
@@ -39,7 +39,7 @@ If a column isn't found, the error lists the file's columns. Name them: `--time 
 
 ### Units
 
-Units are taken from the column name: `(mA)`, `/mA`, `[mV]`, `(ms)`, `(min)`, `(h)`, `(mAh)`, and `K` for temperature. They are also checked against the values. A voltage in the thousands is millivolts, and a current over 1000 is milliamps. Time can be numbers, `h:mm:ss` durations, or dates and times. Every conversion is listed in the summary.
+Units are taken from the column name: `(mA)`, `/mA`, `[mV]`, `(ms)`, `(min)`, `(h)`, `(mAh)`, and `K` for temperature, or from a row of units under the names (v0.15.0). They are also checked against the values. A voltage in the thousands is millivolts, and a current over 1000 is milliamps. Time can be numbers, `h:mm:ss` durations, or dates and times. Every conversion is listed in the summary.
 
 ### Sign of the current
 
@@ -83,6 +83,34 @@ The summary warns about:
 
 Each part has its start and end, mean current, and the charge it moved. `--segments` lists them, with C-rates if the capacity is given. `--plot` draws current, voltage and temperature against time, with the parts shaded.
 
+## On the site (v0.15.0)
+
+[Your cell's test files](https://omlettehead22.github.io/PackTherm/#/tests) reads the same files in your browser, with nothing to install. Nothing is uploaded. For each file it shows what was read, plots it, and guesses two things you can correct:
+
+- **Its part in a fit**, from the parts found in it:
+
+| Part | Sorted there when |
+|---|---|
+| Drive cycle | more than half the charge moves while the current varies |
+| Pulse test (HPPC) | it has 5 pulses or more |
+| Discharge in steps | it has 3 or more steady discharges, each followed by a rest of 5 minutes or more |
+| Slow discharge, slow charge | it has a steady current of about C/10 or less that moves over a third of the charge. A file with both is the slow discharge: a fit uses both from it |
+| Steady discharge | one steady discharge moves over a third of the charge |
+| Leave out | none of these, such as a charge at a working rate |
+
+- **Its temperature**, from the file's name when the cell's temperature at the start agrees to 6 °C; otherwise that temperature, to the nearest 5 °C. **Check this one:** a cell that starts warm or cold from the test before is put at the wrong temperature.
+
+It then checks the files together against what `packtherm fit` needs:
+
+- a slow full discharge at one temperature, best near 25 °C;
+- at each temperature, a pulse test, or a drive cycle with 5 or more sudden changes in current of 0.5C or more;
+- one file of each kind at a temperature (any number of steady discharges and drive cycles);
+- three temperatures or more for design studies to use the cell.
+
+**It checks that the tests are there and can be used, not that they are good.** It can't tell whether a slow discharge really started full, or whether two files come from the same cell; it asks when the charge looks wrong. Discharges and drive cycles are taken to start full.
+
+When the files are enough, it writes the test list. Put it in the folder with them and run `packtherm fit tests.yaml` ([FITTING.md](FITTING.md)). In Python the same is `packtherm.intake`: `describe(record)`, `assess(tests)` and `test_list(tests, name)`.
+
 ## The public dataset used for v0.6
 
 - **Panasonic NCR18650PF**: P. Kollmeyer, "Panasonic 18650PF Li-ion Battery Data", Mendeley Data v1 (2018), doi:[10.17632/wykht8y7tg.1](https://doi.org/10.17632/wykht8y7tg.1), CC BY 4.0. It has slow C/20 tests, five-pulse HPPC tests and drive cycles at 25, 10, 0, −10 and −20 °C. Of its 198 files, 191 hold data and 7 a single sample (reported as such). The sign is left unclear, and flagged, in two (`Dis1C_Rp`, coarsely logged repeats of a 1C discharge with their charges in another file). In each of the other 189 it is found from the voltage, and every one of the 131 whose name says what it is (a discharge, drive cycle, pulse test or charge) comes out the right way round.
@@ -101,5 +129,7 @@ Each part has its start and end, mean current, and the charge it moved. `--segme
   - the 2.5 V cut-off that ends three pulses early;
   - the tester's own amp-hour counter, which the reader's charge must match within 1%. The CC-CV charge, logged once a minute, must match within 2%.
 - **Synthetic records**, with exactly known answers, for what the real files don't cover: Arbin, Biologic and Neware formats, units in mA, mV and `h:mm:ss`, and deliberately damaged files (missing values, repeated and backwards time, gaps).
+
+`tests/test_intake.py` checks the sorting (v0.15.0): from the Samsung 30T's 24 files alone it must rebuild the test list written by hand for its fit, every part and temperature.
 
 With `PACKTHERM_PF_DATA` pointing at a copy of the whole dataset, one more test reads all 198 files.

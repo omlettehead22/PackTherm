@@ -262,3 +262,54 @@ export interface CellProfile {
   };
   notes: string[];
 }
+
+/** A cell test as packtherm.intake.describe gives it (v0.15.0). */
+export type TestRole = "slow" | "pulses" | "steps" | "discharge" | "cycle" | "slow_charge" | "check" | "skip";
+
+export interface TestInfo {
+  name: string;
+  role: TestRole;
+  role_why: string;
+  at_C: number | null;
+  at_why: string;
+  samples: number;
+  duration_h: number;
+  step_s: number;
+  current_A: [number, number] | null;
+  voltage_V: [number, number] | null;
+  temperature_C: [number, number] | null;
+  charge_Ah: number;
+  rested_steps: number;
+  jumps_A: number[];
+  columns: Record<string, string>;
+  conversions: string[];
+  warnings: string[];
+  /** What weakens a fit to this test, or stops it, by the part it plays. */
+  problems: Partial<Record<TestRole, { text: string; stops: boolean }[]>>;
+  trace: {
+    t_h: number[];
+    current_A: (number | null)[];
+    voltage_V: (number | null)[];
+    temperature_C: (number | null)[] | null;
+  };
+}
+
+export type TestRead =
+  | { ok: true; test: TestInfo }
+  /** `columns` and `missing`: which of the file's columns to ask about. */
+  | { ok: false; error: string; columns?: string[]; missing?: string[] };
+
+export interface TestsDoc {
+  name: string;
+  rated_capacity_Ah: number | null;
+  tests: Omit<TestInfo, "trace">[];
+}
+
+export interface TestsCheck {
+  ready: boolean;
+  studies: boolean;
+  missing: string[];
+  advice: string[];
+  temperatures: number[];
+  test_list: string | null;
+}

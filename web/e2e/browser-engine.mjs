@@ -6,7 +6,8 @@
 //      much was downloaded, for the step summary;
 //   4. (v0.11.2) open both cold presets, then run a small cold study with both kinds of heater and a
 //      pre-warm, and save its results file, which compare.py checks too;
-//   5. (v0.13.1) load the site afresh with two downloads that never answer, and see it recover by itself.
+//   5. (v0.15.0) read the sample cell's test files, and find them enough for a fit;
+//   6. (v0.13.1) load the site afresh with two downloads that never answer, and see it recover by itself.
 // Usage: node e2e/browser-engine.mjs <site dir> <out dir>   (site dir from build_pages.py)
 import { spawn } from "node:child_process";
 import { cpSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
@@ -105,6 +106,17 @@ try {
   const dlCold = page.waitForEvent("download");
   await page.getByRole("button", { name: "Results (JSON)" }).click();
   await (await dlCold).saveAs(join(outDir, "browser_cold_results.json"));
+
+  // v0.15.0: the sample cell's 13 test files, read by Python in the page (their bytes cross to the worker)
+  await page.goto(`${URL0}#/tests`);
+  t = Date.now();
+  await page.getByRole("button", { name: "Try a sample cell" }).click();
+  await page.getByText("Yes, and design studies could use the fitted cell.").waitFor({ timeout: 300_000 });
+  say(`Sample cell's 13 test files read and checked: ${((Date.now() - t) / 1000).toFixed(1)} s`);
+  const dlTests = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Download the test list" }).click();
+  await (await dlTests).saveAs(join(outDir, "tests.yaml"));
+  await page.screenshot({ path: join(outDir, "tests.png"), fullPage: true });
   if (errors.length) throw new Error(`errors in the page:\n${errors.join("\n")}`);
 
   // v0.13.1: a first visit (nothing cached) where Pyodide's own script, then SciPy, never answer the first

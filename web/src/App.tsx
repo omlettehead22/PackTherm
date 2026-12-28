@@ -6,6 +6,7 @@ import { Intro } from "./components/Intro";
 import { Results } from "./components/Results";
 import { Setup } from "./components/Setup";
 import { StudyPage } from "./components/StudyPage";
+import { emptyTests, TestFiles, type TestsState } from "./components/TestFiles";
 import { browserEngine, engine, ENGINE } from "./engine";
 import library from "./generated/library.json";
 import schemaJson from "./generated/schema.json";
@@ -18,6 +19,7 @@ type Route =
   | { page: "study"; id: string } // a study on the server
   | { page: "shared"; study: Record<string, Json> } // a link carrying a study
   | { page: "run" } // running in this browser
+  | { page: "tests" } // your own cell's test files (v0.15.0)
   | { page: "results" }; // a results file opened here
 
 export function route(hash: string): Route {
@@ -28,6 +30,7 @@ export function route(hash: string): Route {
     const study = decodeStudy(s[1]);
     if (study) return { page: "shared", study };
   }
+  if (hash === "#/tests") return { page: "tests" };
   if (hash === "#/run") return { page: "run" };
   if (hash === "#/results") return { page: "results" };
   return { page: "setup" };
@@ -50,6 +53,7 @@ export function App() {
   const [form, setForm] = useState<FormState | null>(ENGINE === "browser" ? initialForm(BUNDLED.schema) : null);
   const [running, setRunning] = useState<Study | null>(null);
   const [opened, setOpened] = useState<ResultsDoc | null>(null);
+  const [tests, setTests] = useState<TestsState>(emptyTests); // kept here, so leaving the page loses nothing
   const [notice, setNotice] = useState<string | null>(null);
 
   useEffect(() => {
@@ -158,6 +162,12 @@ export function App() {
         {loaded?.limits && form && r.page === "study" && (
           <StudyPage id={r.id} limits={loaded.limits} onEdit={edit} onNew={() => go("#/")} />
         )}
+        {r.page === "tests" &&
+          (ENGINE === "browser" ? (
+            <TestFiles engine={browserEngine} state={tests} setState={setTests} onBack={() => go("#/")} />
+          ) : (
+            <Gone what="Test files are read on the public site. Here, use packtherm data and packtherm fit." onNew={() => go("#/")} />
+          ))}
         {r.page === "run" &&
           (running ? (
             <BrowserRun study={running} onEdit={edit} onNew={() => go("#/")} />

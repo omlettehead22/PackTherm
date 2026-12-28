@@ -86,9 +86,17 @@ DYNAMIC_MIN_STEPS = 30  # a stretch of this many current steps without a long re
 
 
 class TestDataError(ValueError):
-    """The file cannot be read as a cell test, with what to do about it."""
+    """The file cannot be read as a cell test, with what to do about it.
+
+    When columns were not recognised (v0.15.0): ``names``, the file's columns, and ``missing``, the parts
+    (time, current, voltage) to name among them."""
 
     __test__ = False  # not a pytest test class
+
+    def __init__(self, message: str, names: tuple[str, ...] = (), missing: tuple[str, ...] = ()):
+        super().__init__(message)
+        self.names = names
+        self.missing = missing
 
 
 @dataclass(frozen=True)
@@ -511,7 +519,9 @@ def _from_columns(
     if missing:
         raise TestDataError(
             f"{source}: could not find the {', '.join(missing)} column{'s' if len(missing) > 1 else ''}. "
-            f"Columns: {', '.join(map(repr, names))}. Name them, e.g. --{missing[0]} '<column>'."
+            f"Columns: {', '.join(map(repr, names))}. Name them, e.g. --{missing[0]} '<column>'.",
+            names=tuple(names),
+            missing=tuple(missing),
         )
     conversions: list[str] = []
     arrays = {}
@@ -767,18 +777,98 @@ def current_sign(t: np.ndarray, current: np.ndarray, voltage: np.ndarray) -> tup
     return 0, f"the voltage agreed one way at only {max(agree, v.size - agree)} of {v.size} checks: {what}"
 
 
+def _head(p: Path, n: int = 200) -> tuple[list[str], str]:
+    """The file's first lines and its encoding (testers' exports are not all UTF-8)."""
+    import gzip
+
+    with gzip.open(p, "rb") if p.suffix.lower() == ".gz" else open(p, "rb") as f:
+        raw = f.read(200_000)
+    if raw[:2] in (b"\xff\xfe", b"\xfe\xff"):
+        enc = "utf-16"
+    else:
+        try:
+            raw[: raw.rfind(b"\n") + 1].decode("utf-8")
+            enc = "utf-8-sig"
+        except UnicodeDecodeError:
+            enc = "cp1252"
+    return raw.decode(enc, errors="replace").splitlines()[:n], enc
+
+
+def _table_below_preamble(p: Path):
+    """The table of a tester's export that starts below lines about the test (v0.15.0), or None."""
+    import pandas as pd
+
+    lines, enc = _head(p)
+    for i, line in enumerate(lines):
+        for sep in ("\t", ";", ","):
+            names = [x.strip().strip('"') for x in line.split(sep)]
+            if len(names) >= 3 and {"time", "current", "voltage"} <= set(find_columns(names)):
+                df = pd.read_csv(p, sep=sep, skiprows=i, encoding=enc, index_col=False, low_memory=False)
+                df.columns = [str(c).strip() for c in df.columns]
+                return df, ([f"table read from line {i + 1}, below the lines about the test"] if i else [])
+    return None
+
+
+def _units_row(df, conversions: list[str]):
+    """Units given in a row of their own under the names ("mA", "V"): moved into the names."""
+    roles = find_columns([str(c) for c in df.columns])
+    need = [roles[r] for r in ("current", "voltage") if r in roles]
+    if not need or len(df) < 2:
+        return df
+    first = {c: str(df[c].iloc[0]).strip().strip("()[]") for c in df.columns}
+    if not all(re.fullmatch(r"m?[AV]", first[c]) for c in need):
+        return df
+    conversions.append("units read from the row under the names")
+    df = df.iloc[1:].reset_index(drop=True)
+    units = {c: first[c] for c in df.columns if re.fullmatch(r"[A-Za-z°.]{1,5}", first[c]) and first[c] != "nan"}
+    return df.rename(columns={c: f"{c} ({u})" for c, u in units.items() if _unit_of(str(c)) is None})
+
+
+def _decimal_commas(df, conversions: list[str]):
+    """Numbers written 3,65 as numbers."""
+    changed = False
+    for c in df.columns:
+        if df[c].dtype.kind in "OU" or str(df[c].dtype) in ("str", "string"):
+            v = df[c].astype(str).str.strip()
+            if v.str.fullmatch(r"-?\d+,\d+(E[+-]?\d+)?", case=False).mean() > 0.5:
+                df[c] = v.str.replace(",", ".", regex=False)
+                changed = True
+    if changed:
+        conversions.append("decimal commas read as decimal points")
+    return df
+
+
 def read_csv(path: str | Path, columns: dict[str, str] | None = None) -> TestRecord:
+    import csv
+
     import pandas as pd
 
     p = Path(path)
+    if p.stat().st_size == 0:
+        raise TestDataError(f"{p.name}: the file is empty")
+    unreadable = (pd.errors.ParserError, pd.errors.EmptyDataError, UnicodeDecodeError, csv.Error)
+    df, problem = None, None
+    notes: list[str] = []
     try:
         df = pd.read_csv(p, sep=None, engine="python")
-    except (pd.errors.ParserError, UnicodeDecodeError) as e:
-        raise TestDataError(f"{p.name}: cannot read as CSV ({e})") from None
+    except unreadable as e:
+        problem = e
+    if df is None or not {"time", "current", "voltage"} <= set(find_columns([str(c) for c in df.columns])):
+        try:
+            below = _table_below_preamble(p)
+        except unreadable as e:
+            below, problem = None, problem or e
+        if below:
+            df, notes = below
+    if df is None:
+        raise TestDataError(f"{p.name}: cannot read as CSV ({problem})") from None
     if df.shape[1] < 3:
         raise TestDataError(f"{p.name}: only {df.shape[1]} column(s); a test needs time, current and voltage")
-    data = {c: df[c].to_numpy() for c in df.columns}
-    return _from_columns(data, [str(c) for c in df.columns], columns, p.name)
+    df = _decimal_commas(_units_row(df, notes), notes)
+    data = {str(c): df[c].to_numpy() for c in df.columns}
+    rec = _from_columns(data, [str(c) for c in df.columns], columns, p.name)
+    rec.conversions[:0] = notes
+    return rec
 
 
 def read_mat(path: str | Path, columns: dict[str, str] | None = None) -> TestRecord:
@@ -788,7 +878,7 @@ def read_mat(path: str | Path, columns: dict[str, str] | None = None) -> TestRec
     p = Path(path)
     try:
         raw = sio.loadmat(str(p), squeeze_me=True, struct_as_record=False)
-    except (ValueError, NotImplementedError) as e:  # NotImplementedError: v7.3 (HDF5) files
+    except (ValueError, NotImplementedError, sio.matlab.MatReadError) as e:  # NotImplementedError: v7.3 (HDF5)
         raise TestDataError(f"{p.name}: cannot read this MATLAB file ({e}); save it with -v7 or as CSV") from None
     data: dict[str, np.ndarray] = {}
     longest = 0
