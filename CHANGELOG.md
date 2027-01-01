@@ -5,7 +5,7 @@
 Fitting a cell is 14 times quicker, and runs in the browser's engine.
 
 - **Three temperatures of the Samsung 30T now fit in about a minute, was 14 minutes 25** (`packtherm fit`, one core, the same machine).
-- **In a browser it takes about a minute and a half,** with the same values as `packtherm fit`. CI now fits the sample cell in Chromium and compares the two. The site's page to run it from comes next.
+- **In a browser it takes about two minutes,** with the same values as `packtherm fit`. CI now fits the sample cell in Chromium and compares the two. The site's page to run it from comes next.
 - **Same model, same data, nothing thinned.** The fit used to replay its tests one sample at a time in Python. It now replays them together with compiled arithmetic (`packtherm.fitting.replay`), to within 10 nanovolts of the old replay.
 - **Every fitted cell refitted and compared.** The Samsung 30T, CALB and Panasonic come out the same in every number the fit gives. On the LG HG2, A123, Turnigy and 280 Ah LFP, only values or ranges their tests barely pin down move. The library's cells are unchanged.
 - **Python API:** `fit_cell(..., progress=)` and `run_test_list(..., steps=)` report progress.
