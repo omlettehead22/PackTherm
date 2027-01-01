@@ -21,7 +21,10 @@ from scipy.linalg.blas import dtbsv
 from ..ecm import BY_T_COLUMNS, ECM, EXCESS_SOFT_A, FULL_SOC, R_GAS, F
 
 T_REF = 298.15
-TOL_K = 1e-9  # the warming inside has settled: 1e-9 K moves the voltage by about 1e-11 V
+# The warming inside has settled. Close to rounding, on purpose: the fit finds its slopes from steps as small as
+# 1e-8, and what is left here depends on the replay before. At 1e-9 K it hid the slope of the 280 Ah LFP's
+# hysteresis rate, and the fit stayed where it started.
+TOL_K = 1e-12
 MAX_REPEATS = 60
 
 

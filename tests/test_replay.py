@@ -90,3 +90,15 @@ def test_a_stage_with_no_windows_scores_nothing():
     from packtherm.fitting.circuit import _residuals_ecm
 
     assert _residuals_ecm(CircuitModel(), BASE, []).size == 0
+
+
+def test_small_steps_are_seen_whatever_was_replayed_before():
+    """A slope from a 1e-8 step, as the hysteresis rate's fit takes it, is the loop's: no trace of the last replay."""
+    tr = trace(2)
+    m, batch = CircuitModel(), rp.Batch([tr])
+    e = replace(CASES["hysteresis"], hyst=((298.0, 0.03, 20.0, 0.25),))
+    step = replace(e, hyst=((298.0, 0.03, 20.0 * (1 + 4.5e-8), 0.25),))
+    m.simulate_many(replace(e, R0_25C=0.03), batch)  # somewhere else first
+    a = (m.simulate_many(step, batch) - m.simulate_many(e, batch)) / 4.5e-8
+    b = (loop(step, tr) - loop(e, tr)) / 4.5e-8
+    assert np.max(np.abs(b)) > 1e-4 and np.max(np.abs(a - b)) < 1e-3 * np.max(np.abs(b))
