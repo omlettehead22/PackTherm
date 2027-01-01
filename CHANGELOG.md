@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.15.0
+
+Your own cell's test files on the site: the first step to fitting a cell there.
+
+- **New page: [Your cell's test files](https://omlettehead22.github.io/PackTherm/#/tests).** Drop in the files from your cell's tests. Each is read and plotted, sorted by what it is for (a slow discharge, a pulse test, a drive cycle and so on) and given its temperature. You can correct both.
+- **It says what is missing.** The page checks the files together and says whether they are enough for a fit, whether design studies could use the fitted cell, and what to test next if not.
+- **Your files stay on your computer.** They are read by PackTherm in your browser; nothing is uploaded.
+- **A sample cell to try:** thirteen tests of a Samsung 30T at 40, 25 and 0 °C (Kollmeyer and Skells, CC BY 4.0).
+- **The fit doesn't run on the site yet.** The page writes the test list, and `packtherm fit tests.yaml` runs it on your computer. Fitting on the site is next.
+- **More testers' files are read,** on the site and by `packtherm data` and `packtherm fit`: tables that start below lines about the test, units in a row of their own, decimal commas, and files that aren't UTF-8. Files that were read before are read as before.
+- **Checked on real files:** from its files alone, the page builds the same test list for the Samsung 30T as the one written by hand for its published fit.
+- **Python API:** `packtherm.intake` (`describe`, `assess`, `test_list`).
+
 ## 0.14.3
 
 How sure the picks are, now that the ribbon's joint may be poor.

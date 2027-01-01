@@ -9,6 +9,8 @@
 
 The tests are read as in [TEST_DATA.md](TEST_DATA.md) (CSV, compressed CSV or `.mat`, any common tester export).
 
+**Not sure your tests are enough?** [Your cell's test files](https://omlettehead22.github.io/PackTherm/#/tests) on the site sorts them, says what is missing and writes the test list below for you (v0.15.0, [TEST_DATA.md](TEST_DATA.md#on-the-site-v0150)).
+
 ## The test list
 
 A test list (YAML) names the tests by temperature. Paths are relative to it.

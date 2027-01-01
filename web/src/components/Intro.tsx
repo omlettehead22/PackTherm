@@ -26,7 +26,8 @@ export function Intro() {
       </ul>
       <p className="muted">
         Start from an example below, or read <a href={`${REPO}#validation`}>how it is validated</a> and{" "}
-        <a href={`${REPO}/blob/main/docs/BACKLOG.md`}>what it assumes</a>.
+        <a href={`${REPO}/blob/main/docs/BACKLOG.md`}>what it assumes</a>. Tested your own cell?{" "}
+        <a href="#/tests">Check your test files</a>.
       </p>
     </section>
   );

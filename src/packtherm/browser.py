@@ -75,6 +75,51 @@ def _build(doc_json: str):
     return _built[doc_json]
 
 
+def read_test(name: str, data, options: str = "{}") -> str:
+    """One test file (its bytes) read and described (v0.15.0): packtherm.intake.describe.
+
+    options: {"columns": {"time": ...}} names columns that were not recognised. When some are not, the answer
+    carries the file's ``columns`` and which are ``missing``, for the page to ask."""
+    import tempfile
+    from pathlib import Path
+
+    from .intake import describe
+    from .testdata import TestDataError, load_test_data
+
+    raw = bytes(data.to_py() if hasattr(data, "to_py") else data)  # a JavaScript array, under Pyodide
+    with tempfile.TemporaryDirectory() as tmp:
+        p = Path(tmp) / Path(name).name
+        p.write_bytes(raw)
+        try:
+            test = describe(load_test_data(p, columns=json.loads(options).get("columns") or None))
+        except TestDataError as e:
+            if e.missing:
+                what = " and ".join(e.missing)
+                return _dump(
+                    {
+                        "ok": False,
+                        "error": f"Which column is the {what}?",
+                        "errors": [],
+                        "columns": list(e.names),
+                        "missing": list(e.missing),
+                    }
+                )
+            return _error(str(e).removeprefix(f"{p.name}: "))
+        except Exception as e:  # noqa: BLE001 - a damaged file can fail anywhere in a reader: say so, whatever it was
+            return _error(f"could not be read ({type(e).__name__}: {e})")
+    return _dump({"ok": True, "test": _clean(test)})
+
+
+def check_tests(doc: str) -> str:
+    """Whether a set of described tests makes a fit, and its test list if so: {tests, name, rated_capacity_Ah}."""
+    from .intake import assess, test_list
+
+    d = json.loads(doc)
+    a = assess(d["tests"])
+    listed = test_list(d["tests"], d.get("name") or "", d.get("rated_capacity_Ah")) if a["ready"] else None
+    return _dump({"ok": True, **a, "test_list": listed})
+
+
 def version() -> str:
     from . import __version__
 
@@ -218,4 +263,15 @@ def finish(doc_json: str, rows_json, rechecks_json, elapsed_s: float) -> str:
     return json.dumps({"ok": True, "results": doc}, allow_nan=False, default=_plain)
 
 
-__all__ = ["check_cell", "check_study", "evaluate", "evaluate_design", "finish", "library", "profile_cell", "version"]
+__all__ = [
+    "check_cell",
+    "check_study",
+    "check_tests",
+    "evaluate",
+    "evaluate_design",
+    "finish",
+    "library",
+    "profile_cell",
+    "read_test",
+    "version",
+]

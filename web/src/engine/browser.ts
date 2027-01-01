@@ -2,7 +2,7 @@
 // Workers. One worker answers checks; a study's designs are spread over all
 // of them, then the first one assembles the results (packtherm.browser).
 import { ApiError } from "../api";
-import type { CellCheck, CellProfile, Results, Study, StudyCheck } from "../types";
+import type { CellCheck, CellProfile, Results, Study, StudyCheck, TestRead, TestsCheck, TestsDoc } from "../types";
 import { WHEEL_MANIFEST } from "./config";
 import { steadyFetch } from "./steady";
 
@@ -65,12 +65,13 @@ class PyWorker {
     this.pending.clear();
   }
 
-  call(fn: string, args: unknown[]): Promise<string> {
+  /** `transfer`: buffers handed over rather than copied (a test file's bytes, v0.15.0). */
+  call(fn: string, args: unknown[], transfer: Transferable[] = []): Promise<string> {
     const id = this.next++;
     return new Promise((resolve, reject) => {
       if (this.dead) return reject(new Error("the engine stopped"));
       this.pending.set(id, { resolve, reject });
-      this.worker.postMessage({ id, fn, args });
+      this.worker.postMessage({ id, fn, args }, transfer);
     });
   }
 
@@ -196,6 +197,18 @@ export class BrowserEngine {
   async checkStudy(study: Study): Promise<StudyCheck> {
     const w = await this.start();
     return parse<StudyCheck>(await w.call("check_study", [JSON.stringify(study)]));
+  }
+
+  /** One test file, read and described (v0.15.0). It stays in this browser: the worker is on this computer. */
+  async readTest(name: string, data: ArrayBuffer, columns: Record<string, string>): Promise<TestRead> {
+    const w = await this.start();
+    return JSON.parse(await w.call("read_test", [name, new Uint8Array(data), JSON.stringify({ columns })], [data])) as TestRead;
+  }
+
+  /** Whether a set of tests makes a fit, and its test list if so (v0.15.0). */
+  async checkTests(doc: TestsDoc): Promise<TestsCheck> {
+    const w = await this.start();
+    return parse<TestsCheck>(await w.call("check_tests", [JSON.stringify(doc)]));
   }
 
   /** What each running worker downloaded (diagnostics: the end-to-end check reports it). */
