@@ -293,8 +293,8 @@ def _internal(tl: TestList) -> tuple[float, float] | None:
     return internal_rise(c.diameter, c.height, c.mass, c.cp, c.k_radial)
 
 
-def run_test_list(tl: TestList, progress=print):
-    """Fit as the test list says: returns (fit, cell file doc, thermal check rows)."""
+def run_test_list(tl: TestList, progress=print, steps=None):
+    """Fit as the test list says: returns (fit, cell file doc, thermal check rows). steps: fit_cell's progress."""
     from ..cells import get_cell
     from ..testdata import load_test_data
     from .cellfile import cell_from_doc, fitted_cell_doc
@@ -331,6 +331,7 @@ def run_test_list(tl: TestList, progress=print):
         excess=tl.excess_polarisation,
         internal=_internal(tl),
         minutes=tl.minutes_branch,
+        progress=steps,
     )
     kw = {"rated_capacity_Ah": tl.rated_capacity_Ah, "dataset": tl.dataset, "like": tl.like}
     doc = fitted_cell_doc(fit, tl.name, tl.files(), **kw)

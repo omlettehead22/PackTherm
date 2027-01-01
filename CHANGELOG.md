@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.15.1
+
+Fitting a cell is about seventeen times quicker, so that it can run in the browser.
+
+- **`packtherm fit` on three temperatures now takes 51 seconds, was 14 minutes 25** (the Samsung 30T, one core, the same machine).
+- **Same model, same data, same answers.** The fit used to replay its tests one sample at a time in Python. It now replays them all at once with compiled arithmetic (`packtherm.fitting.replay`). Nothing is thinned or approximated: the voltages agree with the old replay to 10 nanovolts.
+
 ## 0.15.0
 
 Your own cell's test files on the site: the first step to fitting a cell there.

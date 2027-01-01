@@ -35,6 +35,7 @@ from scipy.optimize import least_squares
 from ..ecm import ECM, EXCESS_SEEN_V, FULL_SOC
 from ..testdata import TestRecord
 from .ocv import OCVCurve, hysteresis_mV, ocv_from_slow_test
+from .replay import Batch, replay
 from .soc import start_soc_from_end, track_soc
 
 T_REF = 298.15
@@ -197,7 +198,25 @@ class CircuitModel(CellModel):
         )
 
     def simulate(self, ecm: ECM, t, current, soc, T_K, current_now=None, steady_start=False, h0=None) -> np.ndarray:
-        """Replay a test: the voltage at each sample.
+        """Replay a test: ``simulate_loop``'s answer, all samples at once (v0.15.1, packtherm.fitting.replay)."""
+        now = current if current_now is None else current_now
+        return self.simulate_many(ecm, Batch([Trace(t, current, soc, T_K, np.zeros(len(t)), now, steady_start)], h0))
+
+    def simulate_many(self, ecm: ECM, batch: Batch) -> np.ndarray:
+        """Every trace of a batch, end to end."""
+        V, unsettled = replay(ecm, batch)
+        ends = [*batch.starts[1:], batch.n]
+        for i in unsettled:
+            sl = slice(batch.starts[i], ends[i])
+            V[sl] = self.simulate_loop(
+                ecm, batch.t[sl], batch.Im[sl], batch.soc[sl], batch.T[sl], batch.In[sl], batch.steady[i], batch.h0[i]
+            )
+        return V
+
+    def simulate_loop(
+        self, ecm: ECM, t, current, soc, T_K, current_now=None, steady_start=False, h0=None
+    ) -> np.ndarray:
+        """Replay a test, sample by sample: the voltage at each sample.
 
         It starts settled (no polarisation), or with steady_start in the
         steady state for the first sample's current: a step that was already
@@ -476,30 +495,48 @@ def _weight(w: Window) -> float:
     return 1.0 / math.sqrt(max(w.k1 - w.k0 - 1, 1))
 
 
+class _Scored:
+    """Windows scored together: their traces replayed in one batch, each trace once (v0.15.1)."""
+
+    def __init__(self, windows: list[Window], weighted: bool = True):
+        self.empty = not windows  # a stage with nothing to score it on leaves its values as they are
+        if self.empty:
+            return
+        traces = {id(w.trace): w.trace for w in windows}
+        self.batch = Batch(list(traces.values()))
+        at = dict(zip(traces, self.batch.starts))
+        runs = [(w, at[id(w.trace)] + w.k0, max(w.k1 - w.k0 - 1, 0)) for w in windows]
+        self.idx = np.concatenate([np.arange(a + 1, a + 1 + n) for _, a, n in runs])
+        sizes = [n for *_, n in runs]
+        self.first = np.repeat([a for _, a, _ in runs], sizes)
+        self.relative = np.repeat([1.0 if w.relative else 0.0 for w, *_ in runs], sizes)
+        self.weight = np.repeat([_weight(w) for w, *_ in runs], sizes) if weighted else 1.0
+        V = self.batch.V
+        self.V = V[self.idx] - self.relative * V[self.first]
+
+    def residuals(self, model, ecm: ECM) -> np.ndarray:
+        if self.empty:
+            return np.zeros(0)
+        Vm = model.simulate_many(ecm, self.batch)
+        return (Vm[self.idx] - self.relative * Vm[self.first] - self.V) * self.weight
+
+
 def _residuals(model, ocv, values, windows: list[Window], V_max, weighted: bool = True) -> np.ndarray:
     """Model minus measured change in voltage through each window, from its first sample (weighted for the fit)."""
     return _residuals_ecm(model, model.ecm(values, ocv, V_max), windows, weighted)
 
 
 def _residuals_ecm(model, ecm: ECM, windows: list[Window], weighted: bool = False) -> np.ndarray:
-    sims: dict[int, np.ndarray] = {}
-    parts = []
-    for w in windows:
-        key = id(w.trace)
-        if key not in sims:
-            sims[key] = w.trace.simulate(model, ecm)
-        Vm, V = w.model_V(sims[key]), w.V
-        r = ((Vm - Vm[0]) - (V - V[0]))[1:] if w.relative else (Vm - V)[1:]
-        parts.append(r * _weight(w) if weighted else r)
-    return np.concatenate(parts) if parts else np.zeros(0)
+    return _Scored(windows, weighted).residuals(model, ecm)
 
 
 def _fit(model, ocv, values, names, windows, V_max):
     fixed = {k: v for k, v in values.items() if k not in names}
     x0, lo, hi = _x0(model, names, values)
+    scored = _Scored(windows)
 
     def f(x):
-        return _residuals(model, ocv, _vec_to_values(model, x, names, fixed), windows, V_max)
+        return scored.residuals(model, model.ecm(_vec_to_values(model, x, names, fixed), ocv, V_max))
 
     res = least_squares(f, x0, bounds=(lo, hi), x_scale="jac", diff_step=1e-4, max_nfev=200)
     return _vec_to_values(model, res.x, names, fixed), res
@@ -834,11 +871,12 @@ def _fit_excess(model, ecm: ECM, fits: list, ocv: OCVCurve, cap: float) -> tuple
             ecm, Rx_cold=math.exp(q[0]), Ea_x=q[1], soc_x=q[2], w_x=q[3], tau_x=math.exp(q[4]), I_x=I_x, T_x=T_x
         )
 
+    batch = Batch(traces)
+    scored = np.concatenate(use)
+    weight = np.concatenate([np.full(u.size, 1.0 / math.sqrt(max(u.sum(), 1))) for u in use])[scored]
+
     def resid(q):
-        e = with_q(q)
-        return np.concatenate(
-            [(tr.simulate(model, e) - tr.V)[u] / math.sqrt(max(u.sum(), 1)) for tr, u in zip(traces, use)]
-        )
+        return (model.simulate_many(with_q(q), batch) - batch.V)[scored] * weight
 
     lo = [math.log(1e-3), 0.0, 0.0, 0.01, math.log(30.0)]
     hi = [math.log(20.0), 400e3, 0.7, 0.3, math.log(3000.0)]
@@ -932,9 +970,11 @@ def _hysteresis_gap(
     early = np.flatnonzero((tr.soc >= EMPTY_CHARGE_SOC[0]) & (tr.soc <= 0.4) & (tr.now < 0))
     early = early[:: max(1, early.size // 400)]
 
+    batch = Batch([tr])
+
     def resid(x) -> np.ndarray:
         e = model.ecm({**v, "hyst_G": G, "hyst_rate": math.exp(x[0])}, ocv, V_max)
-        return tr.simulate(model, e)[early] - tr.V[early]
+        return model.simulate_many(e, batch)[early] - tr.V[early]
 
     lo, hi = (math.log(x) for x in HYST_RATE)
     x = least_squares(resid, [math.log(20.0)], bounds=([lo], [hi])).x
@@ -1173,6 +1213,7 @@ def fit_cell(
     excess: bool = False,
     internal: tuple[float, float] | None = None,
     minutes: bool = False,
+    progress=None,
 ) -> FitResult:
     """Fit the circuit model, at one temperature or several.
 
@@ -1182,6 +1223,7 @@ def fit_cell(
       steps with rests after them fit the slow branch (Rd, tau_d).
     checks: tests the fit does not see, predicted afterwards (a drive cycle, say); check_soc0, where each
       starts, if known (otherwise a rest in it, or its first voltage, anchors it).
+    progress: called with (done, total) as each temperature is fitted, in each round (v0.15.1).
     compare_ecm: (name, ECM, capacity) of a model to predict the checks with too, such as a library cell's.
 
     With tests at several temperatures, each is first fitted on its own (its
@@ -1251,6 +1293,8 @@ def fit_cell(
             v, nm, res, stages = _fit_one(model, ocv, starts.get(id(t), start), wins, step_wins, V_max)
             fits.append(_SetFit(t, wins, step_wins, v, nm, res, _median_T_C(wins), stages))
             starts[id(t)] = v
+            if progress:
+                progress(rnd * len(sets) + len(fits), ROUNDS * len(sets))
         if any(t.slow_charge is not None for t in sets):
             _fit_hysteresis(model, ocv, fits, cap, V_max)  # into each fit's values: the next round fits with it
         if multi:

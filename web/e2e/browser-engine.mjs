@@ -117,6 +117,26 @@ try {
   await page.getByRole("button", { name: "Download the test list" }).click();
   await (await dlTests).saveAs(join(outDir, "tests.yaml"));
   await page.screenshot({ path: join(outDir, "tests.png"), fullPage: true });
+
+  // v0.15.1: a cell fitted to those files in the page, for compare_fit.py to check against packtherm fit
+  const fit = await page.evaluate(async () => {
+    const e = window.__packtherm;
+    const get = (f) => fetch(new URL("samples/" + f, document.baseURI.split("#")[0]));
+    const index = await (await get("index.json")).json();
+    const files = await Promise.all(index.files.map(async (f) => ({ name: f.file, role: f.role, file: await (await get(f.file)).blob() })));
+    const tests = [];
+    for (const f of files) {
+      const { trace, ...t } = (await e.readTest(f.name, await f.file.arrayBuffer(), {})).test;
+      tests.push({ ...t, role: f.role ?? t.role });
+    }
+    const t0 = performance.now();
+    const steps = [];
+    const doc = { name: index.name, rated_capacity_Ah: index.rated_capacity_Ah, like: "30T-LUMPED", tests };
+    const cell = await e.fitTests(doc, files, (done, total) => steps.push([done, total, Math.round((performance.now() - t0) / 1000)]), new AbortController().signal);
+    return { cell, steps, seconds: (performance.now() - t0) / 1000 };
+  });
+  say(`Sample cell fitted at three temperatures in the browser: ${fit.seconds.toFixed(0)} s (its own worker's start included); steps at ${fit.steps.map((s) => s[2]).join(", ")} s`);
+  writeFileSync(join(outDir, "browser_fit.json"), JSON.stringify(fit.cell));
   if (errors.length) throw new Error(`errors in the page:\n${errors.join("\n")}`);
 
   // v0.13.1: a first visit (nothing cached) where Pyodide's own script, then SciPy, never answer the first

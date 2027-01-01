@@ -86,10 +86,9 @@ def read_test(name: str, data, options: str = "{}") -> str:
     from .intake import describe
     from .testdata import TestDataError, load_test_data
 
-    raw = bytes(data.to_py() if hasattr(data, "to_py") else data)  # a JavaScript array, under Pyodide
     with tempfile.TemporaryDirectory() as tmp:
         p = Path(tmp) / Path(name).name
-        p.write_bytes(raw)
+        p.write_bytes(_bytes(data))
         try:
             test = describe(load_test_data(p, columns=json.loads(options).get("columns") or None))
         except TestDataError as e:
@@ -118,6 +117,51 @@ def check_tests(doc: str) -> str:
     a = assess(d["tests"])
     listed = test_list(d["tests"], d.get("name") or "", d.get("rated_capacity_Ah")) if a["ready"] else None
     return _dump({"ok": True, **a, "test_list": listed})
+
+
+_kept: list = []  # the folder a fit's files are kept in, in this worker (v0.15.1)
+
+
+def _bytes(data) -> bytes:
+    return bytes(data.to_py() if hasattr(data, "to_py") else data)  # a JavaScript array, under Pyodide
+
+
+def keep_test(name: str, data) -> str:
+    """A test file kept for fit_tests, in this worker's memory."""
+    import tempfile
+    from pathlib import Path
+
+    if not _kept:
+        _kept.append(Path(tempfile.mkdtemp()))
+    (_kept[0] / Path(name).name).write_bytes(_bytes(data))
+    return _dump({"ok": True})
+
+
+def fit_tests(doc: str, progress=None) -> str:
+    """Fit a cell to the files kept (v0.15.1), as ``packtherm fit`` does with their test list.
+
+    doc: check_tests' {tests, name, rated_capacity_Ah}, and ``like``, the library cell of its size and mass.
+    progress: called with (done, total). Returns the cell file's document."""
+    import shutil
+
+    from .fitting.testlist import TestListError, read_test_list, run_test_list
+    from .intake import test_list
+
+    d = json.loads(doc)
+    try:
+        if not _kept:
+            raise ValueError("no test files were given")
+        path = _kept[0] / "tests.yaml"
+        path.write_text(
+            test_list(d["tests"], d.get("name") or "", d.get("rated_capacity_Ah"), d.get("like")), encoding="utf-8"
+        )
+        _, cell, _ = run_test_list(read_test_list(path), progress=lambda _: None, steps=progress)
+    except (ValueError, TestListError) as e:
+        return _error(str(e).replace(f"{_kept[0]}/", "") if _kept else str(e))
+    finally:
+        while _kept:
+            shutil.rmtree(_kept.pop(), ignore_errors=True)
+    return _dump({"ok": True, "cell": _clean(cell)})
 
 
 def version() -> str:
@@ -270,6 +314,8 @@ __all__ = [
     "evaluate",
     "evaluate_design",
     "finish",
+    "fit_tests",
+    "keep_test",
     "library",
     "profile_cell",
     "read_test",
