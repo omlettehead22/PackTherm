@@ -22,7 +22,7 @@ export type RunProgress =
 export const STUCK_MS = 90_000;
 const ATTEMPTS = 2;
 
-type Reply = { id: number; ok: boolean; value?: string; error?: string } | { beat: true; bytes: number };
+type Reply = { id: number; ok: boolean; value?: string; error?: string } | { id: number; done: number; total: number } | { beat: true; bytes: number };
 
 class PyWorker {
   private worker: Worker;
@@ -31,6 +31,8 @@ class PyWorker {
   private watch: ReturnType<typeof setTimeout> | undefined;
   /** It stopped by itself (out of memory, say): it would never answer again. */
   dead = false;
+  /** Told how far a long call is (a fit, v0.15.1). */
+  onSteps: ((done: number, total: number) => void) | undefined;
   readonly ready: Promise<string>;
 
   constructor(wheelUrls: string[], stuckMs = STUCK_MS, onBytes?: (bytes: number) => void) {
@@ -39,6 +41,10 @@ class PyWorker {
       if ("beat" in e.data) {
         heard();
         onBytes?.(e.data.bytes);
+        return;
+      }
+      if ("done" in e.data) {
+        this.onSteps?.(e.data.done, e.data.total);
         return;
       }
       const p = this.pending.get(e.data.id);
@@ -209,6 +215,35 @@ export class BrowserEngine {
   async checkTests(doc: TestsDoc): Promise<TestsCheck> {
     const w = await this.start();
     return parse<TestsCheck>(await w.call("check_tests", [JSON.stringify(doc)]));
+  }
+
+  /**
+   * Fit a cell to test files (v0.15.1), in a worker of its own, so the page's checks go on meanwhile. The
+   * files and the fit stay in this browser. Rejects with an AbortError if cancelled.
+   */
+  async fitTests(
+    doc: TestsDoc & { like: string | null },
+    files: { name: string; file: Blob }[],
+    progress: (done: number, total: number) => void,
+    signal: AbortSignal,
+  ): Promise<Record<string, unknown>> {
+    await this.start(); // the engine's files are then in the browser's cache
+    if (signal.aborted) throw new DOMException("Cancelled", "AbortError");
+    const w = new PyWorker(await this.wheelUrl());
+    const stop = () => w.terminate();
+    signal.addEventListener("abort", stop);
+    try {
+      await w.ready;
+      w.onSteps = progress;
+      for (const f of files) {
+        const data = await f.file.arrayBuffer();
+        await w.call("keep_test", [f.name, new Uint8Array(data)], [data]);
+      }
+      return parse<{ cell: Record<string, unknown> }>(await w.call("fit_tests", [JSON.stringify(doc)])).cell;
+    } finally {
+      signal.removeEventListener("abort", stop);
+      w.terminate();
+    }
   }
 
   /** What each running worker downloaded (diagnostics: the end-to-end check reports it). */

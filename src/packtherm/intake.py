@@ -315,7 +315,7 @@ def _and(ats: list[float]) -> str:
     return words[0] if len(words) == 1 else ", ".join(words[:-1]) + " and " + words[-1]
 
 
-def test_list(tests: list[dict], name: str, rated_capacity_Ah: float | None = None) -> str:
+def test_list(tests: list[dict], name: str, rated_capacity_Ah: float | None = None, like: str | None = None) -> str:
     """The test list (YAML) for ``packtherm fit``, with the files beside it."""
     import yaml
 
@@ -324,6 +324,8 @@ def test_list(tests: list[dict], name: str, rated_capacity_Ah: float | None = No
         raise ValueError("not ready for a fit: " + " ".join(a["missing"]))
     ref = _reference(tests)
     doc: dict = {"packtherm_fit": 1, "name": name or "My cell"}
+    if like:
+        doc["like"] = like
     if rated_capacity_Ah:
         doc["rated_capacity_Ah"] = float(rated_capacity_Ah)
     doc["slow"] = ref["name"]

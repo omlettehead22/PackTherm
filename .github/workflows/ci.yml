@@ -65,6 +65,8 @@ jobs:
         run: |
           python web/e2e/compare.py e2e-out/browser_results.json
           python web/e2e/compare.py e2e-out/browser_cold_results.json
+      - name: Same fit as packtherm fit
+        run: python web/e2e/compare_fit.py e2e-out/browser_fit.json web/dist-pages/samples e2e-out/tests.yaml
       - name: Timings
         if: always()
         run: cat e2e-out/summary.md >> "$GITHUB_STEP_SUMMARY" || true

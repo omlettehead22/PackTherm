@@ -604,4 +604,4 @@ At 25 °C the four agree: 18.1, 16.9, 18.7 and 13.9 mV (17.2, 23.0 and 11.4 for 
 - **The cold branch** (v0.6.17) is fitted on drive profiles that average about 0.1C at low charge; beyond that it is linear in the current, which no test checks (studies warn). It is fitted on one LFP cell, and is off for the others. At −12 °C the A123's checks are still 24–36 mV, against 4–8 mV warm.
 - **Without a pulse test**, the kinetics come from the long tests' changes in current (v0.6.6). The voltage comes out as well; how it splits between the branches does not.
 - **Charge.** The near-empty rise applies on discharge only, as in PackTherm's runs.
-- **Speed.** With the middle branch fitted two ways, the stages after the first run twice, and a fit takes up to twice as long as in v0.6.2.
+- **Speed.** Since v0.15.1 all the tests are replayed together in compiled arithmetic: three temperatures take about a minute, and the library's cells 2 to 7 minutes on one core (the 30T at three temperatures took 14 minutes before). `tests/test_replay.py` holds it to the sample-by-sample replay, which is kept as the reference (`CircuitModel.simulate_loop`).

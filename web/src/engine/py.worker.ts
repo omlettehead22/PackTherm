@@ -98,6 +98,8 @@ self.onmessage = async (e: MessageEvent<Msg>) => {
   const { id, fn, args } = e.data;
   try {
     const value =
+      // A fit says how far it is, as it goes (v0.15.1).
+      fn === "fit_tests" ? String(mod[fn](...args, (done: number, total: number) => self.postMessage({ id, done, total }))) :
       fn === "init" ? await init(args.map(String)) : fn === "stats" ? downloadStats() : String(mod[fn](...args));
     self.postMessage({ id, ok: true, value });
   } catch (err) {

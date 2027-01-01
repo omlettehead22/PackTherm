@@ -211,12 +211,17 @@ def test_no_temperature_in_the_file(tmp_path):
         load_test_data(tmp_path / "gone.csv")
 
 
-def test_the_sites_sample_set_makes_a_fit(tmp_path):
+def _pages():
     import importlib.util
 
     spec = importlib.util.spec_from_file_location("build_pages", ROOT / "web/scripts/build_pages.py")
     pages = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(pages)
+    return pages
+
+
+def test_the_sites_sample_set_makes_a_fit(tmp_path):
+    pages = _pages()
     pages.write_samples(tmp_path)
     index = json.loads((tmp_path / "index.json").read_text())
     assert "CC BY 4.0" in index["credit"] and "10.17632/9xyvy2njj3.2" in index["credit"]
@@ -228,3 +233,26 @@ def test_the_sites_sample_set_makes_a_fit(tmp_path):
     out = check(tests)
     assert out["ready"] and out["studies"] and out["temperatures"] == [40, 25, 0] and out["advice"] == []
     assert sum((tmp_path / f["file"]).stat().st_size for f in index["files"]) < 6e6
+
+
+def test_a_cell_is_fitted_from_the_sample_as_the_site_does_it(tmp_path):
+    """Two temperatures of the sample set through the worker's calls (v0.15.1)."""
+    pages = _pages()
+    pages.write_samples(tmp_path)
+    tests, steps = [], []
+    for at in (25, 40):
+        for kind in ("slow_discharge.mat", "drive_cycle.csv", "discharge.csv"):
+            f = tmp_path / f"30T_{at}degC_{kind}"
+            tests.append(read(f))
+            assert json.loads(browser.keep_test(f.name, f.read_bytes()))["ok"]
+    doc = json.dumps({"tests": tests, "name": "Mine", "rated_capacity_Ah": 3, "like": "30T-LUMPED"})
+    out = json.loads(browser.fit_tests(doc, lambda a, b: steps.append((a, b))))
+    assert out["ok"], out
+    assert out["cell"]["name"] == "Mine" and not out["cell"]["usable_in_studies"]  # two temperatures
+    assert steps == [(i, 6) for i in range(1, 7)]
+    out = json.loads(browser.fit_tests(doc))  # the files went with the first fit
+    assert not out["ok"] and "no test files" in out["error"]
+    # files that don't add up are said, not raised
+    browser.keep_test(tests[0]["name"], b"x")
+    out = json.loads(browser.fit_tests(json.dumps({"tests": tests[:1], "name": "Mine"})))
+    assert not out["ok"] and "not ready for a fit" in out["error"]
