@@ -573,6 +573,25 @@ improve by 5–20 %, while its 10 °C checks are 1–5 mV worse and one −20 °
 on their few checks. The A123 still rises 1.6 % from 35 to 40 °C and 2.3 % from 40 to 45: what is left comes from the
 state-of-charge factor and the open-circuit curve, not the fitted branches, and is within the 3 % the step allows.
 
+## A curve that came out flat (v0.15.1.1)
+
+The open-circuit curve is the slow discharge plus the cell's own voltage drop, which the fitted model makes larger near empty. On the 280 Ah LFP at 15 °C that rise came out 24 times the drop at mid charge. It is fitted on pulses at five times the slow discharge's current, and here it was too big: the corrected voltage at empty came out above the plateau. The curve is made to rise with charge, so that one end lifted all of it: **flat at 3.348 V from 2 % charge up.**
+
+- **What followed.** A flat curve can't say how full the cell is. In the fit's second round every pulse at 15 °C landed outside 20–95 % charge, and the third round started from values that meant nothing. The published fit was the better of two places it could end. With 0.1 mV of noise added to the voltages, as a tester has, it ended in the other (2 of 2 trials), its slow charge 1.2 V off.
+- **The fix.** Near empty the drop is added back only as far as the curve just above it. A temperature that loses its pulses is now reported in the fit's warnings.
+- **The 280 Ah cell, refitted:** with no noise, or 0.01 or 0.1 mV of it, the fit now ends in the same place (4 trials). Its 15 °C slow charge goes from 75 to 10 mV, and its steps and mid-charge pulses fit about as before. Not everything gains: the held-out 20 °C charge goes from 26.1 to 28.7 mV replayed at its measured temperature (from current alone, as a study runs it, 27.9 to 25.4), and the pulses below 20 % charge fit worse at 15 and 20 °C (31 and 35 mV, were 17 and 23).
+- **What it changes in a study,** the mean heat of a 0.5C discharge:
+
+| Cell temperature | Up to v0.15.1 | Corrected |
+|---|---|---|
+| 0 °C | stopped at once | 48 W |
+| 10 °C | 79 W | 38 W |
+| 15 °C | 51 W | 35 W |
+| 25 °C | 26 W | 28 W |
+| 35 °C | 22 W | 22 W |
+
+- **The other six cells,** refitted with and without 0.1 mV of noise: none has two places to end. Only the Samsung 30T was touched, at −20 °C, where its curve would move by up to 19 mV and its checks get 0.6 mV worse on average. Its published fit is kept.
+
 ## The cells side by side
 
 The checks are the tests never fitted to, predicted from their current alone, as a study runs the cell. The figures are medians.
@@ -585,7 +604,7 @@ The checks are the tests never fitted to, predicted from their current alone, as
 | A123 ANR26650M1B (LFP) | −15 to 45 °C | 4 | 76.5 mV (v0.6.6, blind) | 18.8 mV* | 100% | blind in v0.6.6; hysteresis (v0.6.7) and the cold (v0.6.17) with its errors known; no pulse tests |
 | CALB L148N58A (prismatic) | 10 to 40 °C | 9 | 10.3 mV (v0.7.0) | 10.3 mV | 100% | 10 °C refitted without its steps, with its checks in view |
 | Turnigy Graphene 5000mAh (pouch) | −20 to 40 °C | 67 | 10.9 mV (v0.7.0) | 10.9 mV | 43% | first fit; the cold checks known before release; reversible heat added in v0.7.2 (45% without) |
-| 280 Ah LFP (prismatic) | 15 to 35 °C | 1 | 25.2 mV (v0.7.0) | 26.1 mV | 100% | one check, no drive cycles |
+| 280 Ah LFP (prismatic) | 15 to 35 °C | 1 | 25.2 mV (v0.7.0) | 28.7 mV | 100% | one check, no drive cycles; its 15 °C curve corrected in v0.15.1.1 |
 
 \* Not the same four checks: v0.6.7 fits on the 25 °C charge and holds out the 15 °C one. The cold branch (v0.6.17) was found by studying the two −12 °C checks, so they are no longer blind. Its median says less than the others'.
 

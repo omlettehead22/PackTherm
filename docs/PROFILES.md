@@ -32,11 +32,11 @@ matches measurements, read the fit report and [VALIDATION.md](VALIDATION.md).
 ## What the profiles show
 
 - **The slow losses matter.** Ten minutes into a 1C discharge at 25 °C, every library cell's resistance is 1.5 to
-  2.3 times its 10 s value: the M50 34 → 55 mΩ, the CALB 1.6 → 2.5 mΩ, the 280 Ah LFP 0.56 → 1.08 mΩ. A
+  2.3 times its 10 s value: the M50 34 → 55 mΩ, the CALB 1.6 → 2.5 mΩ, the 280 Ah LFP 0.56 → 1.18 mΩ. A
   datasheet's DC resistance, read over seconds, understates a drive's heat by that much. The lumped model's slow
   branch (v0.6.11) is there for this reason.
-- **The 280 Ah LFP at 1C is beyond its tests.** It was fitted at 0.46C. At 1C and 25 °C its model makes 95 W,
-  and once settled its middle sits 18 K above its faces, settling in about 20 minutes. v0.9.0 gave 100 W and 48 K:
+- **The 280 Ah LFP at 1C is beyond its tests.** It was fitted at 0.46C. At 1C and 25 °C its model makes 104 W
+  (95 before v0.15.1.1), and once settled its middle sits 19 K above its faces, settling in about 20 minutes. v0.9.0 gave 100 W and 48 K:
   that used 0.35 W/m K across the layers, an NMC can's figure. Measured on a 280 Ah LFP cell, it is 0.91 W/m K
   across and 19.4 along the height, with a heat capacity of 1020 J/kg K [Zhang2024], which v0.9.2 uses. The
   heat at 1C is still the model carried past its data: no open test of this cell above 0.5C was found, so it

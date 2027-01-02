@@ -978,7 +978,7 @@ CELLS["LFP280-LUMPED"] = LFP_280_LUMPED
 
 # v0.7.0: its circuit fitted by `packtherm fit` at 15 to 35 degC from [Gray2026]'s pulse tests and C/10 charges
 # and discharges (docs/examples/fitting/tempest_lfp_280_tests.yaml; the report beside it). No drive cycles: the
-# one check is the 20 degC charge, held out (25 mV). Its capacity, 302 Ah at 25 degC, is above the 280 Ah rating.
+# one check is the 20 degC charge, held out (29 mV). v0.15.1.1: refitted, its 15 degC open-circuit curve was wrong. Its capacity, 302 Ah at 25 degC, is above the 280 Ah rating.
 LFP_280 = _packaged_fitted_cell(
     "tempest_lfp_280_fitted.yaml", "280 Ah LFP prismatic (TEMPEST)", ("Gray2026", "LF280K", "LF280-spec", "Zhang2024")
 )
@@ -1006,7 +1006,7 @@ EVIDENCE: dict[str, str] = {
     "within 1 K",
     "TURNIGY": "Fitted from open tests at −10 to 40 °C (McMaster); 67 held-out checks, 10.9 mV median; within 1.1 K "
     "at 25 and 40 °C, too warm in the cold",
-    "LFP280": "Fitted from open tests at 15 to 35 °C (Univ. Bath), at 0.46C; one held-out charge, 26 mV, within 1 K; above 0.5C unchecked",
+    "LFP280": "Fitted from open tests at 15 to 35 °C (Univ. Bath), at 0.46C; one held-out charge, 29 mV, within 1 K; above 0.5C unchecked",
 }
 
 

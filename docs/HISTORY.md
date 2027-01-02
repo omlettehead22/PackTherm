@@ -90,6 +90,7 @@ How PackTherm grew from an MSc thesis model to a module design tool. Results on 
 | **v0.14.3** | The uncertainty study rerun with the ribbon's joint among the inputs (`ribbon_joint`, a full bond to the measured module's average): on the hot road trip the balanced ribbon passes 95 % of the draws (was 100), the lowest-energy ribbon with RT42 63 % (was 77), the air pick 97 % as before |
 | **v0.15.0** | Your own cell's test files on the site: read, sorted by part and temperature, plotted and checked for what a fit still needs, all in the browser (`packtherm.intake`); the reader takes tables below a preamble, a units row, decimal commas and other encodings |
 | **v0.15.1** | The fit replays all its tests at once in compiled arithmetic (`packtherm.fitting.replay`): three temperatures in about a minute (was 14), about two in the browser's engine; every fitted cell refitted, with the same results |
+| **v0.15.1.1** | The 280 Ah LFP's 15 °C open-circuit curve, flat since v0.7.0's method lifted its empty end above the plateau, corrected and the cell refitted: its heat below 20 °C falls (by half at 10 °C and 0.5C), and it no longer stops at 0 °C |
 | **v0.6.13** | Battery life from NREL's BLAST-Lite ageing models: capacity left after 8 years of the duty once a day, parked at the ambient between; road trip at 35 °C 46–52 % sealed, 55–57 % for the cooled designs that pass |
 
 ## v0.3.1: single-cell design advisor
