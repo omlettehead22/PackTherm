@@ -64,8 +64,11 @@ class OCVCurve:
         return float(np.interp(V, v, grid))
 
     def as_row(self) -> tuple[float, tuple[float, ...], tuple[float, ...]]:
-        return (float(self.T_K if self.T_K is not None else 298.15), tuple(map(float, self.soc)), tuple(map(float, self.V)))
-
+        return (
+            float(self.T_K if self.T_K is not None else 298.15),
+            tuple(map(float, self.soc)),
+            tuple(map(float, self.V)),
+        )
 
 
 def _grid(soc: np.ndarray, V: np.ndarray, grid: np.ndarray | None = None) -> np.ndarray:
@@ -163,8 +166,7 @@ def ocv_from_slow_test(rec: TestRecord, R_ohm: float = 0.0, factor=None, referen
         method=f"slow discharge at {d.current_A:.3g} A over {(t[-1] - t[0]) / 3600:.1f} h"
         + (
             f", plus its own drop ({1e3 * d.current_A * R_ohm:.1f} mV: {d.current_A:.3g} A x {1e3 * R_ohm:.1f} mOhm, "
-            "the fitted model's steady resistance"
-            + (", rising near empty as the model's does)" if factor else ")")
+            "the fitted model's steady resistance" + (", rising near empty as the model's does)" if factor else ")")
             if R_ohm
             else ""
         ),
