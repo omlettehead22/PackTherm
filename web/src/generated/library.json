@@ -246,12 +246,12 @@
   "format": "prismatic",
   "capacity_Ah": 302.3,
   "V_nominal": 3.2,
-  "DCIR_25C_mOhm": 0.5023538854469356,
+  "DCIR_25C_mOhm": 0.5071815914013991,
   "mass_g": 5420.0,
   "shape": "flat",
   "size_mm": "173.7 x 71.7 x 204.6",
   "type": "prismatic",
   "chemistry": "LFP / graphite",
-  "evidence": "Fitted from open tests at 15 to 35 °C (Univ. Bath), at 0.46C; one held-out charge, 26 mV, within 1 K; above 0.5C unchecked"
+  "evidence": "Fitted from open tests at 15 to 35 °C (Univ. Bath), at 0.46C; one held-out charge, 29 mV, within 1 K; above 0.5C unchecked"
  }
 }

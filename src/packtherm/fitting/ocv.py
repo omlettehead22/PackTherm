@@ -64,8 +64,11 @@ class OCVCurve:
         return float(np.interp(V, v, grid))
 
     def as_row(self) -> tuple[float, tuple[float, ...], tuple[float, ...]]:
-        return (float(self.T_K if self.T_K is not None else 298.15), tuple(map(float, self.soc)), tuple(map(float, self.V)))
-
+        return (
+            float(self.T_K if self.T_K is not None else 298.15),
+            tuple(map(float, self.soc)),
+            tuple(map(float, self.V)),
+        )
 
 
 def _grid(soc: np.ndarray, V: np.ndarray, grid: np.ndarray | None = None) -> np.ndarray:
@@ -76,6 +79,30 @@ def _grid(soc: np.ndarray, V: np.ndarray, grid: np.ndarray | None = None) -> np.
     if grid is None:
         grid = np.linspace(0.0, 1.0, 101)
     return np.interp(grid, s, v)
+
+
+def _own_drop_back(soc: np.ndarray, V: np.ndarray, IR: float, factor=None) -> np.ndarray:
+    """The slow discharge's voltage with the cell's own drop added back: IR, times factor(soc) near empty.
+
+    The rise near empty is fitted on pulses at much higher currents and can be too big for this one. Where it
+    lifts the curve above its own values at higher charge, it stops there (v0.15.1.1). An open-circuit voltage
+    rises with charge, and ``_grid`` makes it: left as it was, a peak at empty raised the whole curve to its
+    height (the 280 Ah LFP at 15 degC: flat at 3.348 V from 2 % charge, with no state of charge left to read).
+    """
+    if factor is None:
+        return V + IR
+    f = np.vectorize(factor)(soc)
+    out = V + IR * f
+    down = np.argsort(soc)[::-1]  # from full to empty
+    above = np.concatenate([[np.inf], np.minimum.accumulate(out[down])[:-1]])
+    lifted = np.zeros(soc.size, bool)
+    lifted[down] = (out[down] > above) & (IR * (f[down] - 1.0) > LIFT_SEEN_V)
+    clipped = out.copy()
+    clipped[down] = np.where(lifted[down], above, out[down])
+    return np.maximum(clipped, V + IR)  # never less than the plain drop
+
+
+LIFT_SEEN_V = 1e-3  # the near-empty rise's part of the drop that counts as one: below it, noise
 
 
 def _slow_parts(rec: TestRecord, discharge: bool) -> list[Segment]:
@@ -131,7 +158,7 @@ def ocv_from_slow_test(rec: TestRecord, R_ohm: float = 0.0, factor=None, referen
     T = rec.temperature_C[d.start : d.stop] if rec.temperature_C is not None else None
     curve = OCVCurve(
         soc=grid,
-        V=_grid(soc, V + d.current_A * R_ohm * (np.vectorize(factor)(soc) if factor else 1.0), grid),
+        V=_grid(soc, _own_drop_back(soc, V, d.current_A * R_ohm, factor), grid),
         capacity_Ah=cap,
         V_min=float(V[-1]),
         V_top=float(before),
@@ -139,8 +166,7 @@ def ocv_from_slow_test(rec: TestRecord, R_ohm: float = 0.0, factor=None, referen
         method=f"slow discharge at {d.current_A:.3g} A over {(t[-1] - t[0]) / 3600:.1f} h"
         + (
             f", plus its own drop ({1e3 * d.current_A * R_ohm:.1f} mV: {d.current_A:.3g} A x {1e3 * R_ohm:.1f} mOhm, "
-            "the fitted model's steady resistance"
-            + (", rising near empty as the model's does)" if factor else ")")
+            "the fitted model's steady resistance" + (", rising near empty as the model's does)" if factor else ")")
             if R_ohm
             else ""
         ),

@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.15.1.1
+
+The library's 280 Ah LFP cell corrected in the cold. **If you ran a study with it (`LFP280`) below about 20 °C, run it again.**
+
+- **What was wrong:** its open-circuit voltage at 15 °C was flat, so it held no information about the charge left. Studies use that curve below about 20 °C. The cell made too much heat there (at 0.5C, 79 W at 10 °C; now 38 W), and at 0 °C it stopped almost at once.
+- **Why:** adding the cell's own voltage drop back to its slow discharge lifted the curve's empty end above the rest, and the step that makes the curve rise with charge then lifted all of it. The drop near empty is now added back only as far as the curve above it.
+- **The fit no longer depends on luck.** With 0.1 mV of noise on the measured voltages, as a tester has, it used to end somewhere much worse; now it ends in the same place.
+- **Warm studies move a little.** At 25 °C and 0.5C the cell makes 28 W, was 26, and at 35 °C 22 W, as before. The peak-shaving example at 30 °C ([STORAGE.md](docs/STORAGE.md)) keeps its picks, and its cooled designs peak within 0.1 K of before.
+- **Not everything gains.** The one held-out charge goes from 26.1 to 28.7 mV, and the heat of a 0.5C charge is now 17 % above a published measurement on a cell of its size (was 13 %). Below 15 °C the cell is still an extrapolation.
+- **The other fitted cells are unchanged.** All six were refitted, with and without noise; none has this weakness.
+- **New warning** in a fit's report when a temperature has no pulses left to fit its resistance to.
+
+
 ## 0.15.1
 
 Fitting a cell is 14 times quicker, and runs in the browser's engine.

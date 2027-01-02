@@ -1286,10 +1286,14 @@ def fit_cell(
     # the fit holds the others' values from the round before. Three rounds bring tests made
     # by a known cell to within a few percent (two left the slow branch 17% off).
     monotone_changes: dict[str, list] = {}
+    lost: dict[str, int] = {}  # a round in which a temperature had no pulses at 20-95% SOC
     for rnd in range(ROUNDS):
         fits = []
         for t in sets:
             wins, step_wins = _windows(t, ocv, cap, anchors)
+            if t.pulses is not None and not any(MID_SOC[0] <= w.soc0 <= MID_SOC[1] for w in wins):
+                # v0.15.1.1: it used to go on, with nothing to fit the quick resistance to.
+                lost[t.label() or "its temperature"] = rnd + 1
             v, nm, res, stages = _fit_one(model, ocv, starts.get(id(t), start), wins, step_wins, V_max)
             fits.append(_SetFit(t, wins, step_wins, v, nm, res, _median_T_C(wins), stages))
             starts[id(t)] = v
@@ -1481,6 +1485,12 @@ def fit_cell(
             f"the split between the branches is not pinned by these tests at {at}: those values sit at the edge "
             "of their ranges. The voltage and the 10 s DC resistance are fitted; take the branch values one by "
             "one with care (a pulse test pins them)"
+        )
+    for where, rnd in lost.items():
+        notes.append(
+            f"no pulses between {MID_SOC[0]:.0%} and {MID_SOC[1]:.0%} charge at {where} in round {rnd} of the fit: its "
+            "resistance there is not to be trusted. Check the pulse test's first rest and the slow discharge, which "
+            "set how full the cell is taken to be"
         )
     for rec in (*records, *(checks or [])):
         for w in rec.warnings:
